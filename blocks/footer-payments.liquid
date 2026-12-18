@@ -1,0 +1,38 @@
+{%- comment -%}
+  The payment methods as small chips: the card brands, « Cash on delivery » when the
+  store's checkout offers it today (shop.payment_methods: Jenexio's switch and the
+  seller's), and « SSL ». .pay is the old footers' class name.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign cod = false
+  for method in shop.payment_methods
+    if method.code == 'cod'
+      assign cod = true
+    endif
+  endfor
+-%}
+<div class="ftr-pay pay"{% if b.hover %} data-hover{% endif %} aria-label="{{ 'footer.payment_methods' | t }}" style="--p-py:{{ b.padding_y }}px;--p-color:{{ b.color }};--p-icon:{{ b.icon_color }}"{{ block.jx_attributes }}>
+  {%- if b.cards -%}
+    <span><i class="fa-brands fa-cc-visa"></i></span>
+    <span><i class="fa-brands fa-cc-mastercard"></i></span>
+    <span><i class="fa-brands fa-cc-stripe"></i></span>
+  {%- endif -%}
+  {%- if b.cod and cod %}<span><i class="fa-solid fa-money-bill-wave"></i> {{ 'footer.cod' | t }}</span>{% endif -%}
+  {%- if b.ssl %}<span><i class="fa-solid fa-lock"></i> SSL</span>{% endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.footer_payments",
+  "settings": [
+    { "type": "checkbox", "id": "cards", "label": "t:footer.labels.show_cards", "default": true },
+    { "type": "checkbox", "id": "cod", "label": "t:footer.labels.show_cod", "default": true },
+    { "type": "checkbox", "id": "ssl", "label": "t:footer.labels.show_ssl", "default": true },
+    { "type": "range", "id": "padding_y", "label": "t:labels.padding_y", "min": 2, "max": 12, "step": 1, "unit": "px", "default": 6 },
+    { "type": "color", "id": "color", "label": "t:labels.text_color", "default": "rgba(255,255,255,.8)" },
+    { "type": "color", "id": "icon_color", "label": "t:labels.icon_color", "default": "rgba(255,255,255,.9)" },
+    { "type": "checkbox", "id": "hover", "label": "t:footer.labels.light_on_hover", "default": true }
+  ]
+}
+{% endschema %}

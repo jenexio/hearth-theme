@@ -1,0 +1,17 @@
+{%- comment -%}
+  Items side by side (the call to action's buttons), wrapping on a narrow screen.
+  .cta-actions is the old footers' class name.
+{%- endcomment -%}
+<div class="ftr-group cta-actions" style="--gr-gap:{{ block.settings.gap }}px"{{ block.jx_attributes }}>
+  {%- content_for 'blocks' -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.footer_items",
+  "blocks": [{ "type": "footer-button" }, { "type": "footer-social" }, { "type": "footer-links" }, { "type": "footer-payments" }, { "type": "footer-contact" }, { "type": "@extension" }],
+  "settings": [
+    { "type": "range", "id": "gap", "label": "t:labels.gap", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 10 }
+  ]
+}
+{% endschema %}

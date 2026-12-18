@@ -1,0 +1,102 @@
+{%- comment -%}
+  The language menu: a button (a globe, the language's name or its code, a small
+  arrow) that opens the list of the store's languages (the platform's data-jx-dropdown
+  hook opens and closes it). Every size and colour of the button is a setting.
+  The languages are listed in the order the Default theme had: العربية, English, Français.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign current = request.locale.iso_code
+  assign codes = 'ar,en,fr' | split: ','
+  capture style
+    if b.border
+      echo '--lb-border:1px solid transparent;'
+    endif
+    echo '--lb-py:' | append: b.btn_py | append: 'px;--lb-px:' | append: b.btn_px | append: 'px;--lb-radius:' | append: b.btn_radius | append: 'px;'
+    comment
+      Empty colour = the header's own text colour (light on a dark header, 2026-11-27).
+    endcomment
+    if b.btn_color != blank
+      echo '--lb-color:' | append: b.btn_color | append: ';'
+    endif
+    echo '--lb-size:' | append: b.btn_size | append: 'px;--lb-weight:' | append: b.btn_weight | append: ';--lb-gap:' | append: b.btn_gap | append: 'px;'
+    if b.btn_spacing > 0
+      assign em = b.btn_spacing | divided_by: 100.0
+      echo '--lb-spacing:' | append: em | append: 'em;'
+    endif
+    if b.btn_upper
+      echo '--lb-case:uppercase;'
+    endif
+    echo '--lb-hover-bg:' | append: b.hover_bg | append: ';'
+    if b.hover_color != blank
+      echo '--lb-hover-color:' | append: b.hover_color | append: ';'
+    endif
+    if b.chevron == 'tiny'
+      echo '--lb-chev:8px;--lb-chev-opacity:1;'
+    endif
+    echo '--pn-min:' | append: b.panel_min | append: 'px;--pn-offset:' | append: b.panel_offset | append: 'px;--pn-pad:' | append: b.panel_pad | append: 'px;--pn-radius:' | append: b.panel_radius | append: 'px;'
+    echo '--pl-py:' | append: b.link_py | append: 'px;--pl-px:' | append: b.link_px | append: 'px;--pl-size:' | append: b.link_size | append: 'px;--pl-radius:' | append: b.link_radius | append: 'px;--pl-weight:' | append: b.link_weight | append: ';'
+    if b.link_spacing > 0
+      assign em = b.link_spacing | divided_by: 100.0
+      echo '--pl-spacing:' | append: em | append: 'em;'
+    endif
+  endcapture
+-%}
+<div class="lang" data-jx-dropdown{% if b.from == '768' %} data-from="768"{% endif %} style="{{ style | strip }}"{{ block.jx_attributes }}>
+  <button type="button" class="lang-btn" data-jx-dropdown-toggle aria-expanded="false">
+    {%- if b.globe %}<i class="fa-solid fa-globe"></i>{% endif -%}
+    <span>{% if b.label == 'name' %}{{ request.locale.endonym_name }}{% else %}{{ current | upcase }}{% endif %}</span>
+    {%- if b.chevron != 'none' %}<i class="fa-solid fa-chevron-down chev"></i>{% endif -%}
+  </button>
+  <div class="lang-panel">
+    {%- for code in codes -%}
+      {%- for language in localization.available_languages -%}
+        {%- if language.iso_code == code -%}
+          <a href="{{ language.url }}" lang="{{ code }}"{% if b.mark_active and code == current %} class="is-active"{% endif %}>{{ language.endonym_name }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.header_language",
+  "settings": [
+    { "type": "select", "id": "label", "label": "t:labels.language_label", "default": "name",
+      "options": [{ "value": "name", "label": "t:options.language_name" }, { "value": "code", "label": "t:options.language_code" }] },
+    { "type": "checkbox", "id": "globe", "label": "t:labels.globe_icon", "default": true },
+    { "type": "select", "id": "chevron", "label": "t:labels.arrow", "default": "small",
+      "options": [{ "value": "none", "label": "t:options.none" }, { "value": "small", "label": "t:options.small" }, { "value": "tiny", "label": "t:options.tiny" }] },
+    { "type": "select", "id": "from", "label": "t:labels.show_from", "default": "768",
+      "options": [{ "value": "all", "label": "t:options.every_screen" }, { "value": "768", "label": "t:options.from_768" }] },
+    { "type": "checkbox", "id": "mark_active", "label": "t:labels.mark_current_language", "default": true },
+    { "type": "header", "content": "t:headers.button" },
+    { "type": "checkbox", "id": "border", "label": "t:labels.keep_border_room", "default": false },
+    { "type": "color", "id": "btn_color", "label": "t:labels.text_color", "info": "t:info.empty_header_colour", "default": "" },
+    { "type": "range", "id": "btn_size", "label": "t:labels.text_size", "min": 10, "max": 16, "step": 1, "unit": "px", "default": 13 },
+    { "type": "select", "id": "btn_weight", "label": "t:labels.text_weight", "default": "600",
+      "options": [{ "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }] },
+    { "type": "range", "id": "btn_spacing", "label": "t:labels.letter_spacing", "min": 0, "max": 20, "step": 1, "unit": "%", "default": 0 },
+    { "type": "checkbox", "id": "btn_upper", "label": "t:labels.uppercase", "default": false },
+    { "type": "range", "id": "btn_py", "label": "t:labels.padding_y", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "btn_px", "label": "t:labels.padding_x", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "btn_radius", "label": "t:labels.radius", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "btn_gap", "label": "t:labels.gap", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 5 },
+    { "type": "color", "id": "hover_bg", "label": "t:labels.hover_background", "default": "rgba(15,23,42,.05)" },
+    { "type": "color", "id": "hover_color", "label": "t:labels.hover_color", "default": "" },
+    { "type": "header", "content": "t:headers.list" },
+    { "type": "range", "id": "panel_min", "label": "t:labels.min_width", "min": 100, "max": 260, "step": 10, "unit": "px", "default": 150 },
+    { "type": "range", "id": "panel_offset", "label": "t:labels.offset", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "panel_pad", "label": "t:labels.padding", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "panel_radius", "label": "t:labels.radius", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "link_py", "label": "t:labels.padding_y", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 8 },
+    { "type": "range", "id": "link_px", "label": "t:labels.padding_x", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "link_size", "label": "t:labels.text_size", "min": 10, "max": 16, "step": 0.5, "unit": "px", "default": 13 },
+    { "type": "range", "id": "link_radius", "label": "t:labels.radius", "min": 0, "max": 12, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "link_spacing", "label": "t:labels.letter_spacing", "min": 0, "max": 20, "step": 1, "unit": "%", "default": 0 },
+    { "type": "select", "id": "link_weight", "label": "t:labels.text_weight", "default": "400",
+      "options": [{ "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }] }
+  ]
+}
+{% endschema %}

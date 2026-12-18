@@ -1,0 +1,12 @@
+{%- comment -%} A thin vertical line between two items. {%- endcomment -%}
+<span class="sep" aria-hidden="true" style="--s-h:{{ block.settings.height }}px;--s-color:{{ block.settings.color }}"{{ block.jx_attributes }}></span>
+
+{% schema %}
+{
+  "name": "t:names.header_separator",
+  "settings": [
+    { "type": "range", "id": "height", "label": "t:labels.height", "min": 8, "max": 48, "step": 1, "unit": "px", "default": 20 },
+    { "type": "color", "id": "color", "label": "t:labels.color", "default": "rgba(255,255,255,.12)" }
+  ]
+}
+{% endschema %}

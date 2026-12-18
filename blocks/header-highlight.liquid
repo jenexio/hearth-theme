@@ -1,0 +1,21 @@
+{%- comment -%}
+  The store's first highlight (Theme → Highlights: its icon and its words) as one line;
+  without highlights, a link to the shop. No fixed promise is ever written here.
+{%- endcomment -%}
+{%- assign highlight = shop.highlights | first -%}
+<span class="ann"{{ block.jx_attributes }}>
+  {%- if highlight -%}
+    <i class="fa-solid {{ highlight.icon }}" aria-hidden="true"></i> <b>{{ highlight.title }}</b>
+  {%- else -%}
+    <a href="{{ routes.collections_url }}"><b>{{ block.settings.fallback }}</b></a>
+  {%- endif -%}
+</span>
+
+{% schema %}
+{
+  "name": "t:names.header_highlight",
+  "settings": [
+    { "type": "text", "id": "fallback", "label": "t:labels.text_without_highlights", "default": "t:content.header.shop_now" }
+  ]
+}
+{% endschema %}

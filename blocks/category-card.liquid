@@ -1,0 +1,119 @@
+{%- comment -%}
+  One category of the categories section (a static block: the section draws it once per category,
+  « closest.collection » = that category, « closest.index » = its place, from 0).
+
+  Looks (data-look), every one a single line of small items (2026-11-26, owner: « a category is not a
+  product card »: the big cards soft, tile, pill, bento and luxe were removed):
+    capsule  a rounded capsule: a small icon (or picture) and the name (the default)
+    menu     the names as a menu: words in a line, dots between them, a line under the one pointed at
+    chip     a round icon in a ring, the name under it
+  A template that still names a removed look shows capsules.
+
+  « Picture »: the tag icon, the category's own icon (Catalogue → Categories, else the tag), its
+  picture (else its icon), or nothing.
+  Every size, colour and corner left at 0 / empty is the look's own (the stylesheet's).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign c = closest.collection
+  assign i = closest.index | plus: 0
+
+  assign look = 'capsule'
+  if b.look == 'menu' or b.look == 'chip'
+    assign look = b.look
+  endif
+
+  assign style = ''
+  if b.bg != blank
+    assign style = style | append: '--k-bg:' | append: b.bg | append: ';'
+  endif
+  if b.border != blank
+    assign style = style | append: '--k-border:' | append: b.border | append: ';'
+  endif
+  if b.color != blank
+    assign style = style | append: '--k-color:' | append: b.color | append: ';'
+  endif
+  comment
+    The corners: 0 is the look's own, but « Coins des cartes » 0 (Paramètres du thème, which
+    « radius » follows) means square cards: then 0 is printed too, as for every other card.
+  endcomment
+  if b.radius > 0 or settings.card_radius == 0
+    assign style = style | append: '--k-radius:' | append: b.radius | append: 'px;'
+  endif
+  if b.icon_size > 0
+    assign style = style | append: '--k-icon:' | append: b.icon_size | append: 'px;--k-icon-m:' | append: b.icon_size | append: 'px;'
+  endif
+  comment
+    The seller's typography of the name (« Name »): printed on the name itself.
+  endcomment
+  assign name_style = ''
+  if b.name_size > 0
+    assign name_style = name_style | append: 'font-size:' | append: b.name_size | append: 'px;'
+  endif
+  if b.name_size_mobile > 0
+    assign name_style = name_style | append: '--ty-m:' | append: b.name_size_mobile | append: 'px;'
+  endif
+  if b.name_weight != blank
+    assign name_style = name_style | append: 'font-weight:' | append: b.name_weight | append: ';'
+  endif
+  if b.name_color != blank
+    assign name_style = name_style | append: 'color:' | append: b.name_color | append: ';'
+  endif
+
+  comment
+    The picture: an icon name (« fa-solid fa-<icon> ») or the category's own picture.
+  endcomment
+  assign icon = 'tag'
+  if b.media == 'icon' or b.media == 'image'
+    assign icon = c.icon | default: 'tag'
+  endif
+  assign picture = nil
+  if b.media == 'image' and c.image
+    assign picture = c.image
+  endif
+  assign media_class = 'ico'
+  if look == 'chip'
+    assign media_class = 'ring'
+  endif
+-%}
+{%- capture media -%}
+  {%- unless b.media == 'none' -%}
+    {%- if picture -%}
+      <span class="{{ media_class }}" data-image><img src="{{ picture.src }}" alt="" loading="lazy"></span>
+    {%- else -%}
+      <span class="{{ media_class }}"><i class="fa-solid fa-{{ icon }}"></i></span>
+    {%- endif -%}
+  {%- endunless -%}
+{%- endcapture -%}
+{%- capture name_attrs -%}{% if name_style != '' %} style="{{ name_style }}"{% endif %}{% if b.name_size_mobile > 0 %} data-ty-m{% endif %}{%- endcapture -%}
+{%- if c -%}
+  <a class="{{ look }}" data-look="{{ look }}" href="{{ c.url }}" aria-label="{{ c.title }}"{% if style != '' %} style="{{ style }}"{% endif %}{% if i == 0 %}{{ block.jx_attributes }}{% endif %}{{ c.attributes }}>
+    {{- media -}}
+    <span class="name"{{ name_attrs }}>{{ c.title }}</span>
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:categories.names.card",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:categories.labels.look", "default": "capsule",
+      "options": [{ "value": "capsule", "label": "t:categories.options.capsule" }, { "value": "menu", "label": "t:categories.options.menu" }, { "value": "chip", "label": "t:categories.options.chip" }] },
+    { "type": "select", "id": "media", "label": "t:categories.labels.media", "default": "tag",
+      "options": [{ "value": "tag", "label": "t:categories.options.tag" }, { "value": "icon", "label": "t:categories.options.own_icon" }, { "value": "image", "label": "t:categories.options.picture" }, { "value": "none", "label": "t:categories.options.none" }] },
+    { "type": "header", "content": "t:categories.headers.card_look" },
+    { "type": "paragraph", "content": "t:categories.info.own_look" },
+    { "type": "color_background", "id": "bg", "label": "t:categories.labels.background", "default": "" },
+    { "type": "color", "id": "border", "label": "t:categories.labels.border_color", "default": "" },
+    { "type": "color", "id": "color", "label": "t:categories.labels.text_color", "default": "" },
+    { "type": "range", "id": "radius", "label": "t:categories.labels.radius", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0, "jx_follows": "card_radius" },
+    { "type": "range", "id": "icon_size", "label": "t:categories.labels.icon_size", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "header", "content": "t:categories.headers.name" },
+    { "type": "range", "id": "name_size", "label": "t:categories.labels.size", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "name_size_mobile", "label": "t:categories.labels.size_mobile", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "name_weight", "label": "t:categories.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:categories.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "name_color", "label": "t:categories.labels.text_color", "default": "" }
+  ]
+}
+{% endschema %}

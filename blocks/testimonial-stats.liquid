@@ -1,0 +1,26 @@
+{%- comment -%}
+  « 7+ Reviews »: how many published reviews the store has (all of them, whatever the section
+  shows), under the head. Zone « below_head ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'below_head'
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  <div class="stats"{% if b.color != blank %} style="--s-color:{{ b.color }}"{% endif %}{{ block.jx_attributes }}>
+    <div class="stat"><div class="n">{{ shop.testimonials.size }}+</div><div class="l">{{ b.label }}</div></div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.stats",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:testimonials.labels.words", "default": "t:content.testimonials.reviews" },
+    { "type": "color", "id": "color", "label": "t:testimonials.labels.number_color", "default": "" }
+  ]
+}
+{% endschema %}

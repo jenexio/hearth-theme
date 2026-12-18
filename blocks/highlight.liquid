@@ -1,0 +1,25 @@
+{%- comment -%}
+  One of the store's highlights (Theme → Highlights): its icon and its title, by its number in
+  the list the highlights section shows (« items », given by sections/highlights.liquid).
+  Nothing when the store has no highlight of that number (fewer highlights, or one not shown here).
+{%- endcomment -%}
+{%- liquid
+  assign index = block.settings.number | minus: 1
+  assign it = items[index]
+-%}
+{%- if it -%}
+  <div class="hl-item"{{ block.jx_attributes }}>
+    <div class="hl-ico"><i class="fa-solid {{ it.icon }}"></i></div>
+    <div class="hl-title">{{ it.title }}</div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:highlights.names.highlight",
+  "settings": [
+    { "type": "paragraph", "content": "t:highlights.info.highlight" },
+    { "type": "range", "id": "number", "label": "t:highlights.labels.number", "min": 1, "max": 12, "step": 1, "default": 1 }
+  ]
+}
+{% endschema %}

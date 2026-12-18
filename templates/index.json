@@ -1,0 +1,482 @@
+{
+    "sections": {
+        "slider": {
+            "type": "slideshow",
+            "settings": {
+                "caption": "middle",
+                "font": "inter",
+                "scrim": "side"
+            },
+            "blocks": {
+                "eyebrow": {
+                    "type": "slide-eyebrow",
+                    "settings": {
+                        "look": "chip",
+                        "label": "t:content.slideshow.featured"
+                    }
+                },
+                "heading": {
+                    "type": "slide-heading",
+                    "settings": {
+                        "font": "grotesk",
+                        "size_min": 36,
+                        "size_fluid": 54,
+                        "size_max": 72,
+                        "weight": "600",
+                        "line_height": 102,
+                        "letter_spacing": -35,
+                        "space_below": 18,
+                        "shadow": "soft"
+                    }
+                },
+                "text": {
+                    "type": "slide-text",
+                    "settings": {
+                        "size_min": 15,
+                        "size_fluid": 16,
+                        "size_max": 18,
+                        "line_height": 165,
+                        "color": "rgba(255,255,255,.82)",
+                        "space_below": 30,
+                        "max_width": 560,
+                        "shadow": "soft"
+                    }
+                },
+                "buttons": {
+                    "type": "slide-buttons",
+                    "settings": {
+                        "gap": 14,
+                        "center": true
+                    },
+                    "blocks": {
+                        "button": {
+                            "type": "slide-button",
+                            "settings": {
+                                "kind": "primary",
+                                "fill": "primary",
+                                "padding_y": 15,
+                                "padding_x": 26,
+                                "size": 14,
+                                "weight": "700",
+                                "spacing": 2,
+                                "gap": 10,
+                                "shadow": "glow",
+                                "shine": "white",
+                                "lift": 2,
+                                "icon": "arrow"
+                            }
+                        },
+                        "price": {
+                            "type": "slide-price",
+                            "settings": {
+                                "look": "pill"
+                            }
+                        }
+                    },
+                    "block_order": [
+                        "button",
+                        "price"
+                    ]
+                },
+                "counter": {
+                    "type": "slide-counter",
+                    "settings": {
+                        "look": "row"
+                    }
+                },
+                "progress": {
+                    "type": "slide-progress",
+                    "settings": {
+                        "look": "line"
+                    }
+                },
+                "dots": {
+                    "type": "slide-dots",
+                    "settings": {
+                        "look": "pills"
+                    }
+                },
+                "arrows": {
+                    "type": "slide-arrows",
+                    "settings": {
+                        "look": "inline",
+                        "size": 46,
+                        "bg": "rgba(255,255,255,.12)",
+                        "border": "rgba(255,255,255,.22)",
+                        "color": "#fff",
+                        "blur": 10,
+                        "icon": 13,
+                        "hover": "light",
+                        "phone_hide": true,
+                        "flip_rtl": true
+                    }
+                }
+            },
+            "block_order": [
+                "eyebrow",
+                "heading",
+                "text",
+                "buttons",
+                "counter",
+                "progress",
+                "dots",
+                "arrows"
+            ]
+        },
+        "highlights": {
+            "type": "highlights",
+            "settings": {
+                "location": "home",
+                "bg": "#fbf6ee",
+                "color": "#3a2a17",
+                "title_color": "#3a2a17"
+            },
+            "blocks": {
+                "highlight_1": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 1
+                    }
+                },
+                "highlight_2": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 2
+                    }
+                },
+                "highlight_3": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 3
+                    }
+                },
+                "highlight_4": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 4
+                    }
+                }
+            },
+            "block_order": [
+                "highlight_1",
+                "highlight_2",
+                "highlight_3",
+                "highlight_4"
+            ]
+        },
+        "about_store": {
+            "type": "about",
+            "settings": {
+                "bg": "#3a2a17",
+                "color": "#ffffff",
+                "jx_design": {
+                    "color_scheme": "scheme_3",
+                    "divider_top": "curve",
+                    "divider_top_color": "#fbf6ee",
+                    "divider_top_height": 52,
+                    "divider_bottom": "slope",
+                    "divider_bottom_color": "#fbf6ee",
+                    "divider_bottom_height": 52
+                },
+                "layout": "cover",
+                "padding": 0
+            },
+            "blocks": {
+                "image": {
+                    "type": "about-image",
+                    "settings": {
+                        "look": "background",
+                        "zoom": 112
+                    }
+                },
+                "eyebrow": {
+                    "type": "about-eyebrow",
+                    "settings": {
+                        "look": "glass",
+                        "text": "t:content.about.about_us"
+                    }
+                },
+                "heading": {
+                    "type": "about-heading",
+                    "settings": {
+                        "before": "t:content.about.welcome_to",
+                        "accent": "[store]",
+                        "after": "",
+                        "accent_look": "light",
+                        "size_min": 30,
+                        "size_fluid": 46,
+                        "size_max": 48,
+                        "space_below": 20
+                    }
+                },
+                "text": {
+                    "type": "about-text",
+                    "settings": {
+                        "look": "lead",
+                        "limit": 280,
+                        "size": 15.5,
+                        "color": "rgba(255,255,255,.78)",
+                        "space_below": 30
+                    }
+                },
+                "buttons": {
+                    "type": "about-group",
+                    "settings": {
+                        "look": "row",
+                        "gap": 12,
+                        "space_below": 32
+                    },
+                    "blocks": {
+                        "button": {
+                            "type": "about-button",
+                            "settings": {
+                                "look": "gradient",
+                                "label": "t:content.about.read_more",
+                                "link": "about",
+                                "icon": "arrow",
+                                "padding_y": 14,
+                                "padding_x": 24
+                            }
+                        },
+                        "shop": {
+                            "type": "about-button",
+                            "settings": {
+                                "look": "glass",
+                                "label": "t:content.about.visit_the_shop",
+                                "link": "shop",
+                                "icon": "bag",
+                                "padding_y": 14,
+                                "padding_x": 22,
+                                "weight": "600"
+                            }
+                        }
+                    },
+                    "block_order": [
+                        "button",
+                        "shop"
+                    ]
+                },
+                "meta": {
+                    "type": "about-stats",
+                    "settings": {
+                        "look": "meta_icons"
+                    },
+                    "blocks": {
+                        "payment": {
+                            "type": "about-stat",
+                            "settings": {
+                                "source": "own",
+                                "value": "t:content.about.secure",
+                                "label": "t:content.about.payment",
+                                "icon": "shield"
+                            }
+                        },
+                        "returns": {
+                            "type": "about-stat",
+                            "settings": {
+                                "source": "own",
+                                "value": "t:content.about.easy",
+                                "label": "t:content.about.returns",
+                                "icon": "returns"
+                            }
+                        }
+                    },
+                    "block_order": [
+                        "payment",
+                        "returns"
+                    ]
+                }
+            },
+            "block_order": [
+                "image",
+                "eyebrow",
+                "heading",
+                "text",
+                "buttons",
+                "meta"
+            ]
+        },
+        "categories": {
+            "type": "categories",
+            "settings": {
+                "bg": "#fbf6ee",
+                "clip": true,
+                "color": "#3a2a17",
+                "gap_desktop": 24,
+                "gap_mobile": 18,
+                "head_space": 48,
+                "padding_bottom": 56,
+                "padding_top": 64,
+                "layout": "row"
+            },
+            "blocks": {
+                "eyebrow": {
+                    "type": "category-eyebrow",
+                    "settings": {
+                        "text": "t:content.categories.shop_by",
+                        "letter_spacing": 18,
+                        "space_below": 10
+                    }
+                },
+                "heading": {
+                    "type": "category-heading",
+                    "settings": {
+                        "text": "t:content.categories.categories",
+                        "size_min": 28,
+                        "size_fluid": 40,
+                        "size_max": 40,
+                        "letter_spacing": -20,
+                        "space_below": 10
+                    }
+                },
+                "text": {
+                    "type": "category-text",
+                    "settings": {
+                        "text": "t:content.categories.explore_curated",
+                        "size": 15,
+                        "max_width": 520
+                    }
+                },
+                "card": {
+                    "type": "category-card",
+                    "static": true,
+                    "settings": {
+                        "look": "capsule"
+                    }
+                }
+            },
+            "block_order": [
+                "eyebrow",
+                "heading",
+                "text"
+            ]
+        },
+        "home_products": {
+            "type": "featured-products",
+            "settings": {
+                "paginate": true,
+                "per_page": 8,
+                "badge_border": "#e0d9d0",
+                "badge_color": "#3a2a17",
+                "badge_inset": 14,
+                "badge_pad_x": 12,
+                "badge_pad_y": 6,
+                "badge_radius": 6,
+                "badge_shadow": "lifted",
+                "badge_spacing": 10,
+                "badge_tone": "text",
+                "bg": "#fbf6ee",
+                "body": "aside",
+                "body_gap": 12,
+                "body_pad_bottom": 0,
+                "body_pad_top": 0,
+                "body_pad_x": 4,
+                "button_bg": "#b45309",
+                "button_color": "#ffffff",
+                "button_radius": 4,
+                "button_size": 12,
+                "card_border": "#e0d9d0",
+                "card_radius": 6,
+                "color": "#3a2a17",
+                "del_color": "#7d7364",
+                "del_size": 11.5,
+                "footer_line": "#e0d9d0",
+                "gap_desktop": 30,
+                "gap_mobile": 20,
+                "gap_tablet": 24,
+                "heading_color": "#3a2a17",
+                "hover_border": "none",
+                "hover_lift": 0,
+                "hover_shadow": "none",
+                "image_ratio": "1/1.15",
+                "media_bg": "linear-gradient(135deg,#f5f7fb,#e9edf4)",
+                "media_radius": 8,
+                "media_space": 14,
+                "pad_bottom": 56,
+                "pad_top": 56,
+                "pager_space": 44,
+                "price_color": "#3a2a17",
+                "price_size": 15,
+                "quick_view": "bar",
+                "row_gap_desktop": 30,
+                "row_gap_mobile": 20,
+                "row_gap_tablet": 24,
+                "sale_bg": "#b45309",
+                "sale_inset": 14,
+                "sale_pad_x": 12,
+                "sale_pad_y": 6,
+                "sale_size": 12,
+                "show_category": true,
+                "sold_icon": "ban",
+                "sub_color": "#7d7364",
+                "title_color": "#3a2a17",
+                "title_line_height": 135,
+                "title_size": 14.5,
+                "title_weight": "700",
+                "zoom_ms": 800
+            }
+        },
+        "testimonials": {
+            "type": "testimonials",
+            "settings": {
+                "limit": 6,
+                "bg": "#f3e6cf",
+                "color": "#3a2a17",
+                "jx_design": {
+                    "color_scheme": "scheme_2",
+                    "divider_top": "curve",
+                    "divider_top_color": "#fbf6ee",
+                    "divider_top_height": 52
+                }
+            },
+            "blocks": {
+                "eyebrow": {
+                    "type": "testimonial-eyebrow",
+                    "settings": {
+                        "text": "t:content.testimonials.reviews",
+                        "space_below": 10
+                    }
+                },
+                "heading": {
+                    "type": "testimonial-heading",
+                    "settings": {
+                        "text": "t:content.testimonials.what_people_say",
+                        "size_min": 28,
+                        "size_fluid": 40,
+                        "size_max": 40,
+                        "letter_spacing": -20,
+                        "space_below": 10
+                    }
+                },
+                "text": {
+                    "type": "testimonial-text",
+                    "settings": {
+                        "text": "t:content.testimonials.real_stories",
+                        "max_width": 540
+                    }
+                },
+                "card": {
+                    "type": "testimonial-card",
+                    "static": true,
+                    "settings": {
+                        "look": "card",
+                        "qmark": true
+                    }
+                }
+            },
+            "block_order": [
+                "eyebrow",
+                "heading",
+                "text"
+            ]
+        }
+    },
+    "order": [
+        "slider",
+        "highlights",
+        "about_store",
+        "categories",
+        "home_products",
+        "testimonials"
+    ]
+}

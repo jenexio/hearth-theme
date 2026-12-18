@@ -1,0 +1,359 @@
+{%- comment -%}
+  Product cards of the Default theme: ONE section for the home page's product grid, its copies
+  and the « Featured collection » (the old Twig files sections/product-cards/cards_v1 … v6, the
+  copy _copy/product_grid and featured_collection_v1, which all drew these cards).
+
+  What it shows: the products of a collection (none chosen: every product of the store, in the
+  shop's order), either a page of them with the page links under the cards (the home grid:
+  « Products shown (per page) » and « Page links ») or the first ones only (a copy, a featured
+  collection). A heading and a line above the cards, inside the section (the home grid) or as a
+  band above it (a copy; a featured collection with « View all »).
+
+  Each card is drawn by snippets/product-card.liquid with this section's settings: the CARD
+  SETTINGS (layout, body, badges, name, price, button…) are section settings, so two sections of
+  one page can show two card looks, as the old copies could (a copy had its own card style). The
+  shop page's grid (main-collection, phase 7) takes the same card setting ids and the same snippet.
+  The six card styles of the Twig theme are the six PRESETS of the schema below (cards_v1 … v6);
+  their words are in locales/*.json (« content.cards.* »).
+
+  Look = the theme (this file, the snippet, assets/section-cards.css): every value the old styles
+  differed in is a setting printed as a custom property on <section>, a choice between shapes is
+  an attribute the stylesheet reads. No behaviour: no script (hover looks are CSS). The buy button
+  is the platform's form ({% form 'product_card' %}, in the snippet).
+
+  « Design » (the platform's padding, background, colour scheme…) goes on <section> itself
+  (« "jx_design": "root" »).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign collection = s.collection | default: collections['all']
+  assign per_page = s.per_page | at_least: 1
+
+  assign head_style = s.head_style
+  assign has_head = false
+  if s.heading != blank or s.subheading != blank
+    assign has_head = true
+  endif
+  assign view_all = false
+  if head_style == 'band_link' and s.show_view_all
+    assign view_all = true
+  endif
+  assign band = false
+  if head_style != 'inside'
+    if s.heading != blank or view_all
+      assign band = true
+    endif
+  endif
+
+-%}
+{%- capture cards -%}
+  {%- if s.paginate -%}
+    {%- paginate collection.products by per_page, window_size: 4 -%}
+      <div class="grid">
+        {%- for product in collection.products -%}
+          {%- render 'product-card', product: product, card: s, index: forloop.index -%}
+        {%- endfor -%}
+      </div>
+      <div class="pgn">{% render 'product-card-pagination', paginate: paginate %}</div>
+      {%- comment -%} The home grid with no product (none yet, or all drafts): in the editor, the same dashed box as a copy. {%- endcomment -%}
+      {%- if paginate.items == 0 and request.design_mode %}<p class="pc-empty">{{ 'cards.empty' | t }}</p>{% endif -%}
+    {%- endpaginate -%}
+  {%- else -%}
+    {%- capture list -%}
+      {%- for product in collection.products limit: per_page -%}
+        {%- render 'product-card', product: product, card: s, index: forloop.index -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if list != blank -%}<div class="grid">{{ list }}</div>{%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- comment -%}
+  A copy or a featured collection with no product to show prints nothing on the store (in the
+  editor: a dashed box saying so). The home grid prints its section even when empty, as before.
+{%- endcomment -%}
+{%- if s.paginate or cards != blank -%}
+{{ 'section-cards.css' | asset_url | stylesheet_tag }}
+<section class="pc" data-pc dir="{{ request.dir }}"{% render 'product-grid-attrs', s: s, band: band, head_style: head_style %}{{ section.jx_attributes }}>
+  {%- if band -%}
+    <div class="pc-band">
+      {%- if head_style == 'band_link' -%}
+        <div class="fc-head">
+          {%- if s.heading != blank %}<h2 class="fc-heading" dir="auto">{{ s.heading }}</h2>{% endif -%}
+          {%- if view_all and cards != blank %}<a class="fc-all" href="{{ collection.url }}">{{ 'cards.view_all' | t }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif -%}
+        </div>
+      {%- else -%}
+        <div class="pg-head"><h2 class="pg-heading" dir="auto">{{ s.heading }}</h2></div>
+      {%- endif -%}
+    </div>
+    <div class="pc-cards">
+  {%- endif -%}
+  <div class="container">
+    {%- if head_style == 'inside' and has_head -%}
+      <div class="pc-head">
+        {%- if s.heading != blank %}<h2 class="pc-heading" dir="auto">{{ s.heading }}</h2>{% endif -%}
+        {%- if s.subheading != blank %}<p class="pc-sub" dir="auto">{{ s.subheading }}</p>{% endif -%}
+      </div>
+    {%- endif -%}
+    {{- cards -}}
+  </div>
+  {%- if band %}</div>{% endif -%}
+</section>
+{%- elsif request.design_mode -%}
+{{ 'section-cards.css' | asset_url | stylesheet_tag }}
+<section class="pc" data-pc dir="{{ request.dir }}"{{ section.jx_attributes }}>
+  <div class="container"><p class="pc-empty">{{ 'cards.empty' | t }}</p></div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:cards.names.featured_products",
+  "jx_category": "products",
+  "jx_design": "root",
+  "disabled_on": {"groups": ["header", "footer"]},
+  "settings": [
+
+    {"type": "header", "content": "t:cards.headers.products"},
+    {"type": "collection", "id": "collection", "label": "t:cards.labels.collection", "info": "t:cards.info.collection"},
+    {"type": "checkbox", "id": "paginate", "label": "t:cards.labels.paginate", "default": true},
+    {"type": "range", "id": "per_page", "label": "t:cards.labels.per_page", "min": 2, "max": 48, "step": 1, "default": 8},
+    {"type": "text", "id": "heading", "label": "t:cards.labels.heading"},
+    {"type": "text", "id": "subheading", "label": "t:cards.labels.subheading"},
+    {"type": "select", "id": "head_style", "label": "t:cards.labels.head_style", "default": "inside", "options": [{"value": "inside", "label": "t:cards.options.inside"}, {"value": "band", "label": "t:cards.options.band"}, {"value": "band_link", "label": "t:cards.options.band_link"}]},
+    {"type": "checkbox", "id": "show_view_all", "label": "t:cards.labels.show_view_all", "default": true},
+    {"type": "select", "id": "scheme", "label": "t:cards.labels.scheme", "default": "auto", "options": [{"value": "auto", "label": "t:cards.options.auto"}, {"value": "light", "label": "t:cards.options.light"}, {"value": "dark", "label": "t:cards.options.dark"}, {"value": "primary", "label": "t:cards.options.primary"}]},
+    {"type": "select", "id": "spacing_top", "label": "t:cards.labels.spacing_top", "default": "default", "options": [{"value": "default", "label": "t:cards.options.default"}, {"value": "none", "label": "t:cards.options.none"}, {"value": "small", "label": "t:cards.options.small"}, {"value": "medium", "label": "t:cards.options.medium"}, {"value": "large", "label": "t:cards.options.large"}]},
+    {"type": "select", "id": "spacing_bottom", "label": "t:cards.labels.spacing_bottom", "default": "default", "options": [{"value": "default", "label": "t:cards.options.default"}, {"value": "none", "label": "t:cards.options.none"}, {"value": "small", "label": "t:cards.options.small"}, {"value": "medium", "label": "t:cards.options.medium"}, {"value": "large", "label": "t:cards.options.large"}]},
+
+    {"type": "header", "content": "t:cards.headers.section"},
+    {"type": "color_background", "id": "bg", "label": "t:cards.labels.bg", "default": ""},
+    {"type": "checkbox", "id": "glow", "label": "t:cards.labels.glow", "default": false},
+    {"type": "color", "id": "color", "label": "t:cards.labels.color", "default": "#0a0e1a"},
+    {"type": "select", "id": "tone", "label": "t:cards.labels.tone", "default": "light", "options": [{"value": "light", "label": "t:cards.options.light"}, {"value": "dark", "label": "t:cards.options.dark"}]},
+    {"type": "range", "id": "pad_top", "label": "t:cards.labels.pad_top", "min": 0, "max": 160, "step": 2, "default": 48, "unit": "px"},
+    {"type": "range", "id": "pad_bottom", "label": "t:cards.labels.pad_bottom", "min": 0, "max": 160, "step": 2, "default": 48, "unit": "px"},
+    {"type": "range", "id": "max_width", "label": "t:cards.labels.max_width", "min": 960, "max": 1600, "step": 10, "default": 1320, "unit": "px", "jx_follows": "page_width"},
+    {"type": "range", "id": "heading_size", "label": "t:cards.labels.heading_size", "min": 0, "max": 80, "step": 1, "default": 0, "unit": "px", "info": "t:cards.info.zero_own"},
+    {"type": "select", "id": "heading_weight", "label": "t:cards.labels.heading_weight", "default": "", "options": [{"value": "", "label": "t:cards.options.own"}, {"value": "400", "label": "400"}, {"value": "500", "label": "500"}, {"value": "600", "label": "600"}, {"value": "700", "label": "700"}, {"value": "800", "label": "800"}, {"value": "900", "label": "900"}]},
+    {"type": "color", "id": "heading_color", "label": "t:cards.labels.heading_color", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "range", "id": "sub_size", "label": "t:cards.labels.sub_size", "min": 0, "max": 40, "step": 1, "default": 0, "unit": "px", "info": "t:cards.info.zero_own"},
+    {"type": "color", "id": "sub_color", "label": "t:cards.labels.sub_color", "default": "", "info": "t:cards.info.blank_own"},
+
+    {"type": "header", "content": "t:cards.headers.columns"},
+    {"type": "select", "id": "steps", "label": "t:cards.labels.steps", "default": "640", "options": [{"value": "640", "label": "t:cards.options.steps_640"}, {"value": "760", "label": "t:cards.options.steps_760"}]},
+    {"type": "range", "id": "columns_mobile", "label": "t:cards.labels.columns_mobile", "min": 1, "max": 2, "step": 1, "default": 2},
+    {"type": "range", "id": "columns_tablet", "label": "t:cards.labels.columns_tablet", "min": 1, "max": 4, "step": 1, "default": 3},
+    {"type": "range", "id": "columns_desktop", "label": "t:cards.labels.columns_desktop", "min": 1, "max": 6, "step": 1, "default": 4},
+    {"type": "range", "id": "gap_mobile", "label": "t:cards.labels.gap_mobile", "min": 0, "max": 60, "step": 1, "default": 18, "unit": "px"},
+    {"type": "range", "id": "gap_tablet", "label": "t:cards.labels.gap_tablet", "min": 0, "max": 60, "step": 1, "default": 22, "unit": "px"},
+    {"type": "range", "id": "gap_desktop", "label": "t:cards.labels.gap_desktop", "min": 0, "max": 60, "step": 1, "default": 26, "unit": "px"},
+    {"type": "range", "id": "row_gap_mobile", "label": "t:cards.labels.row_gap_mobile", "min": 0, "max": 80, "step": 1, "default": 18, "unit": "px"},
+    {"type": "range", "id": "row_gap_tablet", "label": "t:cards.labels.row_gap_tablet", "min": 0, "max": 80, "step": 1, "default": 22, "unit": "px"},
+    {"type": "range", "id": "row_gap_desktop", "label": "t:cards.labels.row_gap_desktop", "min": 0, "max": 80, "step": 1, "default": 26, "unit": "px"},
+
+    {"type": "header", "content": "t:cards.headers.card"},
+    {"type": "select", "id": "layout", "label": "t:cards.labels.layout", "default": "stack", "options": [{"value": "stack", "label": "t:cards.options.stack"}, {"value": "tile", "label": "t:cards.options.tile"}, {"value": "row", "label": "t:cards.options.row"}]},
+    {"type": "select", "id": "body", "label": "t:cards.labels.body", "default": "column", "options": [{"value": "column", "label": "t:cards.options.column"}, {"value": "footer", "label": "t:cards.options.footer"}, {"value": "meta", "label": "t:cards.options.meta"}, {"value": "row", "label": "t:cards.options.body_row"}, {"value": "aside", "label": "t:cards.options.aside"}, {"value": "split", "label": "t:cards.options.split"}]},
+    {"type": "color_background", "id": "card_bg", "label": "t:cards.labels.card_bg", "default": "#ffffff", "info": "t:cards.info.empty_none"},
+    {"type": "select", "id": "palette", "label": "t:cards.labels.palette", "default": "none", "options": [{"value": "none", "label": "t:cards.options.none"}, {"value": "pastel", "label": "t:cards.options.pastel"}]},
+    {"type": "color", "id": "card_border", "label": "t:cards.labels.card_border", "default": "rgba(15,23,42,.08)", "info": "t:cards.info.empty_no_frame"},
+    {"type": "range", "id": "card_radius", "label": "t:cards.labels.card_radius", "min": 0, "max": 40, "step": 1, "default": 10, "unit": "px", "jx_follows": "card_radius"},
+    {"type": "range", "id": "card_padding", "label": "t:cards.labels.card_padding", "min": 0, "max": 40, "step": 1, "default": 0, "unit": "px"},
+    {"type": "range", "id": "card_padding_small", "label": "t:cards.labels.card_padding_small", "min": 0, "max": 40, "step": 1, "default": 0, "unit": "px"},
+    {"type": "select", "id": "card_shadow", "label": "t:cards.labels.card_shadow", "default": "own", "options": [{"value": "own", "label": "t:cards.options.own"}, {"value": "none", "label": "t:cards.options.shadow_none"}, {"value": "soft", "label": "t:cards.options.shadow_soft"}, {"value": "strong", "label": "t:cards.options.shadow_strong"}]},
+    {"type": "range", "id": "hover_lift", "label": "t:cards.labels.hover_lift", "min": 0, "max": 12, "step": 1, "default": 4, "unit": "px"},
+    {"type": "select", "id": "hover_border", "label": "t:cards.labels.hover_border", "default": "primary_half", "options": [{"value": "none", "label": "t:cards.options.unchanged"}, {"value": "primary_half", "label": "t:cards.options.primary_half"}, {"value": "primary", "label": "t:cards.options.primary_colour"}]},
+    {"type": "select", "id": "hover_shadow", "label": "t:cards.labels.hover_shadow", "default": "glow", "options": [{"value": "none", "label": "t:cards.options.shadow_none"}, {"value": "glow", "label": "t:cards.options.glow"}, {"value": "glow_strong", "label": "t:cards.options.glow_strong"}, {"value": "deep", "label": "t:cards.options.deep"}, {"value": "glow_small", "label": "t:cards.options.glow_small"}]},
+    {"type": "range", "id": "card_ms", "label": "t:cards.labels.card_ms", "min": 0, "max": 1000, "step": 50, "default": 300, "unit": "ms"},
+    {"type": "range", "id": "row_media", "label": "t:cards.labels.row_media", "min": 60, "max": 240, "step": 2, "default": 140, "unit": "px"},
+    {"type": "range", "id": "row_media_small", "label": "t:cards.labels.row_media_small", "min": 60, "max": 240, "step": 2, "default": 104, "unit": "px"},
+    {"type": "range", "id": "row_gap", "label": "t:cards.labels.row_gap", "min": 0, "max": 40, "step": 1, "default": 16, "unit": "px"},
+    {"type": "range", "id": "row_gap_small", "label": "t:cards.labels.row_gap_small", "min": 0, "max": 40, "step": 1, "default": 12, "unit": "px"},
+    {"type": "checkbox", "id": "show_number", "label": "t:cards.labels.show_number", "default": false},
+
+    {"type": "header", "content": "t:cards.headers.picture"},
+    {"type": "select", "id": "media", "label": "t:cards.labels.media", "default": "cover", "options": [{"value": "cover", "label": "t:cards.options.cover"}, {"value": "float", "label": "t:cards.options.float"}]},
+    {"type": "select", "id": "image_ratio", "label": "t:cards.labels.image_ratio", "default": "1/1", "options": [{"value": "1/1", "label": "t:cards.options.square"}, {"value": "1/1.1", "label": "t:cards.options.tall_1_1"}, {"value": "1/1.15", "label": "t:cards.options.tall_1_15"}, {"value": "4/5", "label": "t:cards.options.portrait"}, {"value": "3/4", "label": "t:cards.options.portrait_3_4"}, {"value": "3/2", "label": "t:cards.options.landscape"}, {"value": "natural", "label": "t:cards.options.natural"}]},
+    {"type": "color_background", "id": "media_bg", "label": "t:cards.labels.media_bg", "default": "#f4f6fa", "info": "t:cards.info.empty_none"},
+    {"type": "range", "id": "media_radius", "label": "t:cards.labels.media_radius", "min": 0, "max": 40, "step": 1, "default": 0, "unit": "px"},
+    {"type": "color", "id": "media_border", "label": "t:cards.labels.media_border", "default": "", "info": "t:cards.info.empty_no_frame"},
+    {"type": "range", "id": "media_space", "label": "t:cards.labels.media_space", "min": 0, "max": 40, "step": 1, "default": 0, "unit": "px"},
+    {"type": "range", "id": "zoom", "label": "t:cards.labels.zoom", "min": 100, "max": 130, "step": 1, "default": 106, "unit": "%"},
+    {"type": "range", "id": "zoom_ms", "label": "t:cards.labels.zoom_ms", "min": 0, "max": 2000, "step": 50, "default": 600, "unit": "ms"},
+    {"type": "checkbox", "id": "image_link", "label": "t:cards.labels.image_link", "default": true},
+
+    {"type": "header", "content": "t:cards.headers.badges"},
+    {"type": "paragraph", "content": "t:cards.info.badges"},
+    {"type": "select", "id": "badge_tone", "label": "t:cards.labels.badge_tone", "default": "tint", "options": [{"value": "tint", "label": "t:cards.options.tint"}, {"value": "dark", "label": "t:cards.options.dark"}, {"value": "text", "label": "t:cards.options.text"}]},
+    {"type": "range", "id": "badge_inset", "label": "t:cards.labels.badge_inset", "min": 0, "max": 40, "step": 1, "default": 12, "unit": "px"},
+    {"type": "range", "id": "badge_pad_y", "label": "t:cards.labels.badge_pad_y", "min": 0, "max": 20, "step": 1, "default": 5, "unit": "px"},
+    {"type": "range", "id": "badge_pad_x", "label": "t:cards.labels.badge_pad_x", "min": 0, "max": 30, "step": 1, "default": 11, "unit": "px"},
+    {"type": "range", "id": "badge_radius", "label": "t:cards.labels.badge_radius", "min": 0, "max": 100, "step": 1, "default": 4, "unit": "px"},
+    {"type": "range", "id": "badge_size", "label": "t:cards.labels.badge_size", "min": 8, "max": 20, "step": 0.5, "default": 11, "unit": "px"},
+    {"type": "select", "id": "badge_weight", "label": "t:cards.labels.badge_weight", "default": "800", "options": [{"value": "400", "label": "400"}, {"value": "500", "label": "500"}, {"value": "600", "label": "600"}, {"value": "700", "label": "700"}, {"value": "800", "label": "800"}, {"value": "900", "label": "900"}]},
+    {"type": "range", "id": "badge_spacing", "label": "t:cards.labels.badge_spacing", "min": 0, "max": 30, "step": 1, "default": 6, "unit": "%"},
+    {"type": "color", "id": "badge_bg", "label": "t:cards.labels.badge_bg", "default": "#ffffff", "info": "t:cards.info.empty_none"},
+    {"type": "color", "id": "badge_color", "label": "t:cards.labels.badge_color", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "color", "id": "badge_border", "label": "t:cards.labels.badge_border", "default": "rgba(15,23,42,.08)", "info": "t:cards.info.empty_no_frame"},
+    {"type": "select", "id": "badge_shadow", "label": "t:cards.labels.badge_shadow", "default": "soft", "options": [{"value": "none", "label": "t:cards.options.shadow_none"}, {"value": "soft", "label": "t:cards.options.shadow_soft"}, {"value": "lifted", "label": "t:cards.options.lifted"}]},
+    {"type": "range", "id": "badge_blur", "label": "t:cards.labels.badge_blur", "min": 0, "max": 20, "step": 1, "default": 0, "unit": "px"},
+    {"type": "color", "id": "badge_fill", "label": "t:cards.labels.badge_fill", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "color", "id": "badge_text", "label": "t:cards.labels.badge_text", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "select", "id": "badges_corner", "label": "t:cards.labels.badges_corner", "default": "own", "options": [{"value": "own", "label": "t:cards.options.own"}, {"value": "top_start", "label": "t:cards.options.top_start"}, {"value": "top_end", "label": "t:cards.options.top_end"}, {"value": "bottom_start", "label": "t:cards.options.bottom_start"}, {"value": "bottom_end", "label": "t:cards.options.bottom_end"}]},
+    {"type": "select", "id": "badges_order", "label": "t:cards.labels.badges_order", "default": "status", "options": [{"value": "status", "label": "t:cards.options.status"}, {"value": "sale", "label": "t:cards.options.sale"}]},
+    {"type": "select", "id": "badge_corner", "label": "t:cards.labels.badge_corner", "default": "top_start", "options": [{"value": "top_start", "label": "t:cards.options.top_start"}, {"value": "top_end", "label": "t:cards.options.top_end"}]},
+    {"type": "select", "id": "sale_shape", "label": "t:cards.labels.sale_shape", "default": "badge", "options": [{"value": "badge", "label": "t:cards.options.badge"}, {"value": "ribbon", "label": "t:cards.options.ribbon"}]},
+    {"type": "select", "id": "sale_corner", "label": "t:cards.labels.sale_corner", "default": "top_end", "options": [{"value": "top_end", "label": "t:cards.options.top_end"}, {"value": "bottom_end", "label": "t:cards.options.bottom_end"}]},
+    {"type": "range", "id": "sale_inset", "label": "t:cards.labels.sale_inset", "min": 0, "max": 40, "step": 1, "default": 12, "unit": "px"},
+    {"type": "range", "id": "sale_pad_y", "label": "t:cards.labels.sale_pad_y", "min": 0, "max": 20, "step": 1, "default": 5, "unit": "px"},
+    {"type": "range", "id": "sale_pad_x", "label": "t:cards.labels.sale_pad_x", "min": 0, "max": 30, "step": 1, "default": 10, "unit": "px"},
+    {"type": "range", "id": "sale_radius", "label": "t:cards.labels.sale_radius", "min": 0, "max": 100, "step": 1, "default": 6, "unit": "px"},
+    {"type": "range", "id": "sale_size", "label": "t:cards.labels.sale_size", "min": 8, "max": 20, "step": 0.5, "default": 11, "unit": "px"},
+    {"type": "range", "id": "sale_spacing", "label": "t:cards.labels.sale_spacing", "min": 0, "max": 30, "step": 1, "default": 2, "unit": "%"},
+    {"type": "color", "id": "sale_bg", "label": "t:cards.labels.sale_bg", "default": "", "info": "t:cards.info.empty_primary"},
+    {"type": "color", "id": "sale_color", "label": "t:cards.labels.sale_color", "default": "#ffffff"},
+
+    {"type": "header", "content": "t:cards.headers.text"},
+    {"type": "range", "id": "body_pad_top", "label": "t:cards.labels.body_pad_top", "min": 0, "max": 40, "step": 1, "default": 16, "unit": "px"},
+    {"type": "range", "id": "body_pad_x", "label": "t:cards.labels.body_pad_x", "min": 0, "max": 40, "step": 1, "default": 18, "unit": "px"},
+    {"type": "range", "id": "body_pad_bottom", "label": "t:cards.labels.body_pad_bottom", "min": 0, "max": 40, "step": 1, "default": 16, "unit": "px"},
+    {"type": "range", "id": "body_gap", "label": "t:cards.labels.body_gap", "min": 0, "max": 40, "step": 1, "default": 10, "unit": "px"},
+    {"type": "checkbox", "id": "show_category", "label": "t:cards.labels.show_category", "default": false},
+    {"type": "range", "id": "category_size", "label": "t:cards.labels.category_size", "min": 8, "max": 16, "step": 0.5, "default": 10.5, "unit": "px"},
+    {"type": "range", "id": "title_size", "label": "t:cards.labels.title_size", "min": 10, "max": 30, "step": 0.5, "default": 14, "unit": "px"},
+    {"type": "select", "id": "title_weight", "label": "t:cards.labels.title_weight", "default": "600", "options": [{"value": "400", "label": "400"}, {"value": "500", "label": "500"}, {"value": "600", "label": "600"}, {"value": "700", "label": "700"}, {"value": "800", "label": "800"}, {"value": "900", "label": "900"}]},
+    {"type": "select", "id": "title_lines", "label": "t:cards.labels.title_lines", "default": "2", "options": [{"value": "1", "label": "t:cards.options.one_line"}, {"value": "2", "label": "t:cards.options.two_lines"}, {"value": "all", "label": "t:cards.options.all_lines"}]},
+    {"type": "select", "id": "title_font", "label": "t:cards.labels.title_font", "default": "theme", "options": [{"value": "theme", "label": "t:cards.options.theme"}, {"value": "serif", "label": "t:cards.options.serif"}]},
+    {"type": "range", "id": "title_line_height", "label": "t:cards.labels.title_line_height", "min": 100, "max": 200, "step": 5, "default": 140, "unit": "%"},
+    {"type": "range", "id": "title_space_above", "label": "t:cards.labels.title_space_above", "min": 0, "max": 40, "step": 1, "default": 0, "unit": "px"},
+    {"type": "range", "id": "title_space_below", "label": "t:cards.labels.title_space_below", "min": 0, "max": 40, "step": 1, "default": 0, "unit": "px"},
+    {"type": "color", "id": "title_color", "label": "t:cards.labels.title_color", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "checkbox", "id": "title_hover", "label": "t:cards.labels.title_hover", "default": true},
+    {"type": "range", "id": "price_size", "label": "t:cards.labels.price_size", "min": 10, "max": 30, "step": 0.5, "default": 17, "unit": "px"},
+    {"type": "select", "id": "price_weight", "label": "t:cards.labels.price_weight", "default": "800", "options": [{"value": "400", "label": "400"}, {"value": "500", "label": "500"}, {"value": "600", "label": "600"}, {"value": "700", "label": "700"}, {"value": "800", "label": "800"}, {"value": "900", "label": "900"}]},
+    {"type": "color", "id": "price_color", "label": "t:cards.labels.price_color", "default": "#0a0e1a"},
+    {"type": "checkbox", "id": "price_accent", "label": "t:cards.labels.price_accent", "default": false},
+    {"type": "range", "id": "del_size", "label": "t:cards.labels.del_size", "min": 8, "max": 24, "step": 0.5, "default": 12, "unit": "px"},
+    {"type": "color", "id": "del_color", "label": "t:cards.labels.del_color", "default": "rgba(15,23,42,.4)"},
+    {"type": "color", "id": "footer_line", "label": "t:cards.labels.footer_line", "default": "rgba(255,255,255,.06)"},
+
+    {"type": "header", "content": "t:cards.headers.button"},
+    {"type": "paragraph", "content": "t:cards.info.button"},
+    {"type": "select", "id": "button", "label": "t:cards.labels.button", "default": "solid", "options": [{"value": "solid", "label": "t:cards.options.solid"}, {"value": "outline", "label": "t:cards.options.outline"}, {"value": "link", "label": "t:cards.options.link"}, {"value": "round", "label": "t:cards.options.round"}, {"value": "compact", "label": "t:cards.options.compact"}]},
+    {"type": "select", "id": "quick_view", "label": "t:cards.labels.quick_view", "default": "none", "options": [{"value": "none", "label": "t:cards.options.none"}, {"value": "overlay", "label": "t:cards.options.overlay"}, {"value": "bar", "label": "t:cards.options.bar"}]},
+    {"type": "text", "id": "buy_label", "label": "t:cards.labels.buy_label", "default": "t:content.cards.buy_now"},
+    {"type": "text", "id": "view_label", "label": "t:cards.labels.view_label", "default": "t:content.cards.view_product"},
+    {"type": "text", "id": "sold_label", "label": "t:cards.labels.sold_label", "default": "t:content.cards.out_of_stock"},
+    {"type": "text", "id": "quick_label", "label": "t:cards.labels.quick_label", "default": "t:content.cards.quick_view"},
+    {"type": "select", "id": "buy_icon", "label": "t:cards.labels.buy_icon", "default": "bolt", "options": [{"value": "none", "label": "t:cards.options.icon_none"}, {"value": "bolt", "label": "t:cards.options.bolt"}, {"value": "plus", "label": "t:cards.options.plus"}, {"value": "arrow", "label": "t:cards.options.arrow"}]},
+    {"type": "select", "id": "view_icon", "label": "t:cards.labels.view_icon", "default": "arrow", "options": [{"value": "none", "label": "t:cards.options.icon_none"}, {"value": "bolt", "label": "t:cards.options.bolt"}, {"value": "arrow", "label": "t:cards.options.arrow"}, {"value": "eye", "label": "t:cards.options.eye"}]},
+    {"type": "select", "id": "sold_icon", "label": "t:cards.labels.sold_icon", "default": "none", "options": [{"value": "none", "label": "t:cards.options.icon_none"}, {"value": "ban", "label": "t:cards.options.ban"}]},
+    {"type": "checkbox", "id": "icon_after", "label": "t:cards.labels.icon_after", "default": false},
+    {"type": "checkbox", "id": "icon_only", "label": "t:cards.labels.icon_only", "default": false},
+    {"type": "range", "id": "button_height", "label": "t:cards.labels.button_height", "min": 0, "max": 80, "step": 1, "default": 0, "unit": "px", "info": "t:cards.info.zero_own"},
+    {"type": "range", "id": "button_radius", "label": "t:cards.labels.button_radius", "min": 0, "max": 100, "step": 1, "default": 6, "unit": "px", "info": "t:cards.info.round_circle", "jx_follows": "button_radius"},
+    {"type": "range", "id": "button_size", "label": "t:cards.labels.button_size", "min": 0, "max": 24, "step": 0.5, "default": 0, "unit": "px", "info": "t:cards.info.zero_own"},
+    {"type": "select", "id": "button_weight", "label": "t:cards.labels.button_weight", "default": "", "options": [{"value": "", "label": "t:cards.options.own"}, {"value": "400", "label": "400"}, {"value": "500", "label": "500"}, {"value": "600", "label": "600"}, {"value": "700", "label": "700"}, {"value": "800", "label": "800"}, {"value": "900", "label": "900"}]},
+    {"type": "color", "id": "button_bg", "label": "t:cards.labels.button_bg", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "color", "id": "button_color", "label": "t:cards.labels.button_color", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "color", "id": "button_border", "label": "t:cards.labels.button_border", "default": "", "info": "t:cards.info.blank_own"},
+    {"type": "color", "id": "button_hover", "label": "t:cards.labels.button_hover", "default": "", "info": "t:cards.info.empty_primary"},
+
+    {"type": "header", "content": "t:cards.headers.pager"},
+    {"type": "select", "id": "pager", "label": "t:cards.labels.pager", "default": "boxed", "options": [{"value": "boxed", "label": "t:cards.options.boxed"}, {"value": "editorial", "label": "t:cards.options.editorial"}, {"value": "lift", "label": "t:cards.options.lift"}]},
+    {"type": "range", "id": "pager_space", "label": "t:cards.labels.pager_space", "min": 0, "max": 100, "step": 1, "default": 40, "unit": "px"},
+    {"type": "range", "id": "pager_size", "label": "t:cards.labels.pager_size", "min": 24, "max": 60, "step": 1, "default": 38, "unit": "px"},
+    {"type": "range", "id": "pager_pad", "label": "t:cards.labels.pager_pad", "min": 0, "max": 30, "step": 1, "default": 12, "unit": "px"},
+    {"type": "range", "id": "pager_font", "label": "t:cards.labels.pager_font", "min": 10, "max": 20, "step": 0.5, "default": 13, "unit": "px"},
+    {"type": "select", "id": "pager_weight", "label": "t:cards.labels.pager_weight", "default": "600", "options": [{"value": "400", "label": "400"}, {"value": "500", "label": "500"}, {"value": "600", "label": "600"}, {"value": "700", "label": "700"}, {"value": "800", "label": "800"}, {"value": "900", "label": "900"}]},
+    {"type": "range", "id": "pager_radius", "label": "t:cards.labels.pager_radius", "min": 0, "max": 30, "step": 1, "default": 6, "unit": "px"},
+    {"type": "range", "id": "pager_gap", "label": "t:cards.labels.pager_gap", "min": 0, "max": 20, "step": 1, "default": 6, "unit": "px"},
+    {"type": "range", "id": "pager_dim", "label": "t:cards.labels.pager_dim", "min": 10, "max": 100, "step": 5, "default": 40, "unit": "%"}
+  ],
+  "presets": [
+    { "name": "t:presets.cards_v1", "settings": {} },
+    {
+      "name": "t:presets.cards_v2",
+      "settings": {
+        "bg": "#0a0e1a", "glow": true, "color": "#ffffff", "tone": "dark", "pad_top": 64, "pad_bottom": 64,
+        "body": "footer", "card_bg": "#161b27", "card_border": "rgba(255,255,255,.05)", "card_radius": 8,
+        "hover_border": "primary", "hover_shadow": "glow_strong", "image_ratio": "1/1.1", "media_bg": "#1a1f30",
+        "zoom": 107, "image_link": false, "badge_tone": "dark", "badge_weight": "700", "badge_spacing": 12,
+        "badge_bg": "", "badge_border": "", "badge_shadow": "none", "sale_radius": 4, "sale_spacing": 4,
+        "body_pad_top": 18, "body_pad_x": 18, "body_pad_bottom": 18, "body_gap": 0, "title_weight": "500",
+        "title_lines": "1", "title_space_below": 8, "price_size": 16, "price_weight": "700", "price_accent": true,
+        "del_size": 11.5, "del_color": "#666666", "button": "outline", "view_label": "t:content.cards.buy_now",
+        "view_icon": "bolt", "quick_view": "overlay", "pager_dim": 35
+      }
+    },
+    {
+      "name": "t:presets.cards_v3",
+      "settings": {
+        "bg": "#fbfaf6", "pad_top": 64, "pad_bottom": 64, "max_width": 1280, "steps": "760", "gap_mobile": 18,
+        "gap_tablet": 24, "gap_desktop": 30, "row_gap_mobile": 28, "row_gap_tablet": 36, "row_gap_desktop": 44,
+        "body": "meta", "card_bg": "", "card_border": "", "card_radius": 0, "hover_lift": 0, "hover_border": "none",
+        "hover_shadow": "none", "show_number": true, "image_ratio": "3/4", "media_bg": "#ecebe5",
+        "media_border": "rgba(15,23,42,.06)", "zoom": 105, "zoom_ms": 1000, "badge_tone": "text",
+        "badge_corner": "top_end", "badge_pad_y": 4, "badge_pad_x": 9, "badge_radius": 0, "badge_weight": "700",
+        "badge_spacing": 16, "badge_bg": "rgba(251,250,246,.95)", "badge_color": "#0a0e1a",
+        "badge_border": "rgba(15,23,42,.1)", "badge_shadow": "none", "sale_corner": "bottom_end", "sale_radius": 0,
+        "sale_spacing": 4, "sale_bg": "#0a0e1a", "body_pad_top": 20, "body_pad_x": 4, "body_pad_bottom": 0,
+        "body_gap": 0, "title_size": 18, "title_weight": "400", "title_lines": "all", "title_font": "serif",
+        "title_line_height": 125, "title_space_below": 10, "price_size": 15, "price_weight": "700", "button": "link",
+        "buy_icon": "arrow", "view_label": "t:content.cards.discover", "icon_after": true, "button_radius": 0,
+        "pager": "editorial", "pager_space": 52, "pager_size": 36, "pager_pad": 10, "pager_font": 14, "pager_gap": 4,
+        "pager_radius": 0, "pager_dim": 35
+      }
+    },
+    {
+      "name": "t:presets.cards_v4",
+      "settings": {
+        "bg": "#ffffff", "pad_top": 56, "pad_bottom": 56, "layout": "tile", "body": "row", "card_bg": "",
+        "palette": "pastel", "card_border": "", "card_padding": 16, "card_padding_small": 16, "hover_lift": 6,
+        "hover_border": "none", "hover_shadow": "deep", "card_ms": 350, "media": "float", "media_bg": "", "zoom": 100,
+        "zoom_ms": 500, "badge_tone": "text", "badge_pad_y": 4, "badge_pad_x": 10, "badge_spacing": 8,
+        "badge_bg": "rgba(255,255,255,.7)", "badge_border": "", "badge_shadow": "none", "badge_blur": 8,
+        "sale_pad_y": 6, "sale_pad_x": 12, "sale_radius": 4, "sale_size": 12, "sale_bg": "#0a0e1a", "title_size": 15,
+        "title_weight": "800", "title_lines": "1", "title_line_height": 130, "title_space_above": 8,
+        "title_space_below": 4, "title_hover": false, "price_weight": "900", "del_color": "rgba(15,23,42,.45)",
+        "button": "round", "buy_icon": "plus", "sold_icon": "ban", "icon_only": true, "button_height": 44,
+        "button_radius": 100, "pager": "lift", "pager_size": 40, "pager_pad": 14, "pager_weight": "700",
+        "pager_radius": 4
+      }
+    },
+    {
+      "name": "t:presets.cards_v5",
+      "settings": {
+        "bg": "#ffffff", "pad_top": 56, "pad_bottom": 56, "gap_mobile": 20, "gap_tablet": 24, "gap_desktop": 30,
+        "row_gap_mobile": 20, "row_gap_tablet": 24, "row_gap_desktop": 30, "body": "aside", "card_bg": "",
+        "card_border": "", "card_radius": 0, "hover_lift": 0, "hover_border": "none", "hover_shadow": "none",
+        "image_ratio": "1/1.15", "media_bg": "linear-gradient(135deg,#f5f7fb,#e9edf4)", "media_radius": 8,
+        "media_space": 14, "zoom_ms": 800, "badge_tone": "text", "badge_inset": 14, "badge_pad_y": 6,
+        "badge_pad_x": 12, "badge_spacing": 10, "badge_color": "#0a0e1a", "badge_border": "", "badge_shadow": "lifted",
+        "sale_inset": 14, "sale_pad_y": 6, "sale_pad_x": 12, "sale_size": 12, "body_pad_top": 0, "body_pad_x": 4,
+        "body_pad_bottom": 0, "body_gap": 12, "show_category": true, "category_size": 10.5, "title_size": 14.5,
+        "title_weight": "700", "title_line_height": 135, "price_size": 15, "del_size": 11.5, "quick_view": "bar",
+        "view_label": "t:content.cards.discover", "sold_icon": "ban", "button_radius": 4, "button_size": 12,
+        "button_bg": "", "pager_space": 44
+      }
+    },
+    {
+      "name": "t:presets.cards_v6",
+      "settings": {
+        "bg": "#fafbfd", "pad_top": 40, "pad_bottom": 56, "max_width": 1200, "steps": "760", "columns_mobile": 1,
+        "columns_tablet": 2, "columns_desktop": 2, "gap_mobile": 14, "gap_tablet": 16, "gap_desktop": 16,
+        "row_gap_mobile": 14, "row_gap_tablet": 16, "row_gap_desktop": 16, "layout": "row", "body": "split",
+        "card_radius": 8, "card_padding": 12, "card_padding_small": 10, "hover_lift": 2, "hover_shadow": "glow_small",
+        "card_ms": 250, "media_bg": "#f0f3f8", "media_radius": 6, "zoom_ms": 500, "badge_tone": "text",
+        "badge_inset": 6, "badge_pad_y": 3, "badge_pad_x": 7, "badge_radius": 5, "badge_size": 9, "badge_spacing": 8,
+        "badge_bg": "rgba(255,255,255,.95)", "badge_border": "", "badge_shadow": "none", "sale_corner": "bottom_end",
+        "sale_inset": 6, "sale_pad_y": 3, "sale_pad_x": 7, "sale_radius": 5, "sale_bg": "#0a0e1a", "body_pad_top": 0,
+        "body_pad_x": 0, "body_pad_bottom": 0, "body_gap": 8, "show_category": true, "category_size": 11,
+        "title_weight": "700", "title_line_height": 135, "price_size": 15, "del_size": 11, "button": "compact",
+        "buy_label": "t:content.cards.buy", "view_label": "t:content.cards.view", "pager_size": 36, "pager_pad": 11,
+        "pager_font": 12.5
+      }
+    }
+  ]
+}
+{% endschema %}

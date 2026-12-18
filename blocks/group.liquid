@@ -1,0 +1,39 @@
+{%- comment -%}
+  A group (G2: in the shared library): blocks side by side or one under the other (a heading, a
+  text, a button, a picture, a space, another group, the platform's shared blocks — named one by
+  one, as image-with-text), with a gap, an alignment, a padding, corners and a background.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign dir = 'column'
+  if b.direction == 'horizontal'
+    assign dir = 'row'
+  endif
+  assign style = '--bg-dir:' | append: dir | append: ';--bg-gap:' | append: b.gap | append: 'px;--bg-ai:' | append: b.align | append: ';--bg-jc:' | append: b.justify | append: ';--bg-pad:' | append: b.padding | append: 'px;--bg-r:' | append: b.radius | append: 'px'
+  if b.background != blank
+    assign style = style | append: ';--bg-bg:' | append: b.background
+  endif
+-%}
+<div class="jx-b-group{% if dir == 'row' %} jx-b-group--row{% endif %}" style="{{ style }}"{{ block.jx_attributes }}>
+  {%- content_for 'blocks' -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:base.names.group",
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "image" }, { "type": "spacer" }, { "type": "group" }, { "type": "@extension" }],
+  "settings": [
+    { "type": "select", "id": "direction", "label": "t:base.labels.direction", "default": "vertical",
+      "options": [{ "value": "vertical", "label": "t:base.options.vertical" }, { "value": "horizontal", "label": "t:base.options.horizontal" }] },
+    { "type": "range", "id": "gap", "label": "t:base.labels.gap", "min": 0, "max": 64, "step": 4, "unit": "px", "default": 16 },
+    { "type": "select", "id": "align", "label": "t:base.labels.align", "default": "stretch",
+      "options": [{ "value": "stretch", "label": "t:base.options.stretch" }, { "value": "flex-start", "label": "t:base.options.start" }, { "value": "center", "label": "t:base.options.center" }, { "value": "flex-end", "label": "t:base.options.end" }] },
+    { "type": "select", "id": "justify", "label": "t:base.labels.justify", "default": "flex-start",
+      "options": [{ "value": "flex-start", "label": "t:base.options.start" }, { "value": "center", "label": "t:base.options.center" }, { "value": "space-between", "label": "t:base.options.between" }, { "value": "flex-end", "label": "t:base.options.end" }] },
+    { "type": "range", "id": "padding", "label": "t:base.labels.padding", "min": 0, "max": 64, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "radius", "label": "t:base.labels.corners", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 0 },
+    { "type": "color_background", "id": "background", "label": "t:base.labels.background" }
+  ],
+  "presets": [{ "name": "t:base.names.group" }]
+}
+{% endschema %}

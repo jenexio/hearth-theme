@@ -1,0 +1,57 @@
+{
+  "layout": "landing",
+  "sections": {
+    "style": {
+      "type": "landing-style",
+      "settings": {}
+    },
+    "hero": {
+      "type": "landing-hero",
+      "settings": {}
+    },
+    "benefits": {
+      "type": "landing-benefits",
+      "settings": {}
+    },
+    "product": {
+      "type": "landing-product",
+      "settings": {}
+    },
+    "offers": {
+      "type": "landing-offers",
+      "settings": {}
+    },
+    "testimonials": {
+      "type": "landing-testimonials",
+      "settings": {}
+    },
+    "faq": {
+      "type": "landing-faq",
+      "settings": {}
+    },
+    "cta": {
+      "type": "landing-cta",
+      "settings": {}
+    },
+    "order": {
+      "type": "landing-order",
+      "settings": {}
+    },
+    "footer": {
+      "type": "landing-footer",
+      "settings": {}
+    }
+  },
+  "order": [
+    "style",
+    "hero",
+    "benefits",
+    "product",
+    "offers",
+    "testimonials",
+    "faq",
+    "cta",
+    "order",
+    "footer"
+  ]
+}

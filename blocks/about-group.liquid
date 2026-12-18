@@ -1,0 +1,41 @@
+{%- comment -%}
+  Items kept together: buttons side by side (row: the old .ctas / .actions), the centred top of
+  the magazine style (head: the line above, the title, the line under it), or a centred end under
+  a thin line (footer: the link and the signature). Zone « copy »; its items draw in it.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  case b.look
+    when 'head'
+      assign legacy = 'head'
+    when 'footer'
+      assign legacy = 'footer'
+    else
+      assign legacy = 'ctas actions'
+  endcase
+-%}
+{%- if show -%}
+  <div class="ab-group {{ legacy }}" data-look="{{ b.look }}" style="--g-gap:{{ b.gap }}px;--g-mb:{{ b.space_below }}px"{{ block.jx_attributes }}>
+    {%- content_for 'blocks' -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.group",
+  "blocks": [
+    { "type": "about-eyebrow" }, { "type": "about-heading" }, { "type": "about-subheading" }, { "type": "about-text" },
+    { "type": "about-button" }, { "type": "about-signature" }, { "type": "about-stats" }
+  ],
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:about.labels.look", "default": "row",
+      "options": [{ "value": "row", "label": "t:about.options.row" }, { "value": "head", "label": "t:about.options.head" }, { "value": "footer", "label": "t:about.options.footer" }] },
+    { "type": "range", "id": "gap", "label": "t:about.labels.gap", "info": "t:about.info.row_only", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "space_below", "label": "t:about.labels.space_below", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 24 }
+  ]
+}
+{% endschema %}

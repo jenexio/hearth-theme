@@ -1,0 +1,21 @@
+{%- comment -%}
+  A slide of the section's own (G2, « store_items »): data only, it prints nothing. The slideshow
+  lists it with the store's slides (Marketing → Sliders) in the order the seller set
+  (section.settings.items); « jx_item » maps its settings onto the fields a store slide has, so the
+  section's blocks draw it like any slide (slide.title, slide.text, slide.image, slide.url,
+  slide.product, slide.button_label). Hidden from the block tree: the « items » list adds it.
+{%- endcomment -%}
+{% schema %}
+{
+  "name": "t:items.names.slide",
+  "jx_item": { "of": "slides", "fields": { "title": "title", "text": "text", "image": "image", "url": "link", "product": "product", "button_label": "button_label" } },
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:items.labels.image" },
+    { "type": "text", "id": "title", "label": "t:items.labels.title", "default": "" },
+    { "type": "textarea", "id": "text", "label": "t:items.labels.text", "default": "" },
+    { "type": "product", "id": "product", "label": "t:items.labels.product", "info": "t:items.info.product" },
+    { "type": "url", "id": "link", "label": "t:items.labels.link", "info": "t:items.info.link" },
+    { "type": "text", "id": "button_label", "label": "t:items.labels.button_label", "default": "" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,50 @@
+{%- comment -%}
+  An announcement bar (G2: a section of the shared library): one line of text at
+  the top of every page, with a link, and the platform's shared blocks after it (« @extension »,
+  C2: a countdown « En ligne » in the bar…; with the text emptied, the blocks alone). Its look: the
+  main colour or a colour of the seller's own, the text size, the space around it.
+  Without blocks it prints exactly what it printed before (blocks_html is empty).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign style = '--an-pad:' | append: s.padding | append: 'px;--an-size:' | append: s.text_size | append: 'px'
+  if s.bg != blank
+    assign style = style | append: ';--an-bg:' | append: s.bg
+  endif
+  if s.color != blank
+    assign style = style | append: ';--an-color:' | append: s.color
+  endif
+-%}
+{%- capture blocks_html -%}{%- content_for 'blocks' -%}{%- endcapture -%}
+{%- if s.text != blank or blocks_html != blank -%}
+{{ 'section-announcement.css' | asset_url | stylesheet_tag }}
+<div class="an" data-look="{{ s.look }}" style="{{ style }}"{{ section.jx_attributes }}>
+  {%- if s.text != blank -%}{%- if s.link != blank -%}<a class="an-text" href="{{ s.link }}">{{ s.text }}</a>{%- else -%}<p class="an-text">{{ s.text }}</p>{%- endif -%}{%- endif -%}{{ blocks_html -}}
+</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:base.names.announcement_bar",
+  "jx_category": "header",
+  "enabled_on": { "groups": ["header"] },
+  "max_blocks": 3,
+  "blocks": [{ "type": "@extension" }],
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:base.labels.text", "default": "t:content.base.free_delivery" },
+    { "type": "url", "id": "link", "label": "t:base.labels.link" },
+    { "type": "header", "content": "t:base.headers.look" },
+    { "type": "select", "id": "look", "label": "t:base.labels.look", "default": "solid",
+      "options": [{ "value": "solid", "label": "t:base.options.solid" }, { "value": "soft", "label": "t:base.options.soft" }, { "value": "line", "label": "t:base.options.line" }] },
+    { "type": "color_background", "id": "bg", "label": "t:base.labels.background", "default": "" },
+    { "type": "color", "id": "color", "label": "t:base.labels.text_color", "default": "" },
+    { "type": "range", "id": "text_size", "label": "t:base.labels.text_size", "min": 11, "max": 20, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "padding", "label": "t:base.labels.padding", "min": 4, "max": 24, "step": 1, "unit": "px", "default": 9 }
+  ],
+  "presets": [
+    { "name": "t:presets.announcement_solid", "settings": { "look": "solid" } },
+    { "name": "t:presets.announcement_soft", "settings": { "look": "soft", "text_size": 13 } },
+    { "name": "t:presets.announcement_line", "settings": { "look": "line", "padding": 7 } }
+  ]
+}
+{% endschema %}

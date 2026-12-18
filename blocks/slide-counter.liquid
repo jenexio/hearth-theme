@@ -1,0 +1,54 @@
+{%- comment -%}
+  The shown slide's number and how many there are (« 01 / 03 »). In a slide's text (place
+  « copy »: that slide's number) or with the controls (place « controls »: one number per slide,
+  the platform shows the one of the shown slide). Looks: a row (big number / total), a corner
+  label on the picture, a vertical line up the picture's side, a running light between the two.
+  Not shown with no slide yet.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign slides = shop.slides
+  assign total = slides.size
+  assign show = true
+  if zone != blank and zone != b.place
+    assign show = false
+  endif
+  if total == 0
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  {%- capture total_text %}{% render 'slide-number', n: total %}{% endcapture -%}
+  {%- capture numbers -%}
+    {%- if b.place == 'copy' -%}
+      {%- assign shown = closest.index | plus: 1 -%}
+      <b>{% render 'slide-number', n: shown %}</b>
+    {%- else -%}
+      {%- for slide in slides -%}
+        <b data-jx-slide="{{ forloop.index0 }}" data-swap{% if forloop.first %} data-active{% endif %}>{% render 'slide-number', n: forloop.index %}</b>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- case b.look -%}
+    {%- when 'corner' -%}
+      <div class="counter" data-look="corner"{{ block.jx_attributes }}>{{ numbers }}<span>/</span><span>{{ total_text }}</span></div>
+    {%- when 'vertical' -%}
+      <div class="vcounter"{{ block.jx_attributes }}><span class="line"></span><span>{{ numbers }} &mdash; {{ total_text }}</span></div>
+    {%- when 'shimmer' -%}
+      <div class="counter" data-look="shimmer"{{ block.jx_attributes }}>{{ numbers }}<span class="bar"><i></i></span><span>{{ total_text }}</span></div>
+    {%- else -%}
+      <span class="counter" data-look="row"{{ block.jx_attributes }}>{{ numbers }}/ {{ total_text }}</span>
+  {%- endcase -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.counter",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "row",
+      "options": [{ "value": "row", "label": "t:slideshow.options.counter_row" }, { "value": "corner", "label": "t:slideshow.options.counter_corner" }, { "value": "vertical", "label": "t:slideshow.options.counter_vertical" }, { "value": "shimmer", "label": "t:slideshow.options.counter_shimmer" }] },
+    { "type": "select", "id": "place", "label": "t:slideshow.labels.place", "default": "controls",
+      "options": [{ "value": "controls", "label": "t:slideshow.options.with_controls" }, { "value": "copy", "label": "t:slideshow.options.in_text" }] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,27 @@
+{%- comment -%}
+  A picture (G2: in the shared library): its width, corners and a link.
+{%- endcomment -%}
+{%- assign b = block.settings -%}
+<div class="jx-b-image" style="--bi-w:{{ b.width }}%;--bi-r:{{ b.radius }}px"{{ block.jx_attributes }}>
+  {%- if b.image -%}
+    {%- if b.link != blank %}<a href="{{ b.link }}">{% endif -%}
+    <img src="{{ b.image.src }}" alt="{{ b.alt | default: b.image.alt }}" loading="lazy">
+    {%- if b.link != blank %}</a>{% endif -%}
+  {%- elsif request.design_mode -%}
+    <div class="jx-b-image-empty" aria-hidden="true"></div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:base.names.image",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:base.labels.image" },
+    { "type": "text", "id": "alt", "label": "t:base.labels.image_description", "default": "" },
+    { "type": "url", "id": "link", "label": "t:base.labels.link" },
+    { "type": "range", "id": "width", "label": "t:base.labels.width", "min": 20, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "range", "id": "radius", "label": "t:base.labels.corners", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 12 }
+  ],
+  "presets": [{ "name": "t:base.names.image" }]
+}
+{% endschema %}

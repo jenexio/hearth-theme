@@ -1,0 +1,104 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-collection",
+            "settings": {
+                "badge_border": "#e0d9d0",
+                "badge_color": "#3a2a17",
+                "badge_inset": 14,
+                "badge_pad_x": 12,
+                "badge_pad_y": 6,
+                "badge_radius": 6,
+                "badge_shadow": "lifted",
+                "badge_spacing": 10,
+                "badge_tone": "text",
+                "bg": "#fbf6ee",
+                "body": "aside",
+                "body_gap": 12,
+                "body_pad_bottom": 0,
+                "body_pad_top": 0,
+                "body_pad_x": 4,
+                "button_bg": "#b45309",
+                "button_color": "#ffffff",
+                "button_radius": 4,
+                "button_size": 12,
+                "card_border": "#e0d9d0",
+                "card_radius": 6,
+                "color": "#3a2a17",
+                "del_color": "#837869",
+                "del_size": 11.5,
+                "footer_line": "#e0d9d0",
+                "gap_desktop": 30,
+                "gap_mobile": 20,
+                "gap_tablet": 24,
+                "heading_color": "#3a2a17",
+                "hover_border": "none",
+                "hover_lift": 0,
+                "hover_shadow": "none",
+                "image_ratio": "1/1.15",
+                "media_bg": "linear-gradient(135deg,#f5f7fb,#e9edf4)",
+                "media_radius": 8,
+                "media_space": 14,
+                "pad_bottom": 56,
+                "pad_top": 56,
+                "pager_space": 44,
+                "price_color": "#3a2a17",
+                "price_size": 15,
+                "quick_view": "bar",
+                "row_gap_desktop": 30,
+                "row_gap_mobile": 20,
+                "row_gap_tablet": 24,
+                "sale_bg": "#b45309",
+                "sale_inset": 14,
+                "sale_pad_x": 12,
+                "sale_pad_y": 6,
+                "sale_size": 12,
+                "show_category": true,
+                "sold_icon": "ban",
+                "sub_color": "#837869",
+                "title_color": "#3a2a17",
+                "title_line_height": 135,
+                "title_size": 14.5,
+                "title_weight": "700",
+                "zoom_ms": 800
+            },
+            "blocks": {
+                "breadcrumb": {
+                    "type": "main-breadcrumb",
+                    "settings": []
+                },
+                "title": {
+                    "type": "collection-title",
+                    "settings": []
+                },
+                "count": {
+                    "type": "collection-count",
+                    "settings": []
+                },
+                "search": {
+                    "type": "collection-search",
+                    "settings": []
+                },
+                "grid": {
+                    "type": "collection-grid",
+                    "settings": []
+                },
+                "highlights": {
+                    "type": "collection-highlights",
+                    "settings": []
+                }
+            },
+            "block_order": [
+                "breadcrumb",
+                "title",
+                "count",
+                "search",
+                "grid",
+                "highlights"
+            ]
+        }
+    },
+    "order": [
+        "main"
+    ]
+}

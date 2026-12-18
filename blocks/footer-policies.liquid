@@ -1,0 +1,20 @@
+{%- comment -%}
+  The store's legal links (Settings → Policies: refunds, privacy, terms of sale,
+  shipping, legal notice), the same in every store footer, and « Cookie settings »,
+  which opens the cookie choices again (the platform's cookie banner listens to
+  data-open-cookie-prefs; always there: a visitor must be able to change or withdraw
+  consent from every page). Their colours follow the footer's text.
+{%- endcomment -%}
+<nav class="jx-pol" aria-label="{{ 'footer.policies' | t }}"{{ block.jx_attributes }}>
+  {%- for policy in shop.policies -%}
+    <a href="{{ policy.url }}">{{ policy.title }}</a>
+  {%- endfor -%}
+  <button type="button" class="jx-pol__cookies" data-open-cookie-prefs>{{ 'footer.cookie_settings' | t }}</button>
+</nav>
+
+{% schema %}
+{
+  "name": "t:names.footer_policies",
+  "settings": []
+}
+{% endschema %}

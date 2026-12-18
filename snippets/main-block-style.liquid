@@ -1,0 +1,205 @@
+{%- comment -%}
+  The seller's look of one block of a page (« Pages as blocks » of the Twig Default theme: the
+  « Typography » and « Design » of a piece of the product, shop, contact, about or custom page):
+  ONE <style> for that block, or nothing when nothing is set. What the platform's DesignStyle
+  printed for those pieces, with the same rules:
+    - the block's root carries data-mb="<key>"; its rules are scoped to that attribute written
+      three times (three attributes weigh more than the page's own rules, so the seller's choice
+      wins without !important);
+    - « Typography » (t_*) applies to the block's root and to its text (« text »: a selector inside
+      it, e.g. « .pdp__title »), « Size on a phone » under 750 px;
+    - « Design » (d_*): space inside and outside, background, frame, corners, maximum width,
+      hidden on a phone / a computer;
+    - « Button » (b_*): the block's button(s) (« button »: a selector inside it).
+  Given: s (the block's settings), key (letters, digits, « - », « _ »), text, button (selectors or ''),
+  chips (the tags block: the selector of its chips, which take its tag_* settings),
+  scope (optional: the element the look goes on when it is not the one marked data-mb, e.g. the
+  contact card around the « info » block's title and text).
+  Every value comes from the block's schema (numbers, colours, choices): nothing is typed in here.
+  0 / empty = the page's own look (nothing printed for it).
+{%- endcomment -%}
+{%- liquid
+  assign one = '[data-mb="' | append: key | append: '"]'
+  if scope == blank
+    assign scope = one | append: one | append: one
+  endif
+
+  capture decl
+    if s.d_pad_top > 0
+      echo 'padding-block-start:' | append: s.d_pad_top | append: 'px;'
+    endif
+    if s.d_pad_end > 0
+      echo 'padding-inline-end:' | append: s.d_pad_end | append: 'px;'
+    endif
+    if s.d_pad_bottom > 0
+      echo 'padding-block-end:' | append: s.d_pad_bottom | append: 'px;'
+    endif
+    if s.d_pad_start > 0
+      echo 'padding-inline-start:' | append: s.d_pad_start | append: 'px;'
+    endif
+    if s.d_margin_top != 0 and s.d_margin_top != blank
+      echo 'margin-block-start:' | append: s.d_margin_top | append: 'px;'
+    endif
+    if s.d_margin_bottom != 0 and s.d_margin_bottom != blank
+      echo 'margin-block-end:' | append: s.d_margin_bottom | append: 'px;'
+    endif
+    if s.d_bg != blank
+      echo 'background:' | append: s.d_bg | append: ';'
+    endif
+    if s.t_color != blank
+      echo 'color:' | append: s.t_color | append: ';--text:' | append: s.t_color | append: ';--lib-soft-text:' | append: s.t_color | append: ';'
+    endif
+    if s.t_align != blank
+      echo 'text-align:' | append: s.t_align | append: ';'
+    endif
+    if s.d_border_width > 0 or s.d_border_color != blank or s.d_border_style != blank
+      assign bw = s.d_border_width | default: 1
+      if bw == 0
+        assign bw = 1
+      endif
+      assign bs = s.d_border_style | default: 'solid'
+      assign bc = s.d_border_color | default: 'currentColor'
+      echo 'border:' | append: bw | append: 'px ' | append: bs | append: ' ' | append: bc | append: ';'
+    endif
+    assign rounded = false
+    if s.d_radius_ts > 0
+      echo 'border-start-start-radius:' | append: s.d_radius_ts | append: 'px;'
+      assign rounded = true
+    endif
+    if s.d_radius_te > 0
+      echo 'border-start-end-radius:' | append: s.d_radius_te | append: 'px;'
+      assign rounded = true
+    endif
+    if s.d_radius_be > 0
+      echo 'border-end-end-radius:' | append: s.d_radius_be | append: 'px;'
+      assign rounded = true
+    endif
+    if s.d_radius_bs > 0
+      echo 'border-end-start-radius:' | append: s.d_radius_bs | append: 'px;'
+      assign rounded = true
+    endif
+    if rounded
+      echo 'overflow:hidden;'
+    endif
+    if s.d_max_width > 0
+      echo 'max-inline-size:' | append: s.d_max_width | append: 'px;'
+    endif
+  endcapture
+
+  capture type
+    if s.t_size > 0
+      echo 'font-size:' | append: s.t_size | append: 'px;'
+    endif
+    if s.t_weight != blank
+      echo 'font-weight:' | append: s.t_weight | append: ';'
+    endif
+    if s.t_line_height > 0
+      assign lh = s.t_line_height | divided_by: 100.0
+      echo 'line-height:' | append: lh | append: ';'
+    endif
+    if s.t_letter_spacing != 0 and s.t_letter_spacing != blank
+      echo 'letter-spacing:' | append: s.t_letter_spacing | append: 'px;'
+    endif
+    if s.t_transform != blank
+      echo 'text-transform:' | append: s.t_transform | append: ';'
+    endif
+    if s.t_italic
+      echo 'font-style:italic;'
+    endif
+    if s.t_color != blank
+      echo 'color:' | append: s.t_color | append: ';'
+    endif
+    if s.t_align != blank
+      echo 'text-align:' | append: s.t_align | append: ';'
+    endif
+  endcapture
+
+  if text != blank
+    assign type_scope = scope | append: ',' | append: scope | append: ' :is(' | append: text | append: ')'
+  else
+    assign type_scope = scope
+  endif
+
+  comment
+    The product's tags as chips (the tags block's « tag » look): shape, background, text, frame.
+  endcomment
+  capture chip_css
+    if chips != blank
+      capture cdecl
+        case s.tag_shape
+          when 'pill'
+            echo 'border-radius:999px;'
+          when 'rounded'
+            echo 'border-radius:8px;'
+          when 'square'
+            echo 'border-radius:0;'
+        endcase
+        if s.tag_bg != blank
+          echo 'background:' | append: s.tag_bg | append: ';'
+        endif
+        if s.tag_color != blank
+          echo 'color:' | append: s.tag_color | append: ';'
+        endif
+        if s.tag_border != blank
+          echo 'border:1px solid ' | append: s.tag_border | append: ';'
+        endif
+      endcapture
+      if cdecl != blank
+        echo scope | append: ' :is(' | append: chips | append: '){' | append: cdecl | append: '}'
+      endif
+    endif
+  endcapture
+
+  capture button_css
+    if button != blank
+      assign bsel = scope | append: ' :is(' | append: button | append: ')'
+      capture bdecl
+        if s.b_bg != blank
+          echo 'background:' | append: s.b_bg | append: ';'
+        endif
+        if s.b_border_width > 0 or s.b_border_color != blank
+          assign bbw = s.b_border_width | default: 1
+          if bbw == 0
+            assign bbw = 1
+          endif
+          assign bbc = s.b_border_color | default: 'currentColor'
+          echo 'border:' | append: bbw | append: 'px solid ' | append: bbc | append: ';'
+        endif
+        if s.b_radius > 0
+          echo 'border-radius:' | append: s.b_radius | append: 'px;'
+        endif
+        if s.b_pad_x > 0
+          echo 'padding-inline:' | append: s.b_pad_x | append: 'px;'
+        endif
+        if s.b_pad_y > 0
+          echo 'padding-block:' | append: s.b_pad_y | append: 'px;'
+        endif
+      endcapture
+      if bdecl != blank
+        echo bsel | append: '{' | append: bdecl | append: '}'
+      endif
+      capture bhover
+        if s.b_hover_bg != blank
+          echo 'background:' | append: s.b_hover_bg | append: ';'
+        endif
+        if s.b_hover_color != blank
+          echo 'color:' | append: s.b_hover_color | append: ';'
+        endif
+      endcapture
+      if bhover != blank
+        echo bsel | append: ':is(:hover,:focus-visible){' | append: bhover | append: '}'
+      endif
+    endif
+  endcapture
+-%}
+{%- if decl != blank or type != blank or button_css != blank or chip_css != blank or s.t_size_mobile > 0 or s.d_hide_mobile or s.d_hide_desktop -%}
+{%- style -%}
+{%- if decl != blank %}{{ scope }}{ {{- decl -}} }{% endif -%}
+{%- if type != blank %}{{ type_scope }}{ {{- type -}} }{% endif -%}
+{%- if s.t_size_mobile > 0 %}@media(max-width:749.98px){ {{- type_scope }}{font-size:{{ s.t_size_mobile }}px} }{% endif -%}
+{{- button_css -}}
+{{- chip_css -}}
+{%- if s.d_hide_mobile %}@media(max-width:749.98px){ {{- scope }}{display:none!important} }{% endif -%}
+{%- if s.d_hide_desktop %}@media(min-width:750px){ {{- scope }}{display:none!important} }{% endif -%}
+{%- endstyle -%}
+{%- endif -%}

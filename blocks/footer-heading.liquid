@@ -1,0 +1,32 @@
+{%- comment -%}
+  The words of a call to action (« Ready to shop? » and the line under it).
+  .cta-text is the old footers' class name.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign tag = b.tag
+  if tag != 'h2' and tag != 'h3'
+    assign tag = 'p'
+  endif
+-%}
+<div class="ftr-heading cta-text" style="--hd-size:{{ b.size }}px;--hd-color:{{ b.color }};--hd-mb:{{ b.space }}px;--hd-text-size:{{ b.text_size }}px;--hd-text-color:{{ b.text_color }}"{{ block.jx_attributes }}>
+  {%- if b.heading != blank %}<{{ tag }} class="ftr-heading__title">{{ b.heading }}</{{ tag }}>{% endif -%}
+  {%- if b.text != blank %}<p class="ftr-heading__text">{{ b.text }}</p>{% endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.footer_heading",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "t:footer.labels.heading", "default": "t:content.footer.ready_to_shop" },
+    { "type": "text", "id": "text", "label": "t:footer.labels.text", "default": "t:content.footer.discover" },
+    { "type": "select", "id": "tag", "label": "t:footer.labels.title_tag", "default": "h2",
+      "options": [{ "value": "h2", "label": "h2" }, { "value": "h3", "label": "h3" }, { "value": "p", "label": "t:footer.options.paragraph" }] },
+    { "type": "range", "id": "size", "label": "t:footer.labels.heading_size", "min": 10, "max": 80, "step": 1, "unit": "px", "default": 22 },
+    { "type": "color", "id": "color", "label": "t:footer.labels.heading_color", "default": "#fff" },
+    { "type": "range", "id": "space", "label": "t:footer.labels.space_below", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "text_size", "label": "t:labels.text_size", "min": 10, "max": 40, "step": 0.5, "unit": "px", "default": 14 },
+    { "type": "color", "id": "text_color", "label": "t:labels.text_color", "default": "rgba(255,255,255,.75)" }
+  ]
+}
+{% endschema %}

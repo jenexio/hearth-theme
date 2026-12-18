@@ -1,0 +1,202 @@
+{
+    "type": "header",
+    "name": "t:names.header_group_name",
+    "sections": {
+        "header": {
+            "type": "header",
+            "settings": {
+                "bg": "#fbf6ee",
+                "border_color": "rgba(58,42,23,0.08)",
+                "color": "#3a2a17",
+                "drawer_tone": "classic",
+                "glass_color": "rgba(251,246,238,0.82)",
+                "glass_color_scrolled": "rgba(251,246,238,0.96)",
+                "icon_color": "#3a2a17",
+                "icon_hover_bg": "rgba(180,83,9,0.12)",
+                "icon_hover_color": "#b45309",
+                "logo_height": 52,
+                "logo_height_mobile": 38,
+                "nav_color": "#574937",
+                "nav_font": "serif",
+                "nav_hover_color": "#b45309",
+                "nav_padding_x": 0,
+                "nav_padding_y": 6,
+                "nav_size": 15,
+                "nav_spacing": 4,
+                "nav_weight": "400",
+                "panel_tone": "dark",
+                "scrolled_shadow": "soft"
+            },
+            "blocks": {
+                "top": {
+                    "type": "header-row",
+                    "settings": {
+                        "justify": "space-between",
+                        "bg": "#0a0e1a",
+                        "color": "rgba(255,255,255,.7)",
+                        "border_bottom": "rgba(255,255,255,.06)",
+                        "row_padding_y": 8,
+                        "text_size": 11,
+                        "text_weight": "600",
+                        "text_spacing": 8,
+                        "uppercase": true,
+                        "padding_x": 24,
+                        "gap": 18
+                    },
+                    "blocks": {
+                        "contact": {
+                            "type": "header-contact"
+                        },
+                        "links": {
+                            "type": "header-group",
+                            "settings": {
+                                "gap": 6,
+                                "push": true,
+                                "links": true
+                            },
+                            "blocks": {
+                                "language": {
+                                    "type": "header-language",
+                                    "settings": {
+                                        "label": "code",
+                                        "from": "all",
+                                        "chevron": "none",
+                                        "mark_active": false,
+                                        "panel_min": 130,
+                                        "panel_pad": 4,
+                                        "panel_offset": 4,
+                                        "link_py": 7,
+                                        "link_px": 10,
+                                        "link_size": 11.5,
+                                        "link_radius": 5,
+                                        "link_spacing": 2,
+                                        "link_weight": "500"
+                                    }
+                                },
+                                "account": {
+                                    "type": "header-account",
+                                    "settings": {
+                                        "style": "text",
+                                        "register": true
+                                    }
+                                },
+                                "downloads": {
+                                    "type": "header-downloads",
+                                    "settings": {
+                                        "style": "text"
+                                    }
+                                },
+                                "cart": {
+                                    "type": "header-cart",
+                                    "settings": {
+                                        "style": "text"
+                                    }
+                                }
+                            },
+                            "block_order": [
+                                "language",
+                                "account",
+                                "downloads",
+                                "cart"
+                            ]
+                        }
+                    },
+                    "block_order": [
+                        "contact",
+                        "links"
+                    ]
+                },
+                "main": {
+                    "type": "header-row",
+                    "settings": {
+                        "layout": "split",
+                        "bg": "#fbfaf6",
+                        "row_padding_y": 24,
+                        "row_padding_y_mobile": 14,
+                        "padding_x": 24,
+                        "padding_x_mobile": 16,
+                        "gap": 24
+                    },
+                    "blocks": {
+                        "menu-start": {
+                            "type": "header-menu",
+                            "settings": {
+                                "part": "first_half",
+                                "justify": "flex-end",
+                                "align_center": true,
+                                "gap": 32,
+                                "hover": "grow"
+                            }
+                        },
+                        "menu-button": {
+                            "type": "header-menu-button"
+                        },
+                        "logo": {
+                            "type": "header-logo",
+                            "settings": {
+                                "stacked": true,
+                                "tagline": "t:content.header.tagline",
+                                "name_size": 26,
+                                "name_size_mobile": 18,
+                                "name_spacing": 2,
+                                "name_font": "serif"
+                            }
+                        },
+                        "menu-end": {
+                            "type": "header-menu",
+                            "settings": {
+                                "part": "second_half",
+                                "justify": "flex-start",
+                                "align_center": true,
+                                "gap": 32,
+                                "hover": "grow",
+                                "label": "secondary"
+                            }
+                        },
+                        "mobile-actions": {
+                            "type": "header-group",
+                            "settings": {
+                                "gap": 6,
+                                "end": true,
+                                "show": "mobile"
+                            },
+                            "blocks": {
+                                "account": {
+                                    "type": "header-account",
+                                    "settings": {
+                                        "style": "link"
+                                    }
+                                },
+                                "downloads": {
+                                    "type": "header-downloads"
+                                },
+                                "cart": {
+                                    "type": "header-cart"
+                                }
+                            },
+                            "block_order": [
+                                "account",
+                                "downloads",
+                                "cart"
+                            ]
+                        }
+                    },
+                    "block_order": [
+                        "menu-start",
+                        "menu-button",
+                        "logo",
+                        "menu-end",
+                        "mobile-actions"
+                    ]
+                }
+            },
+            "block_order": [
+                "top",
+                "main"
+            ]
+        }
+    },
+    "order": [
+        "header"
+    ]
+}

@@ -1,0 +1,10 @@
+{%- comment -%}
+  The menu button (three lines): on a phone and a tablet it opens the header's drawer
+  (the platform's data-jx-drawer-open hook; the drawer's id comes from the section as
+  closest.drawer). Hidden on a computer.
+{%- endcomment -%}
+<button type="button" class="icon-btn hamb" data-jx-drawer-open="{{ closest.drawer }}" aria-controls="{{ closest.drawer }}" aria-expanded="false" aria-label="{{ 'header.open_menu' | t }}"{{ block.jx_attributes }}><i class="fa-solid fa-bars"></i></button>
+
+{% schema %}
+{ "name": "t:names.header_menu_button", "settings": [] }
+{% endschema %}

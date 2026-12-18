@@ -1,0 +1,33 @@
+{%- comment -%}
+  A strip of the customers' avatars under the spotlight: a click shows that review (the shown
+  one marked data-active by the platform: data-jx-slide-go). Zone « controls », spotlight only,
+  with two reviews or more.
+{%- endcomment -%}
+{%- liquid
+  assign count = closest.count | plus: 0
+  assign show = true
+  if zone != blank and zone != 'controls'
+    assign show = false
+  endif
+  if section.settings.layout != 'spotlight' or count < 2
+    assign show = false
+  endif
+  assign last = count | minus: 1
+-%}
+{%- if show -%}
+  <div class="strip" role="tablist"{{ block.jx_attributes }}>
+    {%- for i in (0..last) -%}
+      {%- assign t = shop.testimonials[i] -%}
+      <button type="button" class="thumb" data-jx-slide-go="{{ i }}"{% if i == 0 %} data-active aria-current="true"{% endif %} aria-label="{{ t.name }}">
+        {%- if t.avatar -%}<img src="{{ t.avatar.src }}" alt="">{%- else -%}{{ t.name | default: '?' | slice: 0 | upcase }}{%- endif -%}
+      </button>
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.thumbs",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,240 @@
+{%- comment -%}
+  The look of a grid of product cards (sections/featured-products.liquid, sections/main-collection.liquid):
+  the attributes of its <section class="pc" data-pc> after « dir » — the shape choices the stylesheet
+  (assets/section-cards.css) reads, and every card setting printed as a custom property in style="".
+  Given: s (the section's settings: the card settings of featured-products' schema), band (true: a
+  band above the cards), head_style (inside / band / band_link).
+{%- endcomment -%}
+{%- liquid
+  comment
+    The section's look as custom properties (assets/section-cards.css reads them).
+  endcomment
+  capture style
+    echo '--pc-pt:' | append: s.pad_top | append: 'px;--pc-pb:' | append: s.pad_bottom | append: 'px;'
+    if s.bg != blank
+      echo '--pc-bg:' | append: s.bg | append: ';--pc-band-color:' | append: s.color | append: ';'
+    endif
+    echo '--pc-color:' | append: s.color | append: ';--pc-max:' | append: s.max_width | append: 'px;'
+    echo '--pc-cols-m:' | append: s.columns_mobile | append: ';--pc-cols-t:' | append: s.columns_tablet | append: ';--pc-cols-d:' | append: s.columns_desktop | append: ';'
+    echo '--pc-gap-m:' | append: s.gap_mobile | append: 'px;--pc-gap-t:' | append: s.gap_tablet | append: 'px;--pc-gap-d:' | append: s.gap_desktop | append: 'px;'
+    echo '--pc-rgap-m:' | append: s.row_gap_mobile | append: 'px;--pc-rgap-t:' | append: s.row_gap_tablet | append: 'px;--pc-rgap-d:' | append: s.row_gap_desktop | append: 'px;'
+    if s.heading_size > 0
+      echo '--pc-h-size:' | append: s.heading_size | append: 'px;'
+    endif
+    if s.heading_weight != blank
+      echo '--pc-h-weight:' | append: s.heading_weight | append: ';'
+    endif
+    if s.heading_color != blank
+      echo '--pc-h-color:' | append: s.heading_color | append: ';'
+    endif
+    if s.sub_size > 0
+      echo '--pc-s-size:' | append: s.sub_size | append: 'px;'
+    endif
+    if s.sub_color != blank
+      echo '--pc-s-color:' | append: s.sub_color | append: ';'
+    endif
+
+    comment
+      The space above and below the section (none, small, medium, large: the platform's lengths).
+    endcomment
+    assign gaps = 'none:0px,small:24px,medium:48px,large:80px' | split: ','
+    for gap in gaps
+      assign pair = gap | split: ':'
+      if s.spacing_top == pair[0]
+        echo '--pc-mt:' | append: pair[1] | append: ';'
+      endif
+      if s.spacing_bottom == pair[0]
+        echo '--pc-mb:' | append: pair[1] | append: ';'
+      endif
+    endfor
+
+    comment
+      The card.
+    endcomment
+    assign card_bg = s.card_bg | default: 'transparent'
+    echo '--pc-card-bg:' | append: card_bg | append: ';'
+    if s.card_border != blank
+      echo '--pc-card-border:1px solid ' | append: s.card_border | append: ';'
+    else
+      echo '--pc-card-border:none;'
+    endif
+    echo '--pc-card-r:' | append: s.card_radius | append: 'px;--pc-card-pad:' | append: s.card_padding | append: 'px;--pc-card-pad-s:' | append: s.card_padding_small | append: 'px;'
+    case s.card_shadow
+      when 'soft'
+        echo '--pc-card-shadow:0 4px 14px -6px rgba(15,23,42,.16);'
+      when 'strong'
+        echo '--pc-card-shadow:0 18px 40px -14px rgba(15,23,42,.34);'
+    endcase
+    echo '--pc-lift:' | append: s.hover_lift | append: 'px;--pc-card-ms:' | append: s.card_ms | append: 'ms;'
+    case s.hover_border
+      when 'primary'
+        echo '--pc-hover-bc:rgba(var(--primary-rgb,37,99,235),1);'
+      when 'none'
+        assign keep = s.card_border | default: 'transparent'
+        echo '--pc-hover-bc:' | append: keep | append: ';'
+    endcase
+    if s.card_shadow == 'none'
+      echo '--pc-hover-shadow:none;'
+    else
+      case s.hover_shadow
+        when 'none'
+          echo '--pc-hover-shadow:none;'
+        when 'glow_strong'
+          echo '--pc-hover-shadow:0 22px 50px -18px rgba(var(--primary-rgb,37,99,235),.45);'
+        when 'deep'
+          echo '--pc-hover-shadow:0 28px 60px -20px rgba(15,23,42,.25);'
+        when 'glow_small'
+          echo '--pc-hover-shadow:0 16px 32px -14px rgba(var(--primary-rgb,37,99,235),.25);'
+      endcase
+    endif
+    if s.layout == 'row'
+      echo '--pc-row-media:' | append: s.row_media | append: 'px;--pc-row-media-s:' | append: s.row_media_small | append: 'px;--pc-row-gap:' | append: s.row_gap | append: 'px;--pc-row-gap-s:' | append: s.row_gap_small | append: 'px;'
+    endif
+
+    comment
+      The picture.
+    endcomment
+    if s.image_ratio != 'natural'
+      echo '--pc-ratio:' | append: s.image_ratio | append: ';'
+    endif
+    if s.media_bg != blank
+      echo '--pc-media-bg:' | append: s.media_bg | append: ';'
+    elsif s.media != 'float'
+      echo '--pc-media-bg:none;'
+    endif
+    if s.media_border != blank
+      echo '--pc-media-border:1px solid ' | append: s.media_border | append: ';'
+    endif
+    echo '--pc-media-r:' | append: s.media_radius | append: 'px;--pc-media-mb:' | append: s.media_space | append: 'px;'
+    assign zoom = s.zoom | divided_by: 100.0
+    echo '--pc-zoom:' | append: zoom | append: ';--pc-zoom-ms:' | append: s.zoom_ms | append: 'ms;'
+
+    comment
+      The badges.
+    endcomment
+    assign b_ls = s.badge_spacing | divided_by: 100.0
+    echo '--pc-b-inset:' | append: s.badge_inset | append: 'px;--pc-b-py:' | append: s.badge_pad_y | append: 'px;--pc-b-px:' | append: s.badge_pad_x | append: 'px;'
+    echo '--pc-b-r:' | append: s.badge_radius | append: 'px;--pc-b-size:' | append: s.badge_size | append: 'px;--pc-b-weight:' | append: s.badge_weight | append: ';--pc-b-ls:' | append: b_ls | append: 'em;'
+    assign b_bg = s.badge_bg | default: 'transparent'
+    echo '--pc-b-bg:' | append: b_bg | append: ';'
+    if s.badge_color != blank
+      echo '--pc-b-color:' | append: s.badge_color | append: ';'
+    endif
+    if s.badge_border != blank
+      echo '--pc-b-border:1px solid ' | append: s.badge_border | append: ';'
+    endif
+    case s.badge_shadow
+      when 'soft'
+        echo '--pc-b-shadow:0 4px 10px -4px rgba(15,23,42,.1);'
+      when 'lifted'
+        echo '--pc-b-shadow:0 4px 12px -4px rgba(15,23,42,.15);'
+    endcase
+    if s.badge_blur > 0
+      echo '--pc-b-blur:blur(' | append: s.badge_blur | append: 'px);'
+    endif
+    if s.badge_fill != blank
+      echo '--pc-b-fill:' | append: s.badge_fill | append: ';'
+    endif
+    if s.badge_text != blank
+      echo '--pc-b-text:' | append: s.badge_text | append: ';'
+    endif
+    assign d_ls = s.sale_spacing | divided_by: 100.0
+    echo '--pc-d-inset:' | append: s.sale_inset | append: 'px;--pc-d-py:' | append: s.sale_pad_y | append: 'px;--pc-d-px:' | append: s.sale_pad_x | append: 'px;'
+    assign sale_text = s.sale_color
+    if s.sale_bg == blank and s.sale_color == '#ffffff'
+      assign sale_text = 'var(--on-primary,#fff)'
+    endif
+    echo '--pc-d-r:' | append: s.sale_radius | append: 'px;--pc-d-size:' | append: s.sale_size | append: 'px;--pc-d-ls:' | append: d_ls | append: 'em;--pc-d-color:' | append: sale_text | append: ';'
+    if s.sale_bg != blank
+      echo '--pc-d-bg:' | append: s.sale_bg | append: ';'
+    endif
+
+    comment
+      The name, the category, the prices.
+    endcomment
+    echo '--pc-body-pt:' | append: s.body_pad_top | append: 'px;--pc-body-px:' | append: s.body_pad_x | append: 'px;--pc-body-pb:' | append: s.body_pad_bottom | append: 'px;--pc-body-gap:' | append: s.body_gap | append: 'px;'
+    assign t_lh = s.title_line_height | divided_by: 100.0
+    echo '--pc-t-size:' | append: s.title_size | append: 'px;--pc-t-weight:' | append: s.title_weight | append: ';--pc-t-lh:' | append: t_lh | append: ';'
+    echo '--pc-t-mt:' | append: s.title_space_above | append: 'px;--pc-t-mb:' | append: s.title_space_below | append: 'px;'
+    if s.title_color != blank
+      echo '--pc-t-color:' | append: s.title_color | append: ';'
+    endif
+    echo '--pc-c-size:' | append: s.category_size | append: 'px;'
+    echo '--pc-p-size:' | append: s.price_size | append: 'px;--pc-p-weight:' | append: s.price_weight | append: ';'
+    if s.price_accent
+      echo '--pc-p-color:var(--primary-ink,rgba(var(--primary-rgb,37,99,235),1));'
+    elsif s.price_color != blank
+      echo '--pc-p-color:' | append: s.price_color | append: ';'
+    endif
+    echo '--pc-del-size:' | append: s.del_size | append: 'px;'
+    if s.del_color != blank
+      echo '--pc-del-color:' | append: s.del_color | append: ';'
+    endif
+    if s.footer_line != blank
+      echo '--pc-line:' | append: s.footer_line | append: ';'
+    endif
+
+    comment
+      The button (« 0 » / empty: the look's own).
+    endcomment
+    if s.button_height > 0
+      echo '--pc-btn-h:' | append: s.button_height | append: 'px;'
+    endif
+    comment
+      A round button with corners of 50 or more is a circle (50 %), as the old round button was.
+    endcomment
+    if s.button == 'round' and s.button_radius >= 50
+      echo '--pc-btn-r:50%;'
+    else
+      echo '--pc-btn-r:' | append: s.button_radius | append: 'px;'
+    endif
+    if s.button_size > 0
+      echo '--pc-btn-size:' | append: s.button_size | append: 'px;'
+    endif
+    if s.button_weight != blank
+      echo '--pc-btn-weight:' | append: s.button_weight | append: ';'
+    endif
+    if s.button_bg != blank
+      echo '--pc-btn-bg:' | append: s.button_bg | append: ';'
+    endif
+    if s.button_color != blank
+      echo '--pc-btn-color:' | append: s.button_color | append: ';'
+    endif
+    if s.button_border != blank
+      echo '--pc-btn-border:' | append: s.button_border | append: ';'
+    endif
+    if s.button_hover != blank
+      echo '--pc-btn-hover:' | append: s.button_hover | append: ';'
+    endif
+
+    comment
+      The page links.
+    endcomment
+    assign dim = s.pager_dim | divided_by: 100.0
+    echo '--pc-pg-mt:' | append: s.pager_space | append: 'px;--pc-pg-size:' | append: s.pager_size | append: 'px;--pc-pg-px:' | append: s.pager_pad | append: 'px;'
+    echo '--pc-pg-font:' | append: s.pager_font | append: 'px;--pc-pg-weight:' | append: s.pager_weight | append: ';--pc-pg-r:' | append: s.pager_radius | append: 'px;'
+    echo '--pc-pg-gap:' | append: s.pager_gap | append: 'px;--pc-pg-off:' | append: dim
+  endcapture
+-%}
+ data-layout="{{ s.layout }}" data-body="{{ s.body }}" data-button="{{ s.button }}" data-media="{{ s.media }}"
+  data-badge-tone="{{ s.badge_tone }}" data-tone="{{ s.tone }}"
+  {%- if s.steps == '760' %} data-steps="760"{% endif %}
+  {%- if s.glow %} data-glow{% endif %}
+  {%- if s.palette == 'pastel' %} data-palette="pastel"{% endif %}
+  {%- if s.show_number %} data-numbered{% endif %}
+  {%- if s.card_radius > 0 or s.card_border != blank or s.card_bg != blank or s.palette == 'pastel' %} data-clip{% endif %}
+  {%- if s.image_ratio == 'natural' %} data-ratio="natural"{% endif %}
+  {%- if s.sale_corner == 'bottom_end' %} data-sale-corner="bottom_end"{% endif %}
+  {%- if s.badge_corner == 'top_end' %} data-badge-corner="top_end"{% endif %}
+  {%- if s.badges_corner != 'own' %} data-badges="{{ s.badges_corner }}"{% endif %}
+  {%- if s.badges_order == 'sale' %} data-badge-order="sale"{% endif %}
+  {%- if s.sale_shape == 'ribbon' %} data-sale-shape="ribbon"{% endif %}
+  {%- if s.badge_fill != blank %} data-badge-fill{% endif %}
+  {%- if s.badge_text != blank %} data-badge-text{% endif %}
+  {%- if s.title_lines != '2' %} data-title-lines="{{ s.title_lines }}"{% endif %}
+  {%- if s.title_font == 'serif' %} data-title-font="serif"{% endif %}
+  {%- unless s.title_hover %} data-title-hover="off"{% endunless %}
+  {%- if s.pager != 'boxed' %} data-pager="{{ s.pager }}"{% endif %}
+  {%- if band %} data-head="band"{% endif %}
+  {%- if head_style == 'band_link' %} data-lib="featured_collection" data-scheme="{{ s.scheme }}"{% endif %}
+  style="{{ style | strip }}"

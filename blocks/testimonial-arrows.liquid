@@ -1,0 +1,56 @@
+{%- comment -%}
+  « Previous » and « Next ». In the spotlight and the editorial quote they show the review before /
+  after (data-jx-slide-prev / -next, under the quote); in the carousel they scroll the row by
+  « Step » (data-jx-scroll-prev / -next, at the end of the head). Looks: glass (on a dark ground)
+  or outlined. Zone « controls » (« actions » for the carousel), with two reviews or more.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign layout = section.settings.layout
+  assign count = closest.count | plus: 0
+  assign want = 'controls'
+  if layout == 'carousel'
+    assign want = 'actions'
+  endif
+  assign show = true
+  if zone != blank and zone != want
+    assign show = false
+  endif
+  if layout != 'spotlight' and layout != 'editorial' and layout != 'carousel'
+    assign show = false
+  endif
+  if layout != 'carousel' and count < 2
+    assign show = false
+  endif
+  case layout
+    when 'carousel'
+      assign class = 'head-arrows'
+      assign hook = 'data-jx-scroll'
+    when 'editorial'
+      assign class = 'ctrl'
+      assign hook = 'data-jx-slide'
+    else
+      assign class = 'arrows'
+      assign hook = 'data-jx-slide'
+  endcase
+  assign style = '--a-size:' | append: b.size | append: 'px;--a-icon:' | append: b.icon | append: 'px'
+-%}
+{%- if show -%}
+  <div class="{{ class }}" data-look="{{ b.look }}" style="{{ style }}"{{ block.jx_attributes }}>
+    <button type="button" class="arrow" {{ hook }}-prev{% if layout == 'carousel' %} data-jx-scroll-step="{{ b.step }}"{% endif %} aria-label="{{ 'testimonials.previous' | t }}"><i class="fa-solid fa-arrow-left"></i></button>
+    <button type="button" class="arrow" {{ hook }}-next{% if layout == 'carousel' %} data-jx-scroll-step="{{ b.step }}"{% endif %} aria-label="{{ 'testimonials.next' | t }}"><i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.arrows",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:testimonials.labels.look", "default": "glass",
+      "options": [{ "value": "glass", "label": "t:testimonials.options.glass_arrows" }, { "value": "outline", "label": "t:testimonials.options.outline" }] },
+    { "type": "range", "id": "size", "label": "t:testimonials.labels.button_size", "min": 28, "max": 72, "step": 1, "unit": "px", "default": 46 },
+    { "type": "range", "id": "icon", "label": "t:testimonials.labels.icon_size", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "step", "label": "t:testimonials.labels.step", "info": "t:testimonials.info.carousel_only", "min": 60, "max": 1200, "step": 10, "unit": "px", "default": 380 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,51 @@
+{%- comment -%}
+  A text of a landing section — its title, the line under it, the small line above it — drawn by the
+  section where it goes (a static block: {% content_for 'block', type: 'lp-text', id: 'title',
+  fallback: title, tag: 'h1', class: 'lp-title' %}). Its own words, else the section's (« fallback »: the
+  landing's, written by the AI or the seller); its size, weight, colour and alignment, else the section's
+  look; its « Design » (background, borders, corners, spacing…) as any block. A click on it in
+  « Personnaliser » opens it.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign words = b.text | default: fallback
+  assign t = tag | default: 'p'
+  unless t == 'h1' or t == 'h2' or t == 'h3' or t == 'p' or t == 'span'
+    assign t = 'p'
+  endunless
+  capture style
+    if b.size > 0
+      echo 'font-size:' | append: b.size | append: 'px;'
+    endif
+    if b.weight != 'auto' and b.weight != blank
+      echo 'font-weight:' | append: b.weight | append: ';'
+    endif
+    if b.color != blank
+      echo 'color:' | append: b.color | append: ';'
+    endif
+    if b.align != 'auto' and b.align != blank
+      echo 'text-align:' | append: b.align | append: ';'
+    endif
+  endcapture
+  assign style = style | strip
+-%}
+{%- if words != blank -%}
+<{{ t }} class="{{ class }}"{% if style != blank %} style="{{ style }}"{% endif %}{{ block.jx_attributes }}>{% if icon != blank %}<i class="fa-solid {{ icon }}" aria-hidden="true"></i>{% endif %}{{ words }}</{{ t }}>
+{%- elsif request.design_mode -%}
+<{{ t }} class="{{ class }} lp-empty"{{ block.jx_attributes }}></{{ t }}>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:landing.names.text_block",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:base.labels.text", "info": "t:landing.info.from_landing" },
+    { "type": "range", "id": "size", "label": "t:base.labels.text_size", "min": 0, "max": 96, "step": 1, "unit": "px", "default": 0, "info": "t:landing.info.zero_section" },
+    { "type": "select", "id": "weight", "label": "t:base.labels.weight", "default": "auto",
+      "options": [{ "value": "auto", "label": "t:landing.options.as_section" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "color", "label": "t:base.labels.text_color" },
+    { "type": "select", "id": "align", "label": "t:base.labels.align", "default": "auto",
+      "options": [{ "value": "auto", "label": "t:landing.options.as_section" }, { "value": "start", "label": "t:base.options.start" }, { "value": "center", "label": "t:base.options.center" }, { "value": "end", "label": "t:base.options.end" }] }
+  ]
+}
+{% endschema %}

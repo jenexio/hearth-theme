@@ -1,0 +1,98 @@
+{%- doc -%}
+  The page links under the home grid's cards, drawn as the Twig Default theme drew them (the
+  platform's Bootstrap 4 « sliding » pagination: « « Previous », at most five page numbers around
+  the current one, the first and the last page with « … » when far, « Next » »), so the old
+  cards' page-link look and a seller's CSS for .pagination / .page-item / .page-link still apply.
+  The addresses come from {% paginate %}: the part of paginate.parts with that number (the section
+  asks for window_size: 4, so every number printed here has its part).
+
+  @param {object} paginate - the object {% paginate %} gives
+{%- enddoc -%}
+{%- if paginate.pages > 1 -%}
+{%- liquid
+  assign count = paginate.pages
+  assign current = paginate.current_page
+
+  comment
+    The range of numbers (KnpPaginator's SlidingPagination, page range 5) and the window around
+    the current page that decides the first / last page links.
+  endcomment
+  assign range = 5
+  if range > count
+    assign range = count
+  endif
+  assign delta = range | divided_by: 2.0 | ceil
+  assign over = current | minus: delta
+  assign room = count | minus: range
+  if over > room
+    assign first = count | minus: range | plus: 1
+  else
+    if over < 0
+      assign delta = current
+    endif
+    assign first = current | minus: delta | plus: 1
+  endif
+  assign last = first | plus: range | minus: 1
+
+  assign proximity = range | divided_by: 2
+  assign start_page = current | minus: proximity
+  assign end_page = current | plus: proximity
+  if start_page < 1
+    assign end_page = end_page | plus: 1 | minus: start_page
+    if end_page > count
+      assign end_page = count
+    endif
+    assign start_page = 1
+  endif
+  if end_page > count
+    assign start_page = start_page | minus: end_page | plus: count
+    if start_page < 1
+      assign start_page = 1
+    endif
+    assign end_page = count
+  endif
+
+  assign before_last = count | minus: 1
+  assign end_plus_one = end_page | plus: 1
+  assign end_plus_two = end_page | plus: 2
+-%}
+<nav>
+  <ul class="pagination">
+    {%- if paginate.previous %}
+    <li class="page-item"><a class="page-link" rel="prev" href="{{ paginate.previous.url }}">&laquo;&nbsp;{{ 'cards.previous' | t }}</a></li>
+    {%- else %}
+    <li class="page-item disabled"><span class="page-link">&laquo;&nbsp;{{ 'cards.previous' | t }}</span></li>
+    {%- endif %}
+    {%- if start_page > 1 %}
+    <li class="page-item"><a class="page-link" href="{% for part in paginate.parts %}{% if part.is_link and part.title == 1 %}{{ part.url }}{% endif %}{% endfor %}">1</a></li>
+      {%- if start_page == 3 %}
+    <li class="page-item"><a class="page-link" href="{% for part in paginate.parts %}{% if part.is_link and part.title == 2 %}{{ part.url }}{% endif %}{% endfor %}">2</a></li>
+      {%- elsif start_page != 2 %}
+    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+      {%- endif %}
+    {%- endif %}
+    {%- for number in (first..last) %}
+      {%- if number == current %}
+    <li class="page-item active"><span class="page-link">{{ number }}</span></li>
+      {%- else %}
+    <li class="page-item"><a class="page-link" href="{% for part in paginate.parts %}{% if part.is_link and part.title == number %}{{ part.url }}{% endif %}{% endfor %}">{{ number }}</a></li>
+      {%- endif %}
+    {%- endfor %}
+    {%- if count > end_page %}
+      {%- if count > end_plus_one %}
+        {%- if count > end_plus_two %}
+    <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+        {%- else %}
+    <li class="page-item"><a class="page-link" href="{% for part in paginate.parts %}{% if part.is_link and part.title == before_last %}{{ part.url }}{% endif %}{% endfor %}">{{ before_last }}</a></li>
+        {%- endif %}
+      {%- endif %}
+    <li class="page-item"><a class="page-link" href="{% for part in paginate.parts %}{% if part.is_link and part.title == count %}{{ part.url }}{% endif %}{% endfor %}">{{ count }}</a></li>
+    {%- endif %}
+    {%- if paginate.next %}
+    <li class="page-item"><a class="page-link" rel="next" href="{{ paginate.next.url }}">{{ 'cards.next' | t }}&nbsp;&raquo;</a></li>
+    {%- else %}
+    <li class="page-item disabled"><span class="page-link">{{ 'cards.next' | t }}&nbsp;&raquo;</span></li>
+    {%- endif %}
+  </ul>
+</nav>
+{%- endif -%}

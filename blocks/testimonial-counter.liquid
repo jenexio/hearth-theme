@@ -1,0 +1,36 @@
+{%- comment -%}
+  « 01 / 07 »: the shown review's number and how many take turns (the editorial quote). The
+  platform marks the shown number (data-active, data-jx-slide). Zone « actions » (the end of the head).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign count = closest.count | plus: 0
+  assign show = true
+  if zone != blank and zone != 'actions'
+    assign show = false
+  endif
+  if section.settings.layout != 'spotlight' and section.settings.layout != 'editorial'
+    assign show = false
+  endif
+  assign total = count
+  if count < 10
+    assign total = '0' | append: count
+  endif
+  assign last = count | minus: 1
+-%}
+{%- if show and count > 0 -%}
+  <span class="counter"{% if b.color != blank %} style="--n-color:{{ b.color }}"{% endif %}{{ block.jx_attributes }}>
+    {%- for i in (0..last) -%}
+      {%- assign n = i | plus: 1 -%}
+      <b data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}>{% if n < 10 %}0{% endif %}{{ n }}</b>
+    {%- endfor %} / {{ total }}</span>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.counter",
+  "settings": [
+    { "type": "color", "id": "color", "label": "t:testimonials.labels.number_color", "default": "" }
+  ]
+}
+{% endschema %}

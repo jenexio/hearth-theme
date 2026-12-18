@@ -1,0 +1,53 @@
+{%- comment -%}
+  The categories' title (« Categories »). Its size grows with the window between a smallest and a
+  largest size (clamp(min, fluid, max)); « size on a phone » under 750 px. « Second part »: words
+  after the title in italics and the main colour (« Discover collections »). « Fading letters »:
+  white fading to 65 % (the dark style). Zone « head ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'head'
+    assign show = false
+  endif
+  if b.text == blank and b.accent == blank
+    assign show = false
+  endif
+  assign fluid = b.size_fluid | divided_by: 10.0
+  assign ls = b.letter_spacing | divided_by: 1000.0
+  assign style = '--t-min:' | append: b.size_min | append: 'px;--t-fluid:' | append: fluid | append: 'vw;--t-max:' | append: b.size_max | append: 'px'
+  assign style = style | append: ';--t-fw:' | append: b.weight | append: ';--t-ls:' | append: ls | append: 'em;--t-mb:' | append: b.space_below | append: 'px'
+  if b.color != blank
+    assign style = style | append: ';--t-color:' | append: b.color
+  endif
+  if b.size_mobile > 0
+    assign style = style | append: ';--ty-m:' | append: b.size_mobile | append: 'px'
+  endif
+-%}
+{%- if show -%}
+  <h2 class="title" style="{{ style }}"{% if b.fill == 'fade' %} data-fill="fade"{% endif %}{% if b.size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>
+    {{- b.text -}}
+    {%- if b.accent != blank %} <em>{{ b.accent }}</em>{% endif -%}
+  </h2>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:categories.names.heading",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:categories.labels.words", "default": "t:content.categories.categories" },
+    { "type": "text", "id": "accent", "label": "t:categories.labels.accent", "info": "t:categories.info.accent", "default": "" },
+    { "type": "range", "id": "size_min", "label": "t:categories.labels.size_min", "min": 10, "max": 120, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "size_fluid", "label": "t:categories.labels.size_fluid", "info": "t:categories.info.size_fluid", "min": 10, "max": 120, "step": 1, "default": 36 },
+    { "type": "range", "id": "size_max", "label": "t:categories.labels.size_max", "min": 10, "max": 160, "step": 1, "unit": "px", "default": 36 },
+    { "type": "range", "id": "size_mobile", "label": "t:categories.labels.size_mobile", "info": "t:categories.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "weight", "label": "t:categories.labels.weight", "default": "800",
+      "options": [{ "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "range", "id": "letter_spacing", "label": "t:categories.labels.letter_spacing_em", "min": -80, "max": 200, "step": 1, "default": -20 },
+    { "type": "range", "id": "space_below", "label": "t:categories.labels.space_below", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 8 },
+    { "type": "color", "id": "color", "label": "t:categories.labels.text_color", "default": "" },
+    { "type": "select", "id": "fill", "label": "t:categories.labels.fill", "default": "solid",
+      "options": [{ "value": "solid", "label": "t:categories.options.solid" }, { "value": "fade", "label": "t:categories.options.fade_letters" }] }
+  ]
+}
+{% endschema %}

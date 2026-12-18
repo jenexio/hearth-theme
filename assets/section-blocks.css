@@ -1,0 +1,10 @@
+.jx-b-heading { margin: 0; font-size: var(--bh-size); font-weight: var(--bh-weight); text-align: var(--bh-align); color: var(--bh-color, inherit); line-height: 1.2; }
+.jx-b-button { display: flex; justify-content: var(--bb-justify); }
+.jx-b-button[data-look="secondary"] .t-btn { background: color-mix(in srgb, var(--primary) 12%, var(--page-bg)); color: var(--text); border-color: transparent; }
+.jx-b-button[data-look="outline"] .t-btn { background: transparent; color: var(--primary); border-color: var(--primary); }
+.jx-b-image { width: var(--bi-w); max-width: 100%; }
+.jx-b-image img, .jx-b-image-empty { display: block; width: 100%; border-radius: var(--bi-r); }
+.jx-b-image-empty { aspect-ratio: 4 / 3; background: var(--lib-panel, #f1f5f9); }
+.jx-b-spacer { height: var(--bs-h); }
+.jx-b-group { display: flex; flex-direction: var(--bg-dir); gap: var(--bg-gap); align-items: var(--bg-ai); justify-content: var(--bg-jc); padding: var(--bg-pad); border-radius: var(--bg-r); background: var(--bg-bg, transparent); }
+@media (max-width: 749px) { .jx-b-group--row { flex-direction: column; } }

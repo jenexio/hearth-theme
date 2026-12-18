@@ -1,0 +1,43 @@
+{%- comment -%}
+  The intro line under the categories' title. Hidden when the section's « Show the intro line »
+  is off. Centred (under a centred head) or at the start with a space above (a split head).
+  Zone « head ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'head'
+    assign show = false
+  endif
+  if b.text == blank or section.settings.show_description == false
+    assign show = false
+  endif
+  assign style = '--l-size:' | append: b.size | append: 'px;--l-maxw:' | append: b.max_width | append: 'px;--l-mt:' | append: b.space_above | append: 'px'
+  unless b.center
+    assign style = style | append: ';--l-mx:0px'
+  endunless
+  if b.color != blank
+    assign style = style | append: ';--l-color:' | append: b.color
+  endif
+-%}
+{%- if show -%}
+  <p class="lead" style="{{ style }};{% render 'slide-type', b: b %}"{% if b.t_size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>{{ b.text }}</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:categories.names.text",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:categories.labels.words", "default": "t:content.categories.explore_curated" },
+    { "type": "range", "id": "size", "label": "t:categories.labels.size", "min": 10, "max": 32, "step": 1, "unit": "px", "default": 15 },
+    { "type": "color", "id": "color", "label": "t:categories.labels.text_color", "default": "" },
+    { "type": "range", "id": "max_width", "label": "t:categories.labels.max_width", "min": 200, "max": 1200, "step": 10, "unit": "px", "default": 560 },
+    { "type": "range", "id": "space_above", "label": "t:categories.labels.space_above", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "center", "label": "t:categories.labels.center", "default": true },
+    { "type": "header", "content": "t:categories.headers.typography" },
+    { "type": "range", "id": "t_size_mobile", "label": "t:categories.labels.size_mobile", "info": "t:categories.info.zero_own", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:categories.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:categories.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }] }
+  ]
+}
+{% endschema %}

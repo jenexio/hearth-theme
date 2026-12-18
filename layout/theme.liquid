@@ -1,0 +1,40 @@
+<!doctype html>
+{%- comment -%}
+  The page of the Default theme (what public/layout/base.html.twig drew for the Twig
+  Default theme): the theme's head (snippets/theme-head.liquid: its colours as CSS custom
+  properties, its stylesheets, its look settings and colour schemes), the header group, the
+  page, the footer group.
+  The platform puts its own head in {{ content_for_header }} (SEO, analytics, icons,
+  the fonts the settings pick) and its scripts at the end of the body.
+{%- endcomment -%}
+{%- liquid
+  comment
+    A dark page colour marks the page data-page-tone="dark" (as base.html.twig did). The colours,
+    stylesheets and look settings are in snippets/theme-head.liquid (also the landing pages' head).
+  endcomment
+  assign page_bg = settings.background_color | default: '#ffffff'
+  assign dark = false
+  if page_bg != blank
+    assign light = page_bg | color_brightness
+    if light < 90
+      assign dark = true
+    endif
+  endif
+-%}
+<html dir="{{ request.dir }}" lang="{{ request.locale.iso_code }}"{% if dark %} data-page-tone="dark"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  {{ content_for_header }}
+  {% render 'theme-head' %}
+</head>
+<body class="{% if request.dir == 'rtl' %}is-rtl{% endif %}">
+  <a href="#t-main" class="t-skip-link">{{ 'general.skip_to_content' | t }}</a>
+  {% sections 'header-group' %}
+  <main id="t-main">
+    {{ content_for_layout }}
+  </main>
+  {% sections 'footer-group' %}{% if settings.whatsapp_float %}{% render 'whatsapp-float' %}{% endif %}
+</body>
+</html>

@@ -1,0 +1,33 @@
+{%- comment -%}
+  A group of header items side by side (the bar's icons, the brand next to the menu
+  button, the phone's icons…). « Push to the end » puts it at the far end of its row
+  (right, left on an Arabic page); « Utility links » draws every link and button in it
+  as a small text link (the top strip of the classic header).
+{%- endcomment -%}
+<div class="hdr-group" style="--g-gap:{{ block.settings.gap }}px"
+  {%- if block.settings.push %} data-push{% endif %}
+  {%- if block.settings.end %} data-end{% endif %}
+  {%- if block.settings.links %} data-links{% endif %}
+  {%- if block.settings.show != 'all' %} data-show="{{ block.settings.show }}"{% endif %}
+  {{- block.jx_attributes }}>
+  {%- content_for 'blocks' -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.header_group",
+  "blocks": [
+    { "type": "header-menu-button" }, { "type": "header-logo" }, { "type": "header-language" }, { "type": "header-account" },
+    { "type": "header-cart" }, { "type": "header-downloads" }, { "type": "header-button" }, { "type": "header-separator" },
+    { "type": "header-search" }, { "type": "header-contact" }
+  ],
+  "settings": [
+    { "type": "range", "id": "gap", "label": "t:labels.gap", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 4 },
+    { "type": "checkbox", "id": "push", "label": "t:labels.push_to_end", "default": false },
+    { "type": "checkbox", "id": "end", "label": "t:labels.align_end", "default": false },
+    { "type": "checkbox", "id": "links", "label": "t:labels.utility_links", "default": false },
+    { "type": "select", "id": "show", "label": "t:labels.show_on", "default": "all",
+      "options": [{ "value": "all", "label": "t:options.every_screen" }, { "value": "mobile", "label": "t:options.phone_only" }] }
+  ]
+}
+{% endschema %}

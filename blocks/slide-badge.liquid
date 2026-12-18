@@ -1,0 +1,16 @@
+{%- comment -%}
+  A small label with a star on the picture panel (« Featured »).
+  Zone « frame » (the picture of the « magazine » arrangement).
+{%- endcomment -%}
+{%- if zone == blank or zone == 'frame' -%}
+  <span class="chip"{{ block.jx_attributes }}><i class="fa-solid fa-star"></i><span>{{ block.settings.label }}</span></span>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.badge",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:slideshow.labels.label", "default": "t:content.slideshow.featured" }
+  ]
+}
+{% endschema %}

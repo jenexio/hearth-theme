@@ -1,0 +1,63 @@
+{%- comment -%}
+  A link at the end of the categories' head (« View all », to the shop unless another address is
+  chosen). Zone « actions ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'actions'
+    assign show = false
+  endif
+  if b.label == blank
+    assign show = false
+  endif
+  assign url = b.link | default: routes.collections_url
+  assign style = ''
+  if b.bg != blank
+    assign style = style | append: '--b-bg:' | append: b.bg | append: ';'
+  endif
+  if b.color != blank
+    assign style = style | append: '--b-color:' | append: b.color | append: ';'
+  endif
+  if b.border != blank
+    assign style = style | append: '--b-border:' | append: b.border | append: ';'
+  endif
+  if b.hover_bg != blank
+    assign style = style | append: '--b-hover-bg:' | append: b.hover_bg | append: ';'
+  endif
+  if b.hover_color != blank
+    assign style = style | append: '--b-hover-color:' | append: b.hover_color | append: ';'
+  endif
+  if b.radius > 0
+    assign style = style | append: '--b-radius:' | append: b.radius | append: 'px;'
+  endif
+  if b.size > 0
+    assign style = style | append: '--b-size:' | append: b.size | append: 'px;'
+  endif
+  if b.padding_x > 0
+    assign style = style | append: '--b-px:' | append: b.padding_x | append: 'px;'
+  endif
+-%}
+{%- if show -%}
+  <a href="{{ url }}" class="head-cta"{% if style != '' %} style="{{ style }}"{% endif %}{{ block.jx_attributes }}>{{ b.label }} <i class="fa-solid fa-arrow-right"></i></a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:categories.names.link",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:categories.labels.words", "default": "t:content.categories.view_all" },
+    { "type": "url", "id": "link", "label": "t:categories.labels.link", "info": "t:categories.info.link" },
+    { "type": "header", "content": "t:categories.headers.card_look" },
+    { "type": "paragraph", "content": "t:categories.info.own_look" },
+    { "type": "color_background", "id": "bg", "label": "t:categories.labels.background", "default": "" },
+    { "type": "color", "id": "color", "label": "t:categories.labels.text_color", "default": "" },
+    { "type": "color", "id": "border", "label": "t:categories.labels.border_color", "default": "" },
+    { "type": "color", "id": "hover_bg", "label": "t:categories.labels.hover_bg", "default": "" },
+    { "type": "color", "id": "hover_color", "label": "t:categories.labels.hover_color", "default": "" },
+    { "type": "range", "id": "radius", "label": "t:categories.labels.radius", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "size", "label": "t:categories.labels.size", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_x", "label": "t:categories.labels.padding_x", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 0 }
+  ]
+}
+{% endschema %}

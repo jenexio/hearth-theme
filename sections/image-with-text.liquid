@@ -1,0 +1,73 @@
+{%- comment -%}
+  A picture beside words (G2: a section of the shared library): the picture, and
+  blocks next to it (a heading, a text, a button, a picture, a space, a group, and the platform's
+  shared blocks), dragged in « Personnaliser » — named one by one, not « @theme », which in a theme
+  linked to the library would offer all of its 130 blocks (the cart's, the contact page's…).
+  The picture first or second, its share of the width, its corners.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign style = '--iw-pt:' | append: s.padding_top | append: 'px;--iw-pb:' | append: s.padding_bottom | append: 'px;--iw-media:' | append: s.media_width | append: '%;--iw-radius:' | append: s.radius | append: 'px'
+  if s.bg != blank
+    assign style = style | append: ';--iw-bg:' | append: s.bg
+  endif
+-%}
+{{ 'section-image-with-text.css' | asset_url | stylesheet_tag }}
+{{ 'section-blocks.css' | asset_url | stylesheet_tag }}
+<section class="iw{% if s.image_position == 'end' %} iw--reverse{% endif %}" data-align="{{ s.vertical }}" style="{{ style }}"{{ section.jx_attributes }}>
+  <div class="iw-inner">
+    <div class="iw-media">
+      {%- if s.image -%}
+        <img src="{{ s.image.src }}" alt="{{ s.alt | default: s.image.alt }}" loading="lazy">
+      {%- else -%}
+        <div class="iw-empty" aria-hidden="true"></div>
+      {%- endif -%}
+    </div>
+    <div class="iw-copy">
+      {%- content_for 'blocks' -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:base.names.image_with_text",
+  "jx_category": "story",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:base.labels.image" },
+    { "type": "text", "id": "alt", "label": "t:base.labels.image_description", "default": "" },
+    { "type": "select", "id": "image_position", "label": "t:base.labels.image_position", "default": "start",
+      "options": [{ "value": "start", "label": "t:base.options.first" }, { "value": "end", "label": "t:base.options.second" }] },
+    { "type": "select", "id": "vertical", "label": "t:base.labels.vertical", "default": "center",
+      "options": [{ "value": "start", "label": "t:base.options.top" }, { "value": "center", "label": "t:base.options.middle" }, { "value": "end", "label": "t:base.options.bottom" }] },
+    { "type": "range", "id": "media_width", "label": "t:base.labels.media_width", "min": 30, "max": 70, "step": 5, "unit": "%", "default": 50 },
+    { "type": "range", "id": "radius", "label": "t:base.labels.corners", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 12 },
+    { "type": "color_background", "id": "bg", "label": "t:base.labels.background", "default": "" },
+    { "type": "range", "id": "padding_top", "label": "t:base.labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "t:base.labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [{ "type": "heading" }, { "type": "text" }, { "type": "button" }, { "type": "image" }, { "type": "spacer" }, { "type": "group" }, { "type": "@extension" }],
+  "presets": [
+    {
+      "name": "t:presets.image_text_start",
+      "blocks": {
+        "heading": { "type": "heading", "settings": { "text": "t:content.base.image_heading" } },
+        "text": { "type": "text", "settings": { "text": "t:content.base.image_text" } },
+        "button": { "type": "button", "settings": { "label": "t:content.base.discover" } }
+      },
+      "block_order": ["heading", "text", "button"]
+    },
+    {
+      "name": "t:presets.image_text_end",
+      "settings": { "image_position": "end", "media_width": 55 },
+      "blocks": {
+        "heading": { "type": "heading", "settings": { "text": "t:content.base.image_heading", "alignment": "left" } },
+        "text": { "type": "text", "settings": { "text": "t:content.base.image_text" } },
+        "button": { "type": "button", "settings": { "label": "t:content.base.discover", "alignment": "left" } }
+      },
+      "block_order": ["heading", "text", "button"]
+    }
+  ]
+}
+{% endschema %}

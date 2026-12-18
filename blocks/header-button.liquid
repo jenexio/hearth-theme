@@ -1,0 +1,43 @@
+{%- comment -%}
+  A call to action in the header (« Shop now »): a filled button, shown from 768 px.
+  No link set = the shop. « Glow » gives it a soft shadow in the main colour.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign url = b.link | default: routes.collections_url
+  assign style = '--c-py:' | append: b.padding_y | append: 'px;--c-px:' | append: b.padding_x | append: 'px;--c-radius:' | append: b.radius | append: 'px;--c-size:' | append: b.size | append: 'px;--c-gap:' | append: b.gap | append: 'px'
+  if b.bg != blank
+    assign style = style | append: ';--c-bg:' | append: b.bg
+  endif
+  if b.color != blank
+    assign style = style | append: ';--c-color:' | append: b.color
+  endif
+  if b.glow
+    assign style = style | append: ';--c-shadow:0 8px 18px -6px rgba(var(--primary-rgb,37,99,235),.55)'
+  endif
+-%}
+<a href="{{ url }}" class="cta" data-hover="{{ b.hover }}" style="{{ style }}"{{ block.jx_attributes }}>
+  {%- if b.icon %}<i class="fa-solid fa-bolt"></i>{% endif -%}
+  <span>{{ b.label }}</span>
+</a>
+
+{% schema %}
+{
+  "name": "t:names.header_button",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:labels.button_label", "default": "t:content.header.shop_now" },
+    { "type": "url", "id": "link", "label": "t:labels.link" },
+    { "type": "checkbox", "id": "icon", "label": "t:labels.bolt_icon", "default": true },
+    { "type": "color", "id": "bg", "label": "t:labels.background", "default": "" },
+    { "type": "color", "id": "color", "label": "t:labels.text_color", "default": "" },
+    { "type": "range", "id": "padding_y", "label": "t:labels.padding_y", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "padding_x", "label": "t:labels.padding_x", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "radius", "label": "t:labels.radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 4 },
+    { "type": "range", "id": "size", "label": "t:labels.text_size", "min": 10, "max": 18, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "gap", "label": "t:labels.gap", "min": 0, "max": 16, "step": 1, "unit": "px", "default": 8 },
+    { "type": "checkbox", "id": "glow", "label": "t:labels.glow", "default": true },
+    { "type": "select", "id": "hover", "label": "t:labels.hover", "default": "glow",
+      "options": [{ "value": "glow", "label": "t:options.lift_and_glow" }, { "value": "primary", "label": "t:options.main_colour" }] }
+  ]
+}
+{% endschema %}

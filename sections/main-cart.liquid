@@ -1,0 +1,203 @@
+{%- comment -%}
+  The cart page (the Twig page public/pages/cart.html.twig, now a template: templates/cart.json): its
+  content as blocks in the seller's order (a « main-cart » section): the breadcrumb, the title, the
+  lines, « Continue shopping », and the summary (its title, a free delivery message, the total,
+  « Checkout », « Order via WhatsApp », the digital note, trust badges, texts of the seller's). Blocks
+  of one zone share a box (snippets/main-zones.liquid): the lines column and the summary column of
+  the grid, so the default order draws the page as it was and another order its rearrangement.
+
+  Behaviour = the platform: the lines' quantity fields sit in the platform's cart form
+  ({% form 'cart' %}: its action, its CSRF token « cart »), the platform script (data-jx-cart-*)
+  sends it after a change or a removal, StoreCheckoutController::cart() checks every line and
+  computes every amount again. The lines (cart-items) and « Checkout » (cart-checkout) are always
+  drawn: « "jx_required": true » (a lock in « Personnaliser », never saved hidden or removed, drawn even
+  when the JSON says hidden); a JSON written by hand without them: the section draws them at their usual place. section.blocks also lists
+  these two static blocks (jx-items, jx-checkout, marked b.static): the loops skip them, they are
+  drawn only when the template has no such block — else every line and « Checkout » showed twice
+  and a removed line came back (2026-11-28).
+
+  An empty cart: the breadcrumb, the title and the empty state only (and texts placed on top).
+  « Personnaliser » with an empty cart of the seller: two of the store's products as sample lines
+  (cart.sample), then the empty state, so both can be styled.
+{%- endcomment -%}
+{%- liquid
+  assign label = 'main.cart' | t
+  assign s = section.settings
+  assign has_items = false
+  assign has_checkout = false
+  for b in section.blocks
+    if b.static
+      continue
+    endif
+    if b.disabled != true and b.type == 'cart-items'
+      assign has_items = true
+    endif
+    if b.disabled != true and b.type == 'cart-checkout'
+      assign has_checkout = true
+    endif
+  endfor
+  assign scope = '[data-cart-section="' | append: section.id | append: '"]'
+-%}
+{%- if s.summary_layout == 'below' or s.summary_sticky == false or s.summary_bg != blank or s.item_bg != blank or s.gap > 0 -%}
+{%- style -%}
+{%- if s.summary_layout == 'below' %}{{ scope }} .t-cart{grid-template-columns:1fr}{% endif -%}
+{%- if s.summary_sticky == false %}{{ scope }} .t-cart__summary{position:static}{% endif -%}
+{%- if s.summary_bg != blank %}{{ scope }} .t-cart__summary{background:{{ s.summary_bg }}}{% endif -%}
+{%- if s.item_bg != blank %}{{ scope }} .t-cart__item{background:{{ s.item_bg }}}{% endif -%}
+{%- if s.gap > 0 %}{{ scope }} .t-cart{gap:{{ s.gap }}px}{% endif -%}
+{%- endstyle -%}
+{%- endif -%}
+<div class="t-container t-page" data-main="cart" data-cart-section="{{ section.id }}"{{ section.jx_attributes }}>
+{%- if cart.empty? -%}
+  {%- for b in section.blocks -%}
+    {%- if b.disabled or b.static -%}{%- continue -%}{%- endif -%}
+    {%- if b.type == 'main-breadcrumb' or b.type == 'cart-title' or b.type == 'cart-empty' or b.type == 'cart-text' and b.settings.place == 'head' -%}
+      {%- content_for 'block', type: b.type, id: b.id, label: label -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- form 'cart', id: 't-cart-form' -%}
+  {%- assign prev = '' -%}
+  {%- for b in section.blocks -%}
+    {%- if b.disabled or b.static or b.type == 'cart-empty' -%}{%- continue -%}{%- endif -%}
+    {%- case b.type -%}
+      {%- when 'main-breadcrumb', 'cart-title' -%}{%- assign zone = 'head' -%}
+      {%- when 'cart-items', 'cart-continue' -%}{%- assign zone = 'grid/items' -%}
+      {%- when 'cart-text', 'cart-trust' -%}
+        {%- if b.settings.place == 'head' -%}{%- assign zone = 'head' -%}{%- elsif b.settings.place == 'items' -%}{%- assign zone = 'grid/items' -%}{%- else -%}{%- assign zone = 'grid/summary' -%}{%- endif -%}
+      {%- else -%}{%- assign zone = 'grid/summary' -%}
+    {%- endcase -%}
+    {%- render 'main-zones', page: 'cart', from: prev, to: zone -%}
+    {%- content_for 'block', type: b.type, id: b.id, label: label -%}
+    {%- assign prev = zone -%}
+  {%- endfor -%}
+  {%- comment -%} The lines and « Checkout » hold the cart's form and its way out: always drawn. {%- endcomment -%}
+  {%- unless has_items -%}
+    {%- render 'main-zones', page: 'cart', from: prev, to: 'grid/items' -%}
+    {%- content_for 'block', type: 'cart-items', id: 'jx-items' -%}
+    {%- assign prev = 'grid/items' -%}
+  {%- endunless -%}
+  {%- unless has_checkout -%}
+    {%- render 'main-zones', page: 'cart', from: prev, to: 'grid/summary' -%}
+    {%- content_for 'block', type: 'cart-checkout', id: 'jx-checkout' -%}
+    {%- assign prev = 'grid/summary' -%}
+  {%- endunless -%}
+  {%- render 'main-zones', page: 'cart', from: prev, to: '' -%}
+  {%- endform -%}
+  {%- if cart.sample -%}
+    {%- for b in section.blocks -%}
+      {%- if b.disabled != true and b.static != true and b.type == 'cart-empty' -%}
+        {%- content_for 'block', type: b.type, id: b.id, label: label -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:main.names.main_cart",
+  "jx_category": "page",
+  "max_blocks": 20,
+  "blocks": [
+    {
+      "type": "main-breadcrumb"
+    },
+    {
+      "type": "cart-title"
+    },
+    {
+      "type": "cart-empty"
+    },
+    {
+      "type": "cart-items",
+      "jx_required": true,
+      "limit": 1
+    },
+    {
+      "type": "cart-continue"
+    },
+    {
+      "type": "cart-summary-title"
+    },
+    {
+      "type": "cart-free-shipping"
+    },
+    {
+      "type": "cart-total"
+    },
+    {
+      "type": "cart-checkout",
+      "jx_required": true,
+      "limit": 1
+    },
+    {
+      "type": "cart-whatsapp"
+    },
+    {
+      "type": "cart-digital-note"
+    },
+    {
+      "type": "cart-trust"
+    },
+    {
+      "type": "cart-text"
+    },
+    {
+      "type": "@extension",
+      "except": ["jx-trust-badges"]
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:main.info.cart_required"
+    },
+    {
+      "type": "select",
+      "id": "summary_layout",
+      "label": "t:main.labels.summary_layout",
+      "default": "side",
+      "options": [
+        {
+          "value": "side",
+          "label": "t:main.options.summary_side"
+        },
+        {
+          "value": "below",
+          "label": "t:main.options.summary_below"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "summary_sticky",
+      "label": "t:main.labels.summary_sticky",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "summary_bg",
+      "label": "t:main.labels.summary_bg",
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "item_bg",
+      "label": "t:main.labels.item_bg",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:main.labels.gap",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}

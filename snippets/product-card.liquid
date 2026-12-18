@@ -1,0 +1,193 @@
+{%- doc -%}
+  One product card of the Default theme. Its look is the card settings of the section that draws
+  it (« card »: featured-products today, the shop page's main-collection later: the same setting
+  ids), printed as custom properties on that section's root and read by assets/section-cards.css.
+  Here only the parts of the card and their order:
+
+    layout stack  [number] picture (badges, quick view or action bar) · under it: the body
+           tile   the badges' row · the floating picture · the name · the price row (no body box)
+           row    the picture beside the body
+    body   column (name, prices, button) · footer (name; prices + button over a thin line) ·
+           meta (name; price with the old price after it; button) · row (name; prices + round
+           button) · aside (category + name; prices at the end) · split (category + name on top;
+           prices + button at the bottom)
+
+  The button: « Buy now » is the platform's card form ({% form 'product_card' %}: quantity 1 to
+  the buy-now address, with its own CSRF token; the platform reads the product, its price and its
+  stock again) for a product that can be bought from its card; « View product » (a link) when the
+  product has options to choose; « Out of stock » (no action) otherwise. No price is ever sent.
+
+  @param {object} product - the product
+  @param {object} card - the card settings (section.settings of the section drawing the cards)
+  @param {number} [index] - the card's place in the list (1, 2…): the number « — 01 », the tile colours
+{%- enddoc -%}
+{%- liquid
+  assign c = card
+  assign n = index | default: 1
+  assign url = product.url
+
+  comment
+    The product's state (the platform's own words: Available, Sold out, On order, Unavailable).
+  endcomment
+  case product.availability
+    when 'sold_out'
+      assign state = 'sold'
+      assign state_words = 'cards.sold_out' | t
+    when 'on_order'
+      assign state = 'order'
+      assign state_words = 'cards.on_order' | t
+    when 'unavailable'
+      assign state = 'unavail'
+      assign state_words = 'cards.unavailable' | t
+    else
+      assign state = 'avail'
+      assign state_words = 'cards.available' | t
+  endcase
+  assign sale = false
+  if product.compare_at_price > product.price
+    assign sale = true
+  endif
+
+  comment
+    What the button does: buy (the card form), view (options to choose first), sold (nothing).
+  endcomment
+  assign action = 'sold'
+  if product.available
+    assign action = 'view'
+    if product.requires_selection == false
+      assign action = 'buy'
+    endif
+  endif
+
+  case c.button
+    when 'outline'
+      assign btn_class = 'btn'
+    when 'link'
+      assign btn_class = 'read'
+    else
+      assign btn_class = 'cta'
+  endcase
+  comment
+    The action bar on the picture (quick view + the button) takes the button out of the body.
+  endcomment
+  assign in_bar = false
+  if c.quick_view == 'bar'
+    assign in_bar = true
+    assign btn_class = 'ic main'
+  endif
+-%}
+{%- liquid
+  comment
+    The button's icon for each action (Font Awesome, loaded by the platform): none, bolt, plus,
+    arrow, eye or ban (a « no » sign).
+  endcomment
+  assign icon_buy = ''
+  assign icon_view = ''
+  assign icon_sold = ''
+  case c.buy_icon
+    when 'bolt'
+      assign icon_buy = '<i class="fa-solid fa-bolt"></i>'
+    when 'plus'
+      assign icon_buy = '<i class="fa-solid fa-plus"></i>'
+    when 'arrow'
+      assign icon_buy = '<i class="fa-solid fa-arrow-right"></i>'
+  endcase
+  case c.view_icon
+    when 'bolt'
+      assign icon_view = '<i class="fa-solid fa-bolt"></i>'
+    when 'arrow'
+      assign icon_view = '<i class="fa-solid fa-arrow-right"></i>'
+    when 'eye'
+      assign icon_view = '<i class="fa-solid fa-eye"></i>'
+  endcase
+  if c.sold_icon == 'ban'
+    assign icon_sold = '<i class="fa-solid fa-ban"></i>'
+  endif
+-%}
+{%- capture button -%}
+  {%- case action -%}
+    {%- when 'buy' -%}
+      {%- form 'product_card', product, class: 'pc-form' -%}
+        <button type="submit" class="{{ btn_class }}"{% if c.icon_only %} aria-label="{{ c.buy_label }}"{% endif %}>
+          {%- unless c.icon_after %}{{ icon_buy }}{% endunless -%}
+          {%- unless c.icon_only %}{% if icon_buy != blank and c.icon_after == false %}{{ ' ' }}{% endif %}<span>{{ c.buy_label }}</span>{% if icon_buy != blank and c.icon_after %}{{ ' ' }}{% endif %}{% endunless -%}
+          {%- if c.icon_after %}{{ icon_buy }}{% endif -%}
+        </button>
+      {%- endform -%}
+    {%- when 'view' -%}
+      <a href="{{ url }}" class="{{ btn_class }}"{% if c.icon_only %} aria-label="{{ c.view_label }}"{% endif %}>
+        {%- unless c.icon_after %}{{ icon_view }}{% endunless -%}
+        {%- unless c.icon_only %}{% if icon_view != blank and c.icon_after == false %}{{ ' ' }}{% endif %}<span>{{ c.view_label }}</span>{% if icon_view != blank and c.icon_after %}{{ ' ' }}{% endif %}{% endunless -%}
+        {%- if c.icon_after %}{{ icon_view }}{% endif -%}
+      </a>
+    {%- else -%}
+      <span class="{{ btn_class }} disabled" aria-disabled="true"{% if c.icon_only %} aria-label="{{ c.sold_label }}"{% endif %}>
+        {{- icon_sold -}}
+        {%- unless c.icon_only %}{% if icon_sold != blank %}{{ ' ' }}{% endif %}<span>{{ c.sold_label }}</span>{% endunless -%}
+      </span>
+  {%- endcase -%}
+{%- endcapture -%}
+{%- capture prices -%}
+  {%- if c.body == 'meta' -%}
+    <div class="meta"><span class="price">{{ product.price | money }} {% if sale %}<span class="del">{{ product.compare_at_price | money }}</span>{% endif %}</span></div>
+  {%- else -%}
+    <div class="prices"><span class="price">{{ product.price | money }}</span>{% if sale %}<span class="del">{{ product.compare_at_price | money }}</span>{% endif %}</div>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture title -%}<a href="{{ url }}" class="title">{{ product.title }}</a>{%- endcapture -%}
+{%- capture category -%}{% if c.show_category and product.collection %}<div class="cat">{{ product.collection.title }}</div>{% endif %}{%- endcapture -%}
+{%- capture badges -%}
+  <span class="badge {{ state }}">{{ state_words }}</span>
+  {%- if sale %}<span class="discount">−{{ product.discount_percent }}%</span>{% endif -%}
+{%- endcapture -%}
+{%- capture picture -%}
+  {%- if product.featured_image -%}<img src="{{ product.featured_image.src }}" alt="{{ product.title }}" loading="lazy">{%- endif -%}
+{%- endcapture -%}
+{%- capture media -%}
+  <div class="media">
+    {%- unless c.layout == 'tile' %}{{ badges }}{% endunless -%}
+    {%- if c.image_link -%}<a href="{{ url }}" aria-label="{{ product.title }}">{{ picture }}</a>{%- else -%}{{ picture }}{%- endif -%}
+    {%- if product.is_digital -%}
+      <span class="pc-digital" title="{{ 'cards.digital_title' | t }}"><i class="fa-solid fa-download" aria-hidden="true"></i> {{ 'cards.instant_download' | t }}</span>
+    {%- endif -%}
+    {%- if c.quick_view == 'overlay' -%}
+      <div class="quick-view"><a href="{{ url }}"><i class="fa-solid fa-eye"></i> {{ c.quick_label }}</a></div>
+    {%- elsif in_bar -%}
+      <div class="actions"><a href="{{ url }}" class="ic" aria-label="{{ c.quick_label }}"><i class="fa-solid fa-eye"></i></a>{{ button }}</div>
+    {%- endif -%}
+  </div>
+{%- endcapture -%}
+{%- capture body -%}
+  {%- case c.body -%}
+    {%- when 'footer' -%}
+      {{ category }}{{ title }}<div class="footer">{{ prices }}{% unless in_bar %}{{ button }}{% endunless %}</div>
+    {%- when 'row' -%}
+      {{ category }}{{ title }}<div class="row">{{ prices }}{% unless in_bar %}{{ button }}{% endunless %}</div>
+    {%- when 'aside' -%}
+      <div class="info">{{ category }}{{ title }}</div>{{ prices }}{% unless in_bar %}{{ button }}{% endunless %}
+    {%- when 'split' -%}
+      <div class="head">{{ category }}{{ title }}</div><div class="foot">{{ prices }}{% unless in_bar %}{{ button }}{% endunless %}</div>
+    {%- else -%}
+      {{ category }}{{ title }}{{ prices }}{% unless in_bar %}{{ button }}{% endunless %}
+  {%- endcase -%}
+{%- endcapture -%}
+{%- liquid
+  assign tile_colour = ''
+  if c.palette == 'pastel'
+    assign k = n | minus: 1 | modulo: 7 | plus: 1
+    assign tile_colour = ' c' | append: k
+  endif
+-%}
+<article class="card{{ tile_colour }}">
+  {%- if c.show_number -%}
+    <span class="num">— {% if n < 10 %}0{% endif %}{{ n }}</span>
+  {%- endif -%}
+  {%- if c.layout == 'tile' -%}
+    <div class="top">{% if state != blank %}{{ badges }}{% else %}<span></span>{% endif %}</div>
+    {{- media -}}
+    {{- body -}}
+  {%- else -%}
+    {{- media -}}
+    <div class="body">{{ body }}</div>
+  {%- endif -%}
+</article>

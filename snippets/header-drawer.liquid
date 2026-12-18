@@ -1,0 +1,92 @@
+{%- comment -%}
+  The header's menu drawer (phones and tablets): the logo and a close button, then
+  a search box (when set), the menu's links (with their icons), « My Downloads » and
+  the cart, the categories (when set), the customer's links and the languages.
+  It opens from the menu button through the platform's hooks (data-jx-drawer…); its
+  colours are the header's « Drawer » tone (light, dark, classic).
+  Given: s (the header's settings), drawer_id, logo (the bar's logo block, or nil).
+{%- endcomment -%}
+{%- liquid
+  assign accounts = true
+  if shop.customer_accounts_enabled == false
+    assign accounts = false
+  endif
+  assign logo_style = ''
+  assign stacked = false
+  if logo
+    capture logo_style
+      render 'header-logo-style', b: logo.settings
+    endcapture
+    assign stacked = logo.settings.stacked
+  endif
+  assign codes = 'ar,en,fr' | split: ','
+  assign search_url = routes.search_url
+-%}
+<div class="scrim" id="{{ drawer_id }}-scrim" data-jx-drawer-scrim="{{ drawer_id }}" data-jx-drawer-close aria-hidden="true"></div>
+<aside class="drawer" id="{{ drawer_id }}" data-jx-drawer data-tone="{{ s.drawer_tone }}" aria-label="{{ 'header.menu' | t }}">
+  <div class="drawer__head">
+    <a href="{{ routes.root_url }}" class="logo"{% if stacked %} data-stacked{% endif %} style="{{ logo_style | strip }}">
+      {%- if shop.logo -%}<img src="{{ shop.logo | image_url }}" alt="{{ shop.name }}">{%- else -%}<span class="name">{{ shop.name }}</span>{%- endif -%}
+    </a>
+    <button type="button" class="icon-btn" data-jx-drawer-close aria-label="{{ 'header.close' | t }}"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="drawer__body">
+    {%- if s.drawer_search != 'none' -%}
+      <form class="search" role="search" action="{{ search_url }}" method="get" data-tone="{{ s.drawer_search }}">
+        <i class="fa-solid fa-magnifying-glass{% if s.drawer_search == 'dark' %} icn{% endif %}"></i>
+        <input type="search" name="q" placeholder="{{ 'header.search_short' | t }}" aria-label="{{ 'header.search_short' | t }}">
+      </form>
+    {%- endif -%}
+    <div class="drawer__grp">
+      <div class="drawer__grp-title">{{ 'header.browse' | t }}</div>
+      {%- for link in s.menu.links -%}
+        <a class="drawer__link" href="{{ link.url }}"><i class="fa-solid {% render 'header-link-icon', type: link.type %}"></i> {{ link.title }}</a>
+        {%- for child in link.links -%}
+          <a class="drawer__link jx-menu-child" href="{{ child.url }}" style="padding-inline-start:44px;font-size:.92em">{{ child.title }}</a>
+        {%- endfor -%}
+      {%- endfor -%}
+      <a class="drawer__link" href="{{ routes.downloads_url | default: routes.account_url }}" data-downloads-link hidden><i class="fa-solid fa-download"></i> {{ 'header.my_downloads' | t }}</a>
+      <a class="drawer__link" href="{{ routes.cart_url }}"><i class="fa-solid fa-bag-shopping"></i> {{ 'header.cart' | t }}</a>
+    </div>
+    {%- if s.drawer_categories -%}
+      {%- capture entries_text -%}{%- render 'header-category-entries' -%}{%- endcapture -%}
+      {%- capture categories -%}
+        {%- assign list = entries_text | split: ';;' -%}
+        {%- for entry in list -%}
+          {%- assign parts = entry | split: '|' -%}
+          <a class="drawer__link" href="{{ parts[1] }}"><i class="fa-solid fa-tag"></i> {{ parts[0] }}</a>
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if categories != blank -%}
+        <div class="drawer__grp">
+          <div class="drawer__grp-title">{{ 'header.categories' | t }}</div>
+          {{- categories -}}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+    {%- if accounts -%}
+      <div class="drawer__grp">
+        <div class="drawer__grp-title">{{ 'header.account' | t }}</div>
+        {%- if customer -%}
+          <a class="drawer__link" href="{{ routes.account_url }}"><i class="fa-solid fa-gauge"></i> {{ 'header.dashboard' | t }}</a>
+          <a class="drawer__link" href="{{ routes.account_orders_url | default: routes.account_url }}"><i class="fa-solid fa-bag-shopping"></i> {{ 'header.orders' | t }}</a>
+          <a class="drawer__link" href="{{ routes.account_profile_url | default: routes.account_url }}"><i class="fa-solid fa-user-pen"></i> {{ 'header.profile' | t }}</a>
+          {%- form 'customer_logout', class: 'drawer__logout' -%}<button type="submit" class="drawer__link"><i class="fa-solid fa-arrow-right-from-bracket"></i> {{ 'header.sign_out' | t }}</button>{%- endform -%}
+        {%- else -%}
+          <a class="drawer__link" href="{{ routes.account_login_url }}"><i class="fa-solid fa-right-to-bracket"></i> {{ 'header.sign_in' | t }}</a>
+          {%- if shop.customer_registration_enabled -%}<a class="drawer__link" href="{{ routes.account_register_url }}"><i class="fa-solid fa-user-plus"></i> {{ 'header.create_account' | t }}</a>{%- endif -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="drawer__grp">
+      <div class="drawer__grp-title">{{ 'header.language' | t }}</div>
+      {%- for code in codes -%}
+        {%- for language in localization.available_languages -%}
+          {%- if language.iso_code == code -%}
+            <a class="drawer__link{% if code == request.locale.iso_code %} is-active{% endif %}" href="{{ language.url }}" lang="{{ code }}"><i class="fa-solid fa-globe"></i> {{ language.endonym_name }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</aside>

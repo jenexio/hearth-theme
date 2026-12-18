@@ -1,0 +1,91 @@
+{%- comment -%}
+  A slide's title (the slide's own; with no slide yet, the section's « Title » or its words).
+  The first slide's title takes the section's « Title tag » (h1 / h2: one <h1> per page), the
+  others an <h2>. Its size grows with the window between a smallest and a largest size
+  (clamp(min, fluid, max)); « size on a phone » under 750 px. « Fade »: the letters fade from
+  white (the « stack » look). Zone « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign tag = 'h2'
+  if closest.index == 0 and section.settings.heading_tag == 'h1'
+    assign tag = 'h1'
+  endif
+  assign class = 'title'
+  if section.settings.layout == 'slides'
+    assign class = 'cap-title'
+  endif
+  assign fluid = b.size_fluid | divided_by: 10.0
+  assign style = '--t-min:' | append: b.size_min | append: 'px;--t-fluid:' | append: fluid | append: 'vw;--t-max:' | append: b.size_max | append: 'px'
+  assign lh = b.line_height | divided_by: 100.0
+  assign ls = b.letter_spacing | divided_by: 1000.0
+  assign style = style | append: ';--t-fw:' | append: b.weight | append: ';--t-lh:' | append: lh | append: ';--t-ls:' | append: ls | append: 'em;--t-mb:' | append: b.space_below | append: 'px'
+  if b.color != blank
+    assign style = style | append: ';--t-color:' | append: b.color
+  endif
+  if b.max_width > 0
+    assign style = style | append: ';--t-maxw:' | append: b.max_width | append: 'px'
+  endif
+  case b.shadow
+    when 'soft'
+      assign style = style | append: ';--t-shadow:0 2px 30px rgba(0,0,0,.35)'
+    when 'medium'
+      assign style = style | append: ';--t-shadow:0 4px 30px rgba(0,0,0,.6)'
+    when 'deep'
+      assign style = style | append: ';--t-shadow:0 6px 40px rgba(0,0,0,.5)'
+    when 'strong'
+      assign style = style | append: ';--t-shadow:0 8px 50px rgba(0,0,0,.7)'
+  endcase
+  if b.size_mobile > 0
+    assign style = style | append: ';--ty-m:' | append: b.size_mobile | append: 'px'
+  endif
+-%}
+{%- if show -%}
+  <{{ tag }} class="{{ class }}" style="{{ style }}"
+    {%- if b.font == 'grotesk' %} data-font="grotesk"{% endif %}
+    {%- if b.fill == 'fade' %} data-fill="fade"{% endif %}
+    {%- if b.size_mobile > 0 %} data-ty-m{% endif %} data-accent="{{ b.accent }}"{{ block.jx_attributes }}>
+    {%- if closest.slide -%}
+      <span>{{ closest.slide.title }}</span>
+    {%- elsif section.settings.heading != blank -%}
+      {{ section.settings.heading }}
+    {%- elsif section.settings.empty_title == 'welcome' -%}
+      {{ 'slideshow.welcome' | t: store: shop.name }}
+    {%- elsif section.settings.empty_title == 'accent' -%}
+      {{ 'slideshow.discover' | t }} <em>{{ 'slideshow.premium_products' | t }}</em>
+    {%- else -%}
+      {{ 'slideshow.discover_premium' | t }}
+    {%- endif -%}
+  </{{ tag }}>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.heading",
+  "settings": [
+    { "type": "select", "id": "font", "label": "t:slideshow.labels.font", "default": "theme",
+      "options": [{ "value": "theme", "label": "t:slideshow.options.theme_font" }, { "value": "grotesk", "label": "t:slideshow.options.grotesk" }] },
+    { "type": "range", "id": "size_min", "label": "t:slideshow.labels.size_min", "min": 10, "max": 120, "step": 1, "unit": "px", "default": 36 },
+    { "type": "range", "id": "size_fluid", "label": "t:slideshow.labels.size_fluid", "info": "t:slideshow.info.size_fluid", "min": 10, "max": 120, "step": 1, "default": 54 },
+    { "type": "range", "id": "size_max", "label": "t:slideshow.labels.size_max", "min": 10, "max": 160, "step": 1, "unit": "px", "default": 72 },
+    { "type": "range", "id": "size_mobile", "label": "t:slideshow.labels.t_size_mobile", "info": "t:slideshow.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "weight", "label": "t:slideshow.labels.weight", "default": "600",
+      "options": [{ "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "range", "id": "line_height", "label": "t:slideshow.labels.line_height", "min": 80, "max": 200, "step": 1, "unit": "%", "default": 102 },
+    { "type": "range", "id": "letter_spacing", "label": "t:slideshow.labels.letter_spacing_em", "min": -80, "max": 200, "step": 1, "default": -35 },
+    { "type": "range", "id": "space_below", "label": "t:slideshow.labels.space_below", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "max_width", "label": "t:slideshow.labels.max_width", "info": "t:slideshow.info.zero_none", "min": 0, "max": 1600, "step": 10, "unit": "px", "default": 0 },
+    { "type": "color", "id": "color", "label": "t:slideshow.labels.text_color", "default": "" },
+    { "type": "select", "id": "fill", "label": "t:slideshow.labels.fill", "default": "solid",
+      "options": [{ "value": "solid", "label": "t:slideshow.options.solid" }, { "value": "fade", "label": "t:slideshow.options.fade_letters" }] },
+    { "type": "select", "id": "shadow", "label": "t:slideshow.labels.shadow", "default": "soft",
+      "options": [{ "value": "none", "label": "t:slideshow.options.none" }, { "value": "soft", "label": "t:slideshow.options.soft" }, { "value": "medium", "label": "t:slideshow.options.medium" }, { "value": "deep", "label": "t:slideshow.options.deep" }, { "value": "strong", "label": "t:slideshow.options.strong" }] },
+    { "type": "select", "id": "accent", "label": "t:slideshow.labels.accent", "info": "t:slideshow.info.accent", "default": "underline",
+      "options": [{ "value": "underline", "label": "t:slideshow.options.underline" }, { "value": "gradient", "label": "t:slideshow.options.gradient" }] }
+  ]
+}
+{% endschema %}

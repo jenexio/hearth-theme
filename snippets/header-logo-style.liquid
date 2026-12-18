@@ -1,0 +1,23 @@
+{%- comment -%}
+  The custom properties of a header logo (blocks/header-logo.liquid), printed in its
+  style attribute; the drawer's head prints the same so both logos look alike.
+  Given: b, the logo block's settings.
+{%- endcomment -%}
+{%- liquid
+  if b.color != blank
+    echo '--l-color:' | append: b.color | append: ';'
+  endif
+  echo '--l-weight:' | append: b.weight | append: ';'
+  echo '--l-size:' | append: b.name_size | append: 'px;'
+  if b.name_size_mobile > 0
+    echo '--l-size-m:' | append: b.name_size_mobile | append: 'px;'
+  endif
+  assign em = b.name_spacing | divided_by: 100.0
+  echo '--l-spacing:' | append: em | append: 'em;'
+  if b.name_font == 'serif'
+    echo '--l-font:Georgia,"Times New Roman",serif;'
+  endif
+  if b.brighten
+    echo '--l-filter:brightness(1.05);'
+  endif
+-%}

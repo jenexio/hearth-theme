@@ -1,0 +1,147 @@
+{%- comment -%}
+  A row of the footer (sections/footer.liquid): a full-width band (its background, its
+  lines, its text) around the footer's centred content box, which lays out the row's
+  items as « columns » (a grid: the widths come from the columns themselves, fewer
+  columns on smaller screens, one on a phone), as a « bar » (the items in a line, at
+  both ends: the strip on top, the bottom bar) or « stacked » (one under the other, as
+  the centred brand of the warm footer and the store's policies).
+  « Name » is only a class name (the old footers' .main, .top, .strip…), kept so a
+  seller's own CSS written for them still matches.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  case b.band
+    when 'main', 'top', 'cols', 'mid'
+      assign box_class = 'grid'
+    when 'strip'
+      assign box_class = 'strip-in'
+    when 'cta'
+      assign box_class = 'cta-in'
+    when 'bottom'
+      assign box_class = 'bottom-in'
+    when 'bar'
+      assign box_class = 'bar-in'
+    else
+      assign box_class = ''
+  endcase
+
+  comment
+    The grid's columns: the width of each column block that is shown (« 2.2 » = 2.2
+    shares of the free space), on a computer; the first « columns on a large tablet »
+    of them on a large tablet (the 1100 px step); then equal columns.
+  endcomment
+  assign cols = ''
+  assign cols_l = ''
+  assign count = 0
+  for col in block.blocks
+    if col.disabled
+      continue
+    endif
+    assign width = col.settings.width | default: 1
+    if col.type != 'footer-column'
+      assign width = 1
+    endif
+    assign count = count | plus: 1
+    assign cols = cols | append: width | append: 'fr '
+    if count <= b.columns_l
+      assign cols_l = cols_l | append: width | append: 'fr '
+    endif
+  endfor
+
+  capture style
+    if b.bg != blank
+      echo '--r-bg:' | append: b.bg | append: ';'
+    endif
+    if b.color != blank
+      echo '--r-color:' | append: b.color | append: ';'
+    endif
+    if b.border_top != blank
+      echo '--r-bt:1px solid ' | append: b.border_top | append: ';'
+    endif
+    if b.border_bottom != blank
+      echo '--r-bb:1px solid ' | append: b.border_bottom | append: ';'
+    endif
+    echo '--r-pt:' | append: b.padding_top | append: 'px;--r-pb:' | append: b.padding_bottom | append: 'px;'
+    if b.box_border_top != blank
+      echo '--r-box-bt:1px solid ' | append: b.box_border_top | append: ';'
+    endif
+    if b.box_padding_y > 0
+      echo '--r-box-py:' | append: b.box_padding_y | append: 'px;'
+    endif
+    if b.text_size > 0
+      echo '--r-size:' | append: b.text_size | append: 'px;'
+    endif
+    if b.align == 'center'
+      echo '--r-align:center;'
+    endif
+    if b.layout == 'grid'
+      echo '--g-cols:' | append: cols | strip | append: ';--g-gap:' | append: b.gap | append: 'px;'
+      if cols_l != blank
+        echo '--g-cols-l:' | append: cols_l | strip | append: ';'
+      endif
+      if b.gap_l > 0
+        echo '--g-gap-l:' | append: b.gap_l | append: 'px;'
+      endif
+      echo '--g-cols-m:repeat(' | append: b.columns_m | append: ',1fr);'
+      if b.gap_m > 0
+        echo '--g-gap-m:' | append: b.gap_m | append: 'px;'
+      endif
+    else
+      echo '--r-gap:' | append: b.gap | append: 'px;'
+    endif
+  endcapture
+-%}
+<div class="ftr-row {{ b.band }}" data-layout="{{ b.layout }}"
+  {%- if b.layout == 'grid' %} data-steps="{{ b.steps }}"{% endif %}
+  {%- if b.center_phone %} data-center-phone{% endif %} style="{{ style | strip }}"{{ block.jx_attributes }}>
+  <div class="container">
+    <div class="ftr-box{% if box_class != blank %} {{ box_class }}{% endif %}">
+      {%- content_for 'blocks' -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.footer_row",
+  "blocks": [
+    { "type": "footer-column" }, { "type": "footer-logo" }, { "type": "footer-text" }, { "type": "footer-contact" },
+    { "type": "footer-social" }, { "type": "footer-links" }, { "type": "footer-payments" }, { "type": "footer-copyright" },
+    { "type": "footer-heading" }, { "type": "footer-button" }, { "type": "footer-group" }, { "type": "footer-policies" },
+    { "type": "@extension" }
+  ],
+  "settings": [
+    { "type": "select", "id": "layout", "label": "t:labels.layout", "default": "grid",
+      "options": [{ "value": "grid", "label": "t:footer.options.columns" }, { "value": "bar", "label": "t:footer.options.bar_both_ends" }, { "value": "stack", "label": "t:footer.options.stacked" }] },
+    { "type": "select", "id": "band", "label": "t:footer.labels.band_name", "info": "t:footer.info.band_name", "default": "main",
+      "options": [{ "value": "main", "label": "main" }, { "value": "top", "label": "top" }, { "value": "strip", "label": "strip" }, { "value": "cta", "label": "cta" },
+                  { "value": "hero", "label": "hero" }, { "value": "cols", "label": "cols" }, { "value": "mid", "label": "mid" }, { "value": "bottom", "label": "bottom" },
+                  { "value": "bar", "label": "bar" }, { "value": "policies", "label": "policies" }] },
+    { "type": "select", "id": "align", "label": "t:labels.text_alignment", "default": "start",
+      "options": [{ "value": "start", "label": "t:options.start" }, { "value": "center", "label": "t:options.center" }] },
+    { "type": "checkbox", "id": "center_phone", "label": "t:footer.labels.center_on_phone", "default": false },
+
+    { "type": "header", "content": "t:headers.colors" },
+    { "type": "color", "id": "bg", "label": "t:labels.background", "default": "" },
+    { "type": "color", "id": "color", "label": "t:labels.text_color", "default": "" },
+    { "type": "color", "id": "border_top", "label": "t:labels.line_top", "default": "" },
+    { "type": "color", "id": "border_bottom", "label": "t:labels.line_bottom", "default": "" },
+    { "type": "color", "id": "box_border_top", "label": "t:footer.labels.line_above_box", "default": "" },
+
+    { "type": "header", "content": "t:headers.size" },
+    { "type": "range", "id": "padding_top", "label": "t:footer.labels.padding_top", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "t:footer.labels.padding_bottom", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "box_padding_y", "label": "t:footer.labels.box_padding_y", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "gap", "label": "t:labels.gap", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 32 },
+    { "type": "range", "id": "text_size", "label": "t:labels.text_size", "info": "t:info.zero_inherit", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "t:footer.headers.columns" },
+    { "type": "select", "id": "steps", "label": "t:footer.labels.screen_steps", "default": "992-577",
+      "options": [{ "value": "992-577", "label": "t:footer.options.steps_992" }, { "value": "1100-768-520", "label": "t:footer.options.steps_1100" }, { "value": "1024-640", "label": "t:footer.options.steps_1024" }] },
+    { "type": "range", "id": "columns_l", "label": "t:footer.labels.columns_large_tablet", "info": "t:footer.info.columns_large_tablet", "min": 0, "max": 6, "step": 1, "default": 0 },
+    { "type": "range", "id": "gap_l", "label": "t:footer.labels.gap_large_tablet", "info": "t:info.zero_same", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "columns_m", "label": "t:footer.labels.columns_tablet", "min": 1, "max": 4, "step": 1, "default": 2 },
+    { "type": "range", "id": "gap_m", "label": "t:footer.labels.gap_tablet", "info": "t:info.zero_same", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 0 }
+  ]
+}
+{% endschema %}

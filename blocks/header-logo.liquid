@@ -1,0 +1,67 @@
+{%- comment -%}
+  The store's logo (Online store → the store's logo), or its name when it has none,
+  linked to the home page. « Stacked » puts a small line of text (the tagline) under it.
+  Its height is the header's « Logo height », or this block's own when set (the drawer
+  shows the store's logo at the header's height).
+  « Header logo » (2026-11-27, as the footer's): a picture of the seller's for this header
+  only (a light logo for a dark header). Without one, on a dark header (its background, else
+  the page's, darker than mid-grey) « Store logo on a dark header » keeps the store's logo
+  readable: automatic draws a logo that can be transparent (PNG, SVG, WebP, GIF) in white and
+  any other (JPG…) on a light plate; or always on the plate, always in white, or as it is.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign logo = b.logo | default: shop.logo
+  assign on_dark = ''
+  if b.logo == blank and shop.logo and b.on_dark != 'none'
+    assign surface = section.settings.bg | default: settings.background_color | default: '#ffffff'
+    assign light = surface | color_brightness
+    if light < 128
+      assign on_dark = b.on_dark | default: 'auto'
+      if on_dark == 'auto'
+        assign ext = logo | image_url | downcase | split: '?' | first | split: '.' | last
+        if ext == 'png' or ext == 'svg' or ext == 'webp' or ext == 'gif'
+          assign on_dark = 'white'
+        else
+          assign on_dark = 'plate'
+        endif
+      endif
+    endif
+  endif
+-%}
+{%- capture style -%}{%- render 'header-logo-style', b: b -%}{% if b.height > 0 %}--logo-h:{{ b.height }}px;{% endif %}{% if b.max_width > 0 %}--logo-max:{{ b.max_width }}px;{% endif %}{%- endcapture -%}
+<a href="{{ routes.root_url }}" class="logo{% if on_dark != '' %} logo--{{ on_dark }}{% endif %}"{% if b.stacked %} data-stacked{% endif %} aria-label="{{ shop.name }}" style="{{ style | strip }}"{{ block.jx_attributes }}>
+  {%- if logo -%}
+    <img src="{{ logo | image_url }}" alt="{{ shop.name }}">
+  {%- else -%}
+    <span class="name">{{ shop.name }}</span>
+  {%- endif -%}
+  {%- if block.settings.stacked and block.settings.tagline != blank -%}
+    <span class="tag">{{ block.settings.tagline }}</span>
+  {%- endif -%}
+</a>
+
+{% schema %}
+{
+  "name": "t:names.header_logo",
+  "settings": [
+    { "type": "color", "id": "color", "label": "t:labels.name_color", "info": "t:info.empty_header_colour", "default": "" },
+    { "type": "select", "id": "weight", "label": "t:labels.name_weight", "default": "800",
+      "options": [{ "value": "400", "label": "400" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }] },
+    { "type": "range", "id": "name_size", "label": "t:labels.name_size", "min": 12, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "name_size_mobile", "label": "t:labels.name_size_mobile", "info": "t:info.zero_same", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "name_spacing", "label": "t:labels.letter_spacing", "min": -5, "max": 10, "step": 1, "unit": "%", "default": -1 },
+    { "type": "select", "id": "name_font", "label": "t:labels.name_font", "default": "inherit",
+      "options": [{ "value": "inherit", "label": "t:options.theme_font" }, { "value": "serif", "label": "t:options.serif" }] },
+    { "type": "checkbox", "id": "brighten", "label": "t:labels.brighten_logo", "default": false },
+    { "type": "header", "content": "t:footer.headers.logo" },
+    { "type": "image_picker", "id": "logo", "label": "t:labels.header_logo", "info": "t:info.header_logo" },
+    { "type": "select", "id": "on_dark", "label": "t:labels.logo_on_dark_header", "info": "t:info.logo_on_dark_header", "default": "auto",
+      "options": [{ "value": "auto", "label": "t:footer.options.logo_auto" }, { "value": "plate", "label": "t:footer.options.light_plate" }, { "value": "white", "label": "t:footer.options.in_white" }, { "value": "none", "label": "t:footer.options.as_it_is" }] },
+    { "type": "range", "id": "height", "label": "t:labels.logo_height", "info": "t:info.zero_header_logo_height", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "max_width", "label": "t:labels.max_width", "info": "t:footer.info.zero_none", "min": 0, "max": 400, "step": 1, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "stacked", "label": "t:labels.stacked", "default": false },
+    { "type": "text", "id": "tagline", "label": "t:labels.tagline", "default": "" }
+  ]
+}
+{% endschema %}

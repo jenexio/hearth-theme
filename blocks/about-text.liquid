@@ -1,0 +1,99 @@
+{%- comment -%}
+  The text: the seller's own words (« Text », its line breaks kept) or, when it is empty, the
+  store's « about » text (Settings → Store), cut after « Characters » with « … ». Its look: a
+  paragraph (lead), a story block (story: the old « div.lead › p »), or a magazine text with a big
+  first letter and two columns on a computer (dropcap). Zone « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign own = false
+  if b.text != blank
+    assign own = true
+  endif
+  assign lh = b.line_height | divided_by: 100.0
+  assign style = '--t-size:' | append: b.size | append: 'px;--t-lh:' | append: lh | append: ';--t-mb:' | append: b.space_below | append: 'px'
+  if b.color != blank
+    assign style = style | append: ';--t-color:' | append: b.color
+  endif
+  if b.max_width > 0
+    assign style = style | append: ';--t-max:' | append: b.max_width | append: 'px'
+  endif
+-%}
+{%- if show -%}
+  {%- capture ty %}{% render 'about-type', b: b %}{% endcapture -%}
+  {%- capture attrs %}{% if b.font == 'serif' %} data-font="serif"{% endif %}{% if b.center %} data-center{% endif %}{% if b.t_size_mobile > 0 %} data-ty-m{% endif %} style="{{ style }};{{ ty }}"{% endcapture -%}
+  {%- if b.look == 'dropcap' -%}
+    {%- liquid
+      comment
+        The big first letter, then the rest (« Characters » after it, as the old magazine style cut it).
+      endcomment
+      if own
+        assign words = b.text
+      else
+        assign words = shop.about_text
+      endif
+      assign first = words | slice: 0, 1 | upcase
+      assign rest = words | slice: 1, b.limit
+      assign more = false
+      if words.size > b.limit
+        assign more = true
+      endif
+    -%}
+    {%- comment -%} A short text stays in one column: split in two, the big letter fell into the second one. {%- endcomment -%}
+    <div class="body"{% if words.size < 420 %} data-short{% endif %}{{ attrs }}{{ block.jx_attributes }}>
+      {%- if first != blank %}<span class="dropcap">{{ first }}</span>{% endif -%}
+      {%- if own %}{{ rest | newline_to_br }}{% else %}{{ rest }}{% endif -%}
+      {%- if more %}…{% endif -%}
+    </div>
+  {%- else -%}
+    {%- capture words -%}
+      {%- if own -%}
+        {{- b.text | newline_to_br -}}
+      {%- else -%}
+        {{- shop.about_text | slice: 0, b.limit -}}{%- if shop.about_text.size > b.limit %}…{% endif -%}
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- if b.look == 'story' -%}
+      <div class="lead"{{ attrs }}{{ block.jx_attributes }}><p>{{ words }}</p></div>
+    {%- else -%}
+      <p class="lead"{{ attrs }}{{ block.jx_attributes }}>{{ words }}</p>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.text",
+  "settings": [
+    { "type": "textarea", "id": "text", "label": "t:about.labels.text", "info": "t:about.info.text", "default": "" },
+    { "type": "range", "id": "limit", "label": "t:about.labels.limit", "info": "t:about.info.limit", "min": 100, "max": 1500, "step": 20, "default": 360 },
+    { "type": "select", "id": "look", "label": "t:about.labels.look", "default": "lead",
+      "options": [{ "value": "lead", "label": "t:about.options.lead" }, { "value": "story", "label": "t:about.options.story_text" }, { "value": "dropcap", "label": "t:about.options.dropcap" }] },
+    { "type": "select", "id": "font", "label": "t:about.labels.font", "default": "theme",
+      "options": [{ "value": "theme", "label": "t:about.options.theme_font" }, { "value": "serif", "label": "t:about.options.serif" }] },
+    { "type": "range", "id": "size", "label": "t:about.labels.size", "min": 12, "max": 24, "step": 0.5, "unit": "px", "default": 16 },
+    { "type": "range", "id": "line_height", "label": "t:about.labels.line_height", "min": 100, "max": 250, "step": 5, "unit": "%", "default": 170 },
+    { "type": "color", "id": "color", "label": "t:about.labels.text_color", "default": "" },
+    { "type": "range", "id": "space_below", "label": "t:about.labels.space_below", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "max_width", "label": "t:about.labels.max_width", "info": "t:about.info.zero_none", "min": 0, "max": 1200, "step": 10, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "center", "label": "t:about.labels.center_box", "default": false },
+    { "type": "header", "content": "t:about.headers.typography" },
+    { "type": "range", "id": "t_size", "label": "t:about.labels.t_size", "info": "t:about.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "t_size_mobile", "label": "t:about.labels.t_size_mobile", "info": "t:about.info.zero_same", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:about.labels.t_weight", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "t_color", "label": "t:about.labels.t_color", "default": "" },
+    { "type": "range", "id": "t_line_height", "label": "t:about.labels.t_line_height", "info": "t:about.info.zero_own", "min": 0, "max": 300, "step": 5, "unit": "%", "default": 0 },
+    { "type": "range", "id": "t_letter_spacing", "label": "t:about.labels.t_letter_spacing", "info": "t:about.info.zero_own", "min": -5, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_transform", "label": "t:about.labels.t_transform", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "none", "label": "t:about.options.transform_none" }, { "value": "uppercase", "label": "t:about.options.uppercase" }, { "value": "lowercase", "label": "t:about.options.lowercase" }, { "value": "capitalize", "label": "t:about.options.capitalize" }] },
+    { "type": "checkbox", "id": "t_italic", "label": "t:about.labels.t_italic", "default": false },
+    { "type": "select", "id": "t_align", "label": "t:about.labels.t_align", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "start", "label": "t:about.options.start" }, { "value": "center", "label": "t:about.options.middle" }, { "value": "end", "label": "t:about.options.end" }, { "value": "justify", "label": "t:about.options.justify" }] }
+  ]
+}
+{% endschema %}

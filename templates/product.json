@@ -1,0 +1,60 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-product",
+            "settings": {},
+            "blocks": {
+                "title": {
+                    "type": "product-title",
+                    "settings": {}
+                },
+                "short_description": {
+                    "type": "product-short-description",
+                    "settings": {}
+                },
+                "price": {
+                    "type": "product-price",
+                    "settings": {}
+                },
+                "variants": {
+                    "type": "product-variants",
+                    "settings": {}
+                },
+                "buy_buttons": {
+                    "type": "product-buy-buttons",
+                    "settings": {}
+                },
+                "whatsapp": {
+                    "type": "product-whatsapp",
+                    "settings": {}
+                },
+                "trust_badges": {
+                    "type": "product-trust-badges",
+                    "settings": {}
+                },
+                "tech_sheet": {
+                    "type": "product-tech-sheet",
+                    "settings": {}
+                },
+                "tags": {
+                    "type": "product-tags",
+                    "settings": {}
+                }
+            },
+            "block_order": [
+                "title",
+                "short_description",
+                "price",
+                "variants",
+                "buy_buttons",
+                "whatsapp",
+                "trust_badges",
+                "tech_sheet",
+                "tags"
+            ]
+        }
+    },
+    "order": [
+        "main"
+    ]
+}

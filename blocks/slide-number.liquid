@@ -1,0 +1,15 @@
+{%- comment -%}
+  The slide's number, very big, over the corner of its picture (« 01 »).
+  Zone « media » (the picture panel of the « magazine » arrangement, each slide's picture).
+{%- endcomment -%}
+{%- if zone == blank or zone == 'media' -%}
+  {%- assign shown = closest.index | plus: 1 -%}
+  <span class="figure" aria-hidden="true"{{ block.jx_attributes }}>{% render 'slide-number', n: shown %}</span>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.number",
+  "settings": []
+}
+{% endschema %}

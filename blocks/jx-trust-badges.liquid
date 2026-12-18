@@ -1,0 +1,868 @@
+{%- comment -%}
+  « Points forts (badges) » (C2): one of the platform's SHARED blocks (« "jx_shared": true »: any
+  section listing « @extension » takes it, in every theme, THEME_DEVELOPERS.md § 8.15).
+
+  The store's highlights (Theme → Highlights) that one page shows, as small badges: « Cette page »
+  (the page it is on: product → product, category → category, cart, search, else the home page's),
+  or a page the seller picks. On the product page's own section the product's own list
+  (product.trust_badges: the highlights of product pages for THIS product's type — no « cash on
+  delivery » promise on a digital product); elsewhere shop.highlights_by_location (the store's own
+  rules: a promise the store does not keep today is not in it). Unlike « Badges de confiance » of the
+  product page and the cart (their own places and the delivery time), it goes in any section — but
+  not in main-product and main-cart, whose « @extension » leaves it out (« "except":
+  ["jx-trust-badges"] »: they have their own « Badges de confiance », which print the same list).
+  None: nothing printed (« Personnaliser » says why).
+
+  Self-contained (SectionLibrary::problems()): its words are its settings ({fr, en, ar}) and the
+  seller's highlights, its look its own style tag and the library's block look, « Typographie » and
+  « Design » (snippets/main-block-style.liquid). It prints where no zone is given, or in the zone
+  « copy » (a slideshow's slide text).
+{%- endcomment -%}
+{%- liquid
+  assign s = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+
+  comment
+    Which page's highlights: the setting, or for « Cette page » the page it is on.
+  endcomment
+  assign loc = s.location
+  if loc == blank or loc == 'auto'
+    case template.name
+      when 'product'
+        assign loc = 'product'
+      when 'collection'
+        assign loc = 'category'
+      when 'cart'
+        assign loc = 'cart'
+      when 'search'
+        assign loc = 'search'
+      else
+        assign loc = 'home'
+    endcase
+  endif
+  assign items = shop.highlights_by_location[loc]
+  if loc == 'product' and section.location == 'template' and template.name == 'product'
+    assign p = closest.product | default: product
+    if p.trust_badges != nil
+      assign items = p.trust_badges
+    endif
+  endif
+
+  comment
+    « Alignement » of its « Typographie »: start, centre or end of the block. Unset (« Celui de la
+    page »): no alignment of its own, so the title and the badges follow the text around them (the
+    section's: centred in an announcement bar or a centred rich text, at the start in a product's
+    information or a footer column). The list is an inline box for that reason (see the style below).
+  endcomment
+  assign flex = ''
+  case s.t_align
+    when 'center'
+      assign flex = 'center'
+    when 'end'
+      assign flex = 'flex-end'
+    when 'start', 'justify'
+      assign flex = 'flex-start'
+  endcase
+  assign style = '--jx-tb-icon:' | append: s.size | append: 'px'
+  if flex != blank
+    assign style = '--jx-tb-align:' | append: flex | append: ';' | append: style
+  endif
+  if s.icon_color != blank
+    assign style = style | append: ';--jx-tb-color:' | append: s.icon_color
+  endif
+  assign k = section.id | append: '-' | append: block.id
+-%}
+{%- if show -%}
+{%- if items.size > 0 -%}
+{%- render 'main-block-style', s: s, key: k, text: '', button: '' -%}
+{%- style -%}
+.jx-tb{display:block}
+.jx-tb__heading{margin:0 0 8px;font-weight:600}
+.jx-tb__list{display:inline-flex;flex-wrap:wrap;gap:8px 16px;justify-content:var(--jx-tb-align,normal);vertical-align:top;max-width:100%;margin:0;padding:0;list-style:none}
+.jx-tb--column .jx-tb__list{flex-direction:column;align-items:var(--jx-tb-align,flex-start)}
+.jx-tb__item{display:inline-flex;align-items:center;gap:8px;line-height:1.3}
+.jx-tb__item i{font-size:var(--jx-tb-icon);color:var(--jx-tb-color,currentColor)}
+.jx-tb--chips .jx-tb__item{padding:6px 12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:999px}
+{%- endstyle -%}
+<div class="jx-tb jx-tb--{{ s.look }} jx-tb--{{ s.layout }}" data-mb="{{ k }}" style="{{ style }}"{{ block.jx_attributes }}>
+  {%- if s.heading != blank %}<p class="jx-tb__heading">{{ s.heading }}</p>{% endif -%}
+  <ul class="jx-tb__list">
+    {%- for it in items limit: s.limit -%}
+    <li class="jx-tb__item"><i class="fa-solid {{ it.icon }}" aria-hidden="true"></i><span>{{ it.title }}</span></li>
+    {%- endfor -%}
+  </ul>
+</div>
+{%- elsif request.design_mode -%}
+  {%- case request.locale.iso_code -%}
+    {%- when 'ar' -%}{%- assign note = 'لا توجد نقاط قوة لهذه الصفحة (الثيم ← النقاط المميّزة ← « العرض في »): لا يظهر شيء.' -%}
+    {%- when 'en' -%}{%- assign note = 'No highlight for this page (Theme → Highlights → « Show on »): nothing is shown.' -%}
+    {%- else -%}{%- assign note = 'Aucun point fort pour cette page (Thème → Points forts → « Afficher sur ») : rien n’est affiché.' -%}
+  {%- endcase -%}
+  <p class="jx-note" style="margin:0;padding:10px 12px;border:1px dashed currentColor;border-radius:6px;opacity:.7;font-size:13px"{{ block.jx_attributes }}>{{ note }}</p>
+{%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": {
+    "fr": "Points forts (badges)",
+    "en": "Highlights (badges)",
+    "ar": "نقاط القوة (شارات)"
+  },
+  "jx_shared": true,
+  "jx_icon": "bx-badge-check",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": {
+        "fr": "Vos points forts (Thème → Points forts), ceux que la page choisie affiche, dans n’importe quelle section. Sur la fiche produit : ceux du type de ce produit. Les sections principales de la fiche produit et du panier ne le proposent pas : leur « Badges de confiance » les montre déjà.",
+        "en": "Your highlights (Theme → Highlights), the ones the chosen page shows, in any section. On the product page: those of this product’s type. The product page’s and the cart’s main sections do not offer it: their « Trust badges » show them already.",
+        "ar": "نقاط قوتك (الثيم ← النقاط المميّزة)، تلك التي تعرضها الصفحة المختارة، في أي قسم. في صفحة المنتج: نقاط نوع هذا المنتج. القسمان الرئيسيان لصفحة المنتج والسلة لا يقترحانها: «شارات الثقة» فيهما تعرضها أصلًا."
+      }
+    },
+    {
+      "type": "select",
+      "id": "location",
+      "label": {
+        "fr": "Points forts de la page",
+        "en": "Highlights of",
+        "ar": "نقاط قوة الصفحة"
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": {
+            "fr": "Cette page",
+            "en": "This page",
+            "ar": "هذه الصفحة"
+          }
+        },
+        {
+          "value": "home",
+          "label": {
+            "fr": "Accueil",
+            "en": "Home",
+            "ar": "الرئيسية"
+          }
+        },
+        {
+          "value": "product",
+          "label": {
+            "fr": "Fiche produit",
+            "en": "Product page",
+            "ar": "صفحة المنتج"
+          }
+        },
+        {
+          "value": "category",
+          "label": {
+            "fr": "Catégorie",
+            "en": "Category",
+            "ar": "التصنيف"
+          }
+        },
+        {
+          "value": "cart",
+          "label": {
+            "fr": "Panier",
+            "en": "Cart",
+            "ar": "السلة"
+          }
+        },
+        {
+          "value": "search",
+          "label": {
+            "fr": "Recherche",
+            "en": "Search",
+            "ar": "البحث"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": {
+        "fr": "Titre",
+        "en": "Title",
+        "ar": "العنوان"
+      },
+      "info": {
+        "fr": "Vide : pas de titre.",
+        "en": "Empty: no title.",
+        "ar": "فارغ: بدون عنوان."
+      },
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": {
+        "fr": "Nombre maximum",
+        "en": "Maximum number",
+        "ar": "العدد الأقصى"
+      },
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": {
+        "fr": "Apparence",
+        "en": "Look",
+        "ar": "المظهر"
+      }
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": {
+        "fr": "Disposition",
+        "en": "Layout",
+        "ar": "التخطيط"
+      },
+      "default": "row",
+      "options": [
+        {
+          "value": "row",
+          "label": {
+            "fr": "En ligne",
+            "en": "In a row",
+            "ar": "في صف"
+          }
+        },
+        {
+          "value": "column",
+          "label": {
+            "fr": "En colonne",
+            "en": "In a column",
+            "ar": "في عمود"
+          }
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "look",
+      "label": {
+        "fr": "Style",
+        "en": "Style",
+        "ar": "النمط"
+      },
+      "default": "plain",
+      "options": [
+        {
+          "value": "chips",
+          "label": {
+            "fr": "Pastilles",
+            "en": "Chips",
+            "ar": "شارات"
+          }
+        },
+        {
+          "value": "plain",
+          "label": {
+            "fr": "Simple",
+            "en": "Plain",
+            "ar": "بسيط"
+          }
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": {
+        "fr": "Taille des icônes",
+        "en": "Icon size",
+        "ar": "حجم الأيقونات"
+      },
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": {
+        "fr": "Couleur des icônes",
+        "en": "Icon colour",
+        "ar": "لون الأيقونات"
+      },
+      "info": {
+        "fr": "Vide : celle du texte, lisible sur tous les fonds.",
+        "en": "Empty: the text’s, readable on any background.",
+        "ar": "فارغ: لون النص، مقروء على كل خلفية."
+      },
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": {
+        "fr": "Typographie",
+        "en": "Typography",
+        "ar": "الطباعة"
+      }
+    },
+    {
+      "type": "range",
+      "id": "t_size",
+      "label": {
+        "fr": "Taille du texte",
+        "en": "Text size",
+        "ar": "حجم النص"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_size_mobile",
+      "label": {
+        "fr": "Taille du texte sur téléphone",
+        "en": "Text size on a phone",
+        "ar": "حجم النص على الهاتف"
+      },
+      "info": {
+        "fr": "0 : comme sur ordinateur",
+        "en": "0: the same as on a computer",
+        "ar": "0: كما على الحاسوب"
+      },
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_weight",
+      "label": {
+        "fr": "Graisse",
+        "en": "Weight",
+        "ar": "السماكة"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "t_color",
+      "label": {
+        "fr": "Couleur du texte",
+        "en": "Text colour",
+        "ar": "لون النص"
+      },
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "t_line_height",
+      "label": {
+        "fr": "Hauteur de ligne",
+        "en": "Line height",
+        "ar": "ارتفاع السطر"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_letter_spacing",
+      "label": {
+        "fr": "Espacement des lettres",
+        "en": "Letter spacing",
+        "ar": "تباعد الحروف"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": -5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_transform",
+      "label": {
+        "fr": "Majuscules",
+        "en": "Capitals",
+        "ar": "الأحرف الكبيرة"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "fr": "Aucune",
+            "en": "None",
+            "ar": "بدون"
+          }
+        },
+        {
+          "value": "uppercase",
+          "label": {
+            "fr": "MAJUSCULES",
+            "en": "UPPERCASE",
+            "ar": "أحرف كبيرة"
+          }
+        },
+        {
+          "value": "lowercase",
+          "label": {
+            "fr": "minuscules",
+            "en": "lowercase",
+            "ar": "أحرف صغيرة"
+          }
+        },
+        {
+          "value": "capitalize",
+          "label": {
+            "fr": "Initiales en majuscule",
+            "en": "Capitalised",
+            "ar": "الحرف الأول كبير"
+          }
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "t_italic",
+      "label": {
+        "fr": "Italique",
+        "en": "Italic",
+        "ar": "مائل"
+      },
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "t_align",
+      "label": {
+        "fr": "Alignement",
+        "en": "Alignment",
+        "ar": "المحاذاة"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "start",
+          "label": {
+            "fr": "Début",
+            "en": "Start",
+            "ar": "البداية"
+          }
+        },
+        {
+          "value": "center",
+          "label": {
+            "fr": "Centre",
+            "en": "Centre",
+            "ar": "الوسط"
+          }
+        },
+        {
+          "value": "end",
+          "label": {
+            "fr": "Fin",
+            "en": "End",
+            "ar": "النهاية"
+          }
+        },
+        {
+          "value": "justify",
+          "label": {
+            "fr": "Justifié",
+            "en": "Justified",
+            "ar": "مضبوط"
+          }
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": {
+        "fr": "Design",
+        "en": "Design",
+        "ar": "التصميم"
+      }
+    },
+    {
+      "type": "range",
+      "id": "d_pad_top",
+      "label": {
+        "fr": "Espace intérieur, haut",
+        "en": "Space inside, top",
+        "ar": "المسافة الداخلية، أعلى"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_end",
+      "label": {
+        "fr": "Espace intérieur, fin",
+        "en": "Space inside, end",
+        "ar": "المسافة الداخلية، النهاية"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_bottom",
+      "label": {
+        "fr": "Espace intérieur, bas",
+        "en": "Space inside, bottom",
+        "ar": "المسافة الداخلية، أسفل"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_start",
+      "label": {
+        "fr": "Espace intérieur, début",
+        "en": "Space inside, start",
+        "ar": "المسافة الداخلية، البداية"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_top",
+      "label": {
+        "fr": "Espace au-dessus",
+        "en": "Space above",
+        "ar": "المسافة فوق"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_bottom",
+      "label": {
+        "fr": "Espace en dessous",
+        "en": "Space below",
+        "ar": "المسافة تحت"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "d_bg",
+      "label": {
+        "fr": "Fond",
+        "en": "Background",
+        "ar": "الخلفية"
+      },
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_border_width",
+      "label": {
+        "fr": "Épaisseur du cadre",
+        "en": "Frame width",
+        "ar": "سماكة الإطار"
+      },
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "d_border_style",
+      "label": {
+        "fr": "Style du cadre",
+        "en": "Frame style",
+        "ar": "نمط الإطار"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "solid",
+          "label": {
+            "fr": "Plein",
+            "en": "Solid",
+            "ar": "متصل"
+          }
+        },
+        {
+          "value": "dashed",
+          "label": {
+            "fr": "Tirets",
+            "en": "Dashed",
+            "ar": "متقطع"
+          }
+        },
+        {
+          "value": "dotted",
+          "label": {
+            "fr": "Pointillé",
+            "en": "Dotted",
+            "ar": "منقط"
+          }
+        },
+        {
+          "value": "double",
+          "label": {
+            "fr": "Double",
+            "en": "Double",
+            "ar": "مزدوج"
+          }
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "d_border_color",
+      "label": {
+        "fr": "Couleur du cadre",
+        "en": "Frame colour",
+        "ar": "لون الإطار"
+      },
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_radius_ts",
+      "label": {
+        "fr": "Coin, haut début",
+        "en": "Corner, top start",
+        "ar": "الزاوية، أعلى البداية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_te",
+      "label": {
+        "fr": "Coin, haut fin",
+        "en": "Corner, top end",
+        "ar": "الزاوية، أعلى النهاية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_be",
+      "label": {
+        "fr": "Coin, bas fin",
+        "en": "Corner, bottom end",
+        "ar": "الزاوية، أسفل النهاية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_bs",
+      "label": {
+        "fr": "Coin, bas début",
+        "en": "Corner, bottom start",
+        "ar": "الزاوية، أسفل البداية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_max_width",
+      "label": {
+        "fr": "Largeur maximale",
+        "en": "Maximum width",
+        "ar": "أقصى عرض"
+      },
+      "info": {
+        "fr": "0 : aucune",
+        "en": "0: none",
+        "ar": "0: بلا"
+      },
+      "min": 0,
+      "max": 1800,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_mobile",
+      "label": {
+        "fr": "Masquer sur téléphone",
+        "en": "Hide on a phone",
+        "ar": "إخفاء على الهاتف"
+      },
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_desktop",
+      "label": {
+        "fr": "Masquer sur ordinateur",
+        "en": "Hide on a computer",
+        "ar": "إخفاء على الحاسوب"
+      },
+      "default": false
+    }
+  ]
+}
+{% endschema %}

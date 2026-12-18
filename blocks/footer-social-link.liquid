@@ -1,0 +1,42 @@
+{%- comment -%}
+  One social network of blocks/footer-social.liquid: its button, when the store has an
+  address for it (Settings → Store). The parent gives the icon look (closest.social_icons).
+{%- endcomment -%}
+{%- liquid
+  assign network = block.settings.network
+  assign url = shop.social[network]
+  case network
+    when 'facebook'
+      assign name = 'Facebook'
+      if closest.social_icons == 'classic'
+        assign icon = 'fab fa-facebook'
+      else
+        assign icon = 'fa-brands fa-facebook-f'
+      endif
+    when 'instagram'
+      assign name = 'Instagram'
+      assign icon = 'fa-brands fa-instagram'
+    when 'youtube'
+      assign name = 'YouTube'
+      assign icon = 'fa-brands fa-youtube'
+    when 'tiktok'
+      assign name = 'TikTok'
+      assign icon = 'fa-brands fa-tiktok'
+  endcase
+  if closest.social_icons == 'classic' and network != 'facebook'
+    assign icon = icon | replace: 'fa-brands', 'fab'
+  endif
+-%}
+{%- if url != blank -%}
+  <li{{ block.jx_attributes }}><a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ name }}"><i class="{{ icon }}"></i></a></li>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.footer_social_link",
+  "settings": [
+    { "type": "select", "id": "network", "label": "t:footer.labels.network", "default": "facebook",
+      "options": [{ "value": "facebook", "label": "Facebook" }, { "value": "instagram", "label": "Instagram" }, { "value": "youtube", "label": "YouTube" }, { "value": "tiktok", "label": "TikTok" }] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,29 @@
+{%- comment -%}
+  The icon of a menu link by what it opens (link.type: home_link, shop_link, category_link…),
+  as the Default theme's header drew them. Given: type.
+{%- endcomment -%}
+{%- liquid
+  assign kind = type | remove: '_link'
+  case kind
+    when 'home'
+      echo 'fa-house'
+    when 'shop'
+      echo 'fa-store'
+    when 'about'
+      echo 'fa-circle-info'
+    when 'contact'
+      echo 'fa-envelope'
+    when 'policy'
+      echo 'fa-file-shield'
+    when 'category'
+      echo 'fa-tag'
+    when 'product'
+      echo 'fa-box'
+    when 'page'
+      echo 'fa-file-lines'
+    when 'url'
+      echo 'fa-arrow-up-right-from-square'
+    else
+      echo 'fa-link'
+  endcase
+-%}

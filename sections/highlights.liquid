@@ -1,0 +1,118 @@
+{%- comment -%}
+  The store's highlights strip (« Paiement sécurisé », « Livraison rapide »…) of the Default
+  theme: what components/_highlights_strip.html.twig drew between the home page's sections.
+
+  The highlights are the store's own (Theme → Highlights: an icon and a title per language,
+  the pages each one shows on): shop.highlights_by_location[<page>], those of the page chosen in
+  « Shown highlights », as the platform gives them for this visitor (the store's rules, its
+  language). Each « highlight » block draws one of them by its number in that list, so the seller
+  orders them by moving the blocks; « Also the others » draws, after the blocks, every highlight
+  no block draws (one the seller adds later shows without a new block). No highlight: nothing.
+
+  Look = the theme (this file, blocks/highlight.liquid, assets/section-highlights.css): the
+  colours follow the theme's (page background mixed with a little of the text colour), or the
+  dark tone of a store whose sections are dark (« Tone »). No behaviour. « Design » goes on
+  <section> itself (« "jx_design": "root" »).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign items = section.settings.items
+
+  comment
+    The numbers the blocks draw (« ,1,2,3, »), for « Also the others ».
+  endcomment
+  assign used = ','
+  for b in section.blocks
+    if b.type == 'highlight' and b.disabled != true
+      assign used = used | append: b.settings.number | append: ','
+    endif
+  endfor
+
+  assign lh = s.title_line_height | divided_by: 100.0
+  assign style = '--hl-pad:' | append: s.padding | append: 'px;--hl-max:' | append: s.max_width | append: 'px;--hl-min:' | append: s.item_min | append: 'px'
+  assign style = style | append: ';--hl-gap:' | append: s.gap | append: 'px;--hl-gap-m:' | append: s.gap_mobile | append: 'px'
+  assign style = style | append: ';--hl-ico:' | append: s.icon_size | append: 'px;--hl-ico-r:' | append: s.icon_radius | append: 'px;--hl-ico-f:' | append: s.icon_font | append: 'px'
+  assign style = style | append: ';--hl-t-size:' | append: s.title_size | append: 'px;--hl-t-weight:' | append: s.title_weight | append: ';--hl-t-lh:' | append: lh
+  if s.bg != blank
+    assign style = style | append: ';--hl-own-bg:' | append: s.bg
+  endif
+  if s.color != blank
+    assign style = style | append: ';--hl-own-ink:' | append: s.color
+  endif
+  if s.title_color != blank
+    assign style = style | append: ';--hl-t-color:' | append: s.title_color
+  endif
+  if s.title_size_mobile > 0
+    assign style = style | append: ';--hl-t-m:' | append: s.title_size_mobile | append: 'px'
+  endif
+-%}
+{%- if items.size > 0 -%}
+{{ 'section-highlights.css' | asset_url | stylesheet_tag }}
+<section class="hl" data-sec="store-highlights"{% if s.tone == 'dark' %} data-tone="dark"{% endif %}{% if s.title_size_mobile > 0 %} data-t-m{% endif %} style="{{ style }}"{{ section.jx_attributes }}>
+  <div class="hl-wrap">
+    {%- content_for 'blocks', items: items -%}
+    {%- if s.show_rest -%}
+      {%- for it in items -%}
+        {%- capture mark %},{{ forloop.index }},{% endcapture -%}
+        {%- unless used contains mark -%}
+          <div class="hl-item">
+            <div class="hl-ico"><i class="fa-solid {{ it.icon }}"></i></div>
+            <div class="hl-title">{{ it.title }}</div>
+          </div>
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:highlights.names.highlights",
+  "jx_design": "root",
+  "max_blocks": 24,
+  "jx_category": "trust",
+  "blocks": [{ "type": "highlight" }, { "type": "highlight-item" }],
+  "settings": [
+    { "type": "paragraph", "content": "t:highlights.info.store_highlights" },
+    { "type": "select", "id": "location", "label": "t:highlights.labels.location", "default": "home",
+      "options": [{ "value": "home", "label": "t:highlights.options.home" }, { "value": "product", "label": "t:highlights.options.product" }, { "value": "category", "label": "t:highlights.options.category" }, { "value": "cart", "label": "t:highlights.options.cart" }, { "value": "search", "label": "t:highlights.options.search" }] },
+    { "type": "store_items", "id": "items", "source": "highlights", "location_from": "location", "item_block": "highlight-item", "label": "t:highlights.labels.items", "info": "t:highlights.info.items" },
+    { "type": "checkbox", "id": "show_rest", "label": "t:highlights.labels.show_rest", "info": "t:highlights.info.show_rest", "default": true },
+    { "type": "header", "content": "t:highlights.headers.look" },
+    { "type": "select", "id": "tone", "label": "t:highlights.labels.tone", "info": "t:highlights.info.tone", "default": "light",
+      "options": [{ "value": "light", "label": "t:highlights.options.light" }, { "value": "dark", "label": "t:highlights.options.dark" }] },
+    { "type": "color_background", "id": "bg", "label": "t:highlights.labels.background", "info": "t:highlights.info.empty_theme", "default": "" },
+    { "type": "color", "id": "color", "label": "t:highlights.labels.text_color", "info": "t:highlights.info.empty_theme", "default": "" },
+    { "type": "range", "id": "padding", "label": "t:highlights.labels.padding", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 28 },
+    { "type": "range", "id": "max_width", "label": "t:highlights.labels.max_width", "min": 120, "max": 1800, "step": 20, "unit": "px", "default": 1200, "jx_follows": "page_width" },
+    { "type": "range", "id": "item_min", "label": "t:highlights.labels.item_min", "info": "t:highlights.info.item_min", "min": 120, "max": 400, "step": 10, "unit": "px", "default": 200 },
+    { "type": "range", "id": "gap", "label": "t:highlights.labels.gap", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "gap_mobile", "label": "t:highlights.labels.gap_mobile", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 14 },
+    { "type": "header", "content": "t:highlights.headers.icons" },
+    { "type": "range", "id": "icon_size", "label": "t:highlights.labels.icon_size", "min": 24, "max": 96, "step": 1, "unit": "px", "default": 46 },
+    { "type": "range", "id": "icon_radius", "label": "t:highlights.labels.icon_radius", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 8 },
+    { "type": "range", "id": "icon_font", "label": "t:highlights.labels.icon_font", "min": 10, "max": 48, "step": 1, "unit": "px", "default": 19 },
+    { "type": "header", "content": "t:highlights.headers.titles" },
+    { "type": "range", "id": "title_size", "label": "t:highlights.labels.title_size", "min": 10, "max": 32, "step": 0.5, "unit": "px", "default": 14.5 },
+    { "type": "range", "id": "title_size_mobile", "label": "t:highlights.labels.title_size_mobile", "info": "t:highlights.info.zero_same", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "title_weight", "label": "t:highlights.labels.title_weight", "default": "700",
+      "options": [{ "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "range", "id": "title_line_height", "label": "t:highlights.labels.title_line_height", "min": 80, "max": 200, "step": 5, "unit": "%", "default": 130 },
+    { "type": "color", "id": "title_color", "label": "t:highlights.labels.title_color", "info": "t:highlights.info.empty_theme", "default": "" }
+  ],
+  "presets": [
+    {
+      "name": "t:presets.highlights_v1",
+      "settings": { "location": "home", "show_rest": true, "tone": "light" },
+      "blocks": {
+        "highlight_1": { "type": "highlight", "settings": { "number": 1 } },
+        "highlight_2": { "type": "highlight", "settings": { "number": 2 } },
+        "highlight_3": { "type": "highlight", "settings": { "number": 3 } },
+        "highlight_4": { "type": "highlight", "settings": { "number": 4 } }
+      },
+      "block_order": ["highlight_1", "highlight_2", "highlight_3", "highlight_4"]
+    }
+  ]
+}
+{% endschema %}

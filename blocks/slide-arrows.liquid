@@ -1,0 +1,70 @@
+{%- comment -%}
+  « Previous » and « Next ». Looks: two round buttons in the row of controls (inline), or one on
+  each side of the picture (side). « Turn on Arabic pages »: the arrows point the other way on a
+  right-to-left page. Zone « controls », with two slides or more.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'controls'
+    assign show = false
+  endif
+  if shop.slides.size < 2
+    assign show = false
+  endif
+  assign prev_icon = 'left'
+  assign next_icon = 'right'
+  if b.flip_rtl and request.dir == 'rtl'
+    assign prev_icon = 'right'
+    assign next_icon = 'left'
+  endif
+  assign style = '--a-size:' | append: b.size | append: 'px;--a-icon:' | append: b.icon | append: 'px;--a-bg:' | append: b.bg | append: ';--a-border:' | append: b.border | append: ';--a-blur:' | append: b.blur | append: 'px'
+  if b.color != blank
+    assign style = style | append: ';--a-color:' | append: b.color
+  endif
+  if b.look == 'side'
+    assign style = style | append: ';--a-size-m:' | append: b.size_mobile | append: 'px;--a-icon-m:' | append: b.icon_mobile | append: 'px;--a-inset:' | append: b.inset | append: 'px;--a-inset-m:' | append: b.inset_mobile | append: 'px;--a-next:' | append: b.next_inset | append: 'px'
+  endif
+-%}
+{%- if show -%}
+  {%- if b.look == 'side' -%}
+    {%- capture side %} data-side data-phone="{{ b.phone }}"{% if b.glow != 'none' %} data-glow="{{ b.glow }}"{% endif %}{% if b.blur == 0 %} data-noblur{% endif %} style="{{ style }}"{% endcapture -%}
+    <button type="button" class="arrow prev" data-jx-slide-prev{{ side }} aria-label="{{ 'slideshow.previous' | t }}"{{ block.jx_attributes }}><i class="fa-solid fa-arrow-{{ prev_icon }}"></i></button>
+    <button type="button" class="arrow next" data-jx-slide-next{{ side }} aria-label="{{ 'slideshow.next' | t }}"><i class="fa-solid fa-arrow-{{ next_icon }}"></i></button>
+  {%- else -%}
+    <div class="arrows ctrl-arrows" data-arrow-hover="{{ b.hover }}"{% if b.phone_hide %} data-phone-hide{% endif %} style="{{ style }}"{{ block.jx_attributes }}>
+      <button type="button" class="arrow" data-jx-slide-prev{% if b.blur == 0 %} data-noblur{% endif %} aria-label="{{ 'slideshow.previous' | t }}"><i class="fa-solid fa-arrow-{{ prev_icon }}"></i></button>
+      <button type="button" class="arrow" data-jx-slide-next{% if b.blur == 0 %} data-noblur{% endif %} aria-label="{{ 'slideshow.next' | t }}"><i class="fa-solid fa-arrow-{{ next_icon }}"></i></button>
+    </div>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.arrows",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "inline",
+      "options": [{ "value": "inline", "label": "t:slideshow.options.arrows_inline" }, { "value": "side", "label": "t:slideshow.options.arrows_side" }] },
+    { "type": "range", "id": "size", "label": "t:slideshow.labels.button_size", "min": 32, "max": 80, "step": 1, "unit": "px", "default": 46 },
+    { "type": "range", "id": "icon", "label": "t:slideshow.labels.icon_size", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 13 },
+    { "type": "color", "id": "bg", "label": "t:slideshow.labels.background", "default": "rgba(255,255,255,.12)" },
+    { "type": "color", "id": "border", "label": "t:slideshow.labels.border_color", "default": "rgba(255,255,255,.22)" },
+    { "type": "color", "id": "color", "label": "t:slideshow.labels.icon_color", "default": "#fff" },
+    { "type": "range", "id": "blur", "label": "t:slideshow.labels.blur", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 10 },
+    { "type": "select", "id": "hover", "label": "t:slideshow.labels.hover", "info": "t:slideshow.info.inline_only", "default": "light",
+      "options": [{ "value": "light", "label": "t:slideshow.options.light" }, { "value": "dark", "label": "t:slideshow.options.dark" }, { "value": "primary", "label": "t:slideshow.options.main_colour" }] },
+    { "type": "checkbox", "id": "phone_hide", "label": "t:slideshow.labels.phone_hide", "default": false },
+    { "type": "checkbox", "id": "flip_rtl", "label": "t:slideshow.labels.flip_rtl", "default": false },
+    { "type": "header", "content": "t:slideshow.headers.side_arrows" },
+    { "type": "range", "id": "inset", "label": "t:slideshow.labels.inset", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "next_inset", "label": "t:slideshow.labels.next_inset", "info": "t:slideshow.info.next_inset", "min": 0, "max": 160, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "size_mobile", "label": "t:slideshow.labels.button_size_mobile", "min": 28, "max": 64, "step": 1, "unit": "px", "default": 44 },
+    { "type": "range", "id": "icon_mobile", "label": "t:slideshow.labels.icon_size_mobile", "min": 10, "max": 20, "step": 1, "unit": "px", "default": 13 },
+    { "type": "range", "id": "inset_mobile", "label": "t:slideshow.labels.inset_mobile", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 10 },
+    { "type": "select", "id": "phone", "label": "t:slideshow.labels.phone_below", "default": "600",
+      "options": [{ "value": "600", "label": "600 px" }, { "value": "700", "label": "700 px" }] },
+    { "type": "select", "id": "glow", "label": "t:slideshow.labels.hover_glow", "default": "soft",
+      "options": [{ "value": "none", "label": "t:slideshow.options.none" }, { "value": "soft", "label": "t:slideshow.options.soft" }, { "value": "strong", "label": "t:slideshow.options.strong" }] }
+  ]
+}
+{% endschema %}

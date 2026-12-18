@@ -1,0 +1,58 @@
+{%- comment -%}
+  The small line above a slide's title: the store's name and a word (« Dar Lfakia · Featured »),
+  or a label and a text (« kicker »). Its look: a glass chip with a bolt (chip), a glass label
+  with a beating dot (glass, pill), a short line (line), a dot (dot), a line and two words (kicker).
+  With no slide yet, the store's name alone.
+  Zone « copy » (the text of each slide).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign class = 'eyebrow'
+  if b.look == 'kicker'
+    assign class = 'kicker'
+  elsif section.settings.layout == 'slides'
+    assign class = 'cap-eyebrow'
+  endif
+-%}
+{%- if show -%}
+  {%- capture ty %}{% render 'slide-type', b: b %}{% endcapture -%}
+  <span class="{{ class }}" data-look="{{ b.look }}"{% if ty != blank %} style="{{ ty }}"{% endif %}{% if b.t_size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>
+    {%- case b.look -%}
+      {%- when 'kicker' -%}
+        <b>{{ b.label }}</b><span>{{ b.text }}</span>
+      {%- else -%}
+        {%- if b.look == 'chip' %}<span class="dot"><i class="fa-solid fa-bolt"></i></span>{% endif -%}
+        {%- if b.look == 'line' %}<span class="bar"></span>{% endif -%}
+        {%- if b.look == 'dot' %}<span class="dot"></span>{% endif -%}
+        <span>
+          {%- if b.show_store %}{{ shop.name }}{% endif -%}
+          {%- if closest.slide and b.label != blank -%}
+            {%- if b.show_store %} · {% endif %}{{ b.label }}
+          {%- elsif b.show_store == false %}{{ b.label }}{% endif -%}
+        </span>
+    {%- endcase -%}
+  </span>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.eyebrow",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "chip",
+      "options": [{ "value": "chip", "label": "t:slideshow.options.chip" }, { "value": "glass", "label": "t:slideshow.options.glass" }, { "value": "pill", "label": "t:slideshow.options.pill" }, { "value": "line", "label": "t:slideshow.options.line" }, { "value": "dot", "label": "t:slideshow.options.dot" }, { "value": "kicker", "label": "t:slideshow.options.kicker" }] },
+    { "type": "checkbox", "id": "show_store", "label": "t:slideshow.labels.show_store", "default": true },
+    { "type": "text", "id": "label", "label": "t:slideshow.labels.label", "default": "t:content.slideshow.featured" },
+    { "type": "text", "id": "text", "label": "t:slideshow.labels.kicker_text", "default": "t:content.slideshow.curated" },
+    { "type": "header", "content": "t:slideshow.headers.typography" },
+    { "type": "range", "id": "t_size", "label": "t:slideshow.labels.t_size", "info": "t:slideshow.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "t_size_mobile", "label": "t:slideshow.labels.t_size_mobile", "info": "t:slideshow.info.zero_same", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:slideshow.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:slideshow.options.own" }, { "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "t_color", "label": "t:slideshow.labels.text_color", "default": "" }
+  ]
+}
+{% endschema %}

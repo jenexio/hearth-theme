@@ -1,0 +1,9 @@
+{%- comment -%}
+  One category in the header: a card of the « Categories » panel (style « mega »), or a
+  link with a tag icon (style « links »). Given: title, url, style.
+{%- endcomment -%}
+{%- if style == 'mega' -%}
+<a class="mega-card" href="{{ url }}"><span class="ic"><i class="fa-solid fa-tag"></i></span><span class="ttl">{{ title }}</span><span class="sub">{{ 'header.browse_collection' | t }}</span></a>
+{%- else -%}
+<a href="{{ url }}"><i class="fa-solid fa-tag"></i> {{ title }}</a>
+{%- endif -%}

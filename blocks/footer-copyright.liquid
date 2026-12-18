@@ -1,0 +1,42 @@
+{%- comment -%}
+  The line at the bottom: the seller's own text, else « © <year> <store> » with « All
+  rights reserved. » in one of three forms (with the © icon and a dot between, « · »
+  between, or « . » between). .copy is the old footers' class name.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign year = 'now' | date: '%Y'
+  capture style
+    if b.size > 0
+      echo '--cp-size:' | append: b.size | append: 'px;'
+    endif
+    if b.color != blank
+      echo '--cp-color:' | append: b.color | append: ';'
+    endif
+    echo '--cp-icon:' | append: b.icon_color | append: ';--cp-sep:' | append: b.sep_color
+  endcapture
+-%}
+{%- if b.text != blank -%}
+  <span class="ftr-copy copy" style="{{ style | strip }}"{{ block.jx_attributes }}>{{ b.text }}</span>
+{%- elsif b.format == 'icon' -%}
+  <div class="ftr-copy copy" data-format="icon" style="{{ style | strip }}"{{ block.jx_attributes }}><i class="fa-regular fa-copyright"></i><span>{{ year }}</span><span>{{ shop.name }}</span><span class="sep">·</span><span>{{ 'footer.rights' | t }}</span></div>
+{%- elsif b.format == 'dot' -%}
+  <span class="ftr-copy copy" style="{{ style | strip }}"{{ block.jx_attributes }}>© {{ year }} {{ shop.name }} · {{ 'footer.rights' | t }}</span>
+{%- else -%}
+  <span class="ftr-copy copy" style="{{ style | strip }}"{{ block.jx_attributes }}>© {{ year }} {{ shop.name }}. {{ 'footer.rights_short' | t }}.</span>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.footer_copyright",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:footer.labels.copyright", "info": "t:footer.info.copyright", "default": "" },
+    { "type": "select", "id": "format", "label": "t:footer.labels.copyright_format", "default": "icon",
+      "options": [{ "value": "icon", "label": "t:footer.options.copyright_icon" }, { "value": "dot", "label": "t:footer.options.copyright_dot" }, { "value": "period", "label": "t:footer.options.copyright_period" }] },
+    { "type": "range", "id": "size", "label": "t:labels.text_size", "info": "t:info.zero_inherit", "min": 0, "max": 40, "step": 0.5, "unit": "px", "default": 0 },
+    { "type": "color", "id": "color", "label": "t:labels.text_color", "default": "" },
+    { "type": "color", "id": "icon_color", "label": "t:labels.icon_color", "default": "rgba(255,255,255,.35)" },
+    { "type": "color", "id": "sep_color", "label": "t:footer.labels.separator_color", "default": "rgba(255,255,255,.25)" }
+  ]
+}
+{% endschema %}

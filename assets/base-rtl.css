@@ -1,0 +1,19 @@
+[dir="rtl"] { --ff-sans: "Droid Arabic Kufi", "Tajawal", "Cairo", system-ui, sans-serif; }
+
+ 
+html[dir="rtl"], html[dir="rtl"] body { overflow-x: clip; max-width: 100%; }
+
+ 
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-angle-right,
+[dir="rtl"] .fa-chevron-right,
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-angle-left,
+[dir="rtl"] .fa-chevron-left { transform: scaleX(-1); }
+
+ 
+
+ 
+[dir="rtl"] [style*="text-align:right"],
+[dir="rtl"] [style*="text-align: right"] { text-align: left !important; }
+[dir="rtl"] [style*="text-align:end"]   { text-align: end !important; }

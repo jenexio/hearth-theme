@@ -1,0 +1,44 @@
+{%- comment -%}
+  A signature with the store's name: a glass card on the picture (card: « Crafted with care. —
+  DAR LFAKIA »), a short line then the words and the name (signed), or a letter's end
+  (sig: « Yours, Dar Lfakia »). Zone: the card « media » in a « split » section; else « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign own_zone = 'copy'
+  if b.look == 'card' and section.settings.layout == 'split'
+    assign own_zone = 'media'
+  endif
+  assign show = true
+  if zone != blank and zone != own_zone
+    assign show = false
+  endif
+  assign words = b.text | replace: '[store]', shop.name
+-%}
+{%- if show -%}
+  {%- case b.look -%}
+    {%- when 'card' -%}
+      <div class="signature"{{ block.jx_attributes }}>
+        <span>{{ words }}</span>
+        <b>— {{ shop.name }}</b>
+      </div>
+    {%- when 'signed' -%}
+      <div class="signed"{{ block.jx_attributes }}>
+        <span class="line"></span>
+        <span>{{ words }} — <b>{{ shop.name }}</b></span>
+      </div>
+    {%- else -%}
+      <div class="sig"{{ block.jx_attributes }}>{{ words }} <b>{{ shop.name }}</b></div>
+  {%- endcase -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.signature",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:about.labels.look", "default": "sig",
+      "options": [{ "value": "card", "label": "t:about.options.card" }, { "value": "signed", "label": "t:about.options.signed" }, { "value": "sig", "label": "t:about.options.letter" }] },
+    { "type": "text", "id": "text", "label": "t:about.labels.words", "info": "t:about.info.store_name", "default": "t:content.about.yours" }
+  ]
+}
+{% endschema %}

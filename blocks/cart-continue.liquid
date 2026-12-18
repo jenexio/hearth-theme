@@ -1,0 +1,468 @@
+{%- comment -%}
+  Under the lines: « Continue shopping » (the shop) and « Update cart » (the form's submit, hidden
+  by the platform script, which sends the form on its own; shown when scripts are off).
+
+  Look = the theme; its « Typography » and « Design » (and « Button ») settings: snippets/main-block-style.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign k = section.id | append: '-' | append: block.id
+-%}
+{%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '.t-link', button: '.t-btn' %}{%- endcapture -%}
+{%- liquid
+  assign label = block.settings.label
+  if label == blank
+    assign label = 'main.continue_shopping' | t
+  endif
+  assign update = block.settings.update_label
+  if update == blank
+    assign update = 'main.update_cart' | t
+  endif
+-%}
+{{ css }}<div class="t-flex t-justify-between t-items-center t-mt-6" style="flex-wrap:wrap;gap:var(--space-3)" data-mb="{{ k }}"{{ block.jx_attributes }}>
+                    {%- if block.settings.show_link %}
+                    <a href="{{ routes.all_products_collection_url }}" class="t-link">
+                        <i class="fa-solid fa-arrow-left"></i> {{ label }}
+                    </a>
+                    {%- endif %}
+                    <button type="submit" class="t-btn t-btn--outline" data-cart-update data-jx-cart-update>
+                        <i class="fa-solid fa-rotate"></i> {{ update }}
+                    </button>
+                </div>
+
+{% schema %}
+{
+  "name": "t:main.names.cart_continue",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_link",
+      "label": "t:main.labels.show_link",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:main.labels.continue_label",
+      "info": "t:main.info.empty_theme_words",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "update_label",
+      "label": "t:main.labels.update_label",
+      "info": "t:main.info.empty_theme_words",
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": "t:main.headers.typography"
+    },
+    {
+      "type": "range",
+      "id": "t_size",
+      "label": "t:main.labels.t_size",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_size_mobile",
+      "label": "t:main.labels.t_size_mobile",
+      "info": "t:main.info.zero_same",
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_weight",
+      "label": "t:main.labels.t_weight",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "t_color",
+      "label": "t:main.labels.t_color",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "t_line_height",
+      "label": "t:main.labels.t_line_height",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_letter_spacing",
+      "label": "t:main.labels.t_letter_spacing",
+      "info": "t:main.info.zero_own",
+      "min": -5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_transform",
+      "label": "t:main.labels.t_transform",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "none",
+          "label": "t:main.options.transform_none"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:main.options.uppercase"
+        },
+        {
+          "value": "lowercase",
+          "label": "t:main.options.lowercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "t:main.options.capitalize"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "t_italic",
+      "label": "t:main.labels.t_italic",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "t_align",
+      "label": "t:main.labels.t_align",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "start",
+          "label": "t:main.options.start"
+        },
+        {
+          "value": "center",
+          "label": "t:main.options.center"
+        },
+        {
+          "value": "end",
+          "label": "t:main.options.end"
+        },
+        {
+          "value": "justify",
+          "label": "t:main.options.justify"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:main.headers.design"
+    },
+    {
+      "type": "range",
+      "id": "d_pad_top",
+      "label": "t:main.labels.d_pad_top",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_end",
+      "label": "t:main.labels.d_pad_end",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_bottom",
+      "label": "t:main.labels.d_pad_bottom",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_start",
+      "label": "t:main.labels.d_pad_start",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_top",
+      "label": "t:main.labels.d_margin_top",
+      "info": "t:main.info.zero_own",
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_bottom",
+      "label": "t:main.labels.d_margin_bottom",
+      "info": "t:main.info.zero_own",
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "d_bg",
+      "label": "t:main.labels.d_bg",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_border_width",
+      "label": "t:main.labels.d_border_width",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "d_border_style",
+      "label": "t:main.labels.d_border_style",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "solid",
+          "label": "t:main.options.solid"
+        },
+        {
+          "value": "dashed",
+          "label": "t:main.options.dashed"
+        },
+        {
+          "value": "dotted",
+          "label": "t:main.options.dotted"
+        },
+        {
+          "value": "double",
+          "label": "t:main.options.double"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "d_border_color",
+      "label": "t:main.labels.d_border_color",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_radius_ts",
+      "label": "t:main.labels.d_radius_ts",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_te",
+      "label": "t:main.labels.d_radius_te",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_be",
+      "label": "t:main.labels.d_radius_be",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_bs",
+      "label": "t:main.labels.d_radius_bs",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_max_width",
+      "label": "t:main.labels.d_max_width",
+      "info": "t:main.info.zero_none",
+      "min": 0,
+      "max": 1800,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_mobile",
+      "label": "t:main.labels.d_hide_mobile",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_desktop",
+      "label": "t:main.labels.d_hide_desktop",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:main.headers.button"
+    },
+    {
+      "type": "color",
+      "id": "b_bg",
+      "label": "t:main.labels.b_bg",
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "b_hover_bg",
+      "label": "t:main.labels.b_hover_bg",
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "b_hover_color",
+      "label": "t:main.labels.b_hover_color",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "b_border_width",
+      "label": "t:main.labels.b_border_width",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "b_border_color",
+      "label": "t:main.labels.b_border_color",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "b_radius",
+      "label": "t:main.labels.b_radius",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "b_pad_x",
+      "label": "t:main.labels.b_pad_x",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "b_pad_y",
+      "label": "t:main.labels.b_pad_y",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ]
+}
+{% endschema %}

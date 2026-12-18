@@ -1,0 +1,333 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Hearth",
+    "theme_version": "2.0.0",
+    "theme_author": "jenexio",
+    "theme_documentation_url": "",
+    "theme_support_url": ""
+  },
+  {
+    "name": "t:settings_schema.colors.name",
+    "settings": [
+      {
+        "type": "color",
+        "id": "primary_color",
+        "label": "t:settings_schema.colors.primary",
+        "default": "#2563eb"
+      },
+      {
+        "type": "color",
+        "id": "secondary_color",
+        "label": "t:settings_schema.colors.secondary",
+        "default": "#6c757d"
+      },
+      {
+        "type": "color",
+        "id": "text_color",
+        "label": "t:settings_schema.colors.text",
+        "default": "#0f172a"
+      },
+      {
+        "type": "color",
+        "id": "background_color",
+        "label": "t:settings_schema.colors.background",
+        "default": "#ffffff"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.schemes.name",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "t:settings_schema.schemes.info"
+      },
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "t:settings_schema.schemes.background",
+            "default": "#ffffff"
+          },
+          {
+            "type": "color",
+            "id": "text",
+            "label": "t:settings_schema.schemes.text",
+            "default": "#111827"
+          },
+          {
+            "type": "color",
+            "id": "heading",
+            "label": "t:settings_schema.schemes.heading",
+            "default": "#0f172a"
+          },
+          {
+            "type": "color",
+            "id": "button",
+            "label": "t:settings_schema.schemes.button",
+            "default": "#2563eb"
+          },
+          {
+            "type": "color",
+            "id": "on_button",
+            "label": "t:settings_schema.schemes.on_button",
+            "default": "#ffffff"
+          },
+          {
+            "type": "color",
+            "id": "border",
+            "label": "t:settings_schema.schemes.border",
+            "default": "#e5e7eb"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.typography.name",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "label": "t:settings_schema.typography.body_font",
+        "default": "inter"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font_ar",
+        "label": "t:settings_schema.typography.body_font_ar",
+        "default": "droid_arabic_kufi"
+      },
+      {
+        "type": "select",
+        "id": "type_body_system",
+        "label": "t:settings_schema.typography.body_system",
+        "info": "t:settings_schema.typography.body_system_info",
+        "options": [
+          {
+            "value": "",
+            "label": "t:settings_schema.typography.body_system_none"
+          },
+          {
+            "value": "system",
+            "label": "t:settings_schema.typography.system_sans"
+          },
+          {
+            "value": "serif",
+            "label": "t:settings_schema.typography.system_serif"
+          },
+          {
+            "value": "rounded",
+            "label": "t:settings_schema.typography.system_rounded"
+          },
+          {
+            "value": "mono",
+            "label": "t:settings_schema.typography.system_mono"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.layout.name",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "t:settings_schema.layout.page_width",
+        "info": "t:settings_schema.layout.page_width_info",
+        "min": 1000,
+        "max": 1600,
+        "step": 20,
+        "unit": "px",
+        "rest": 1320
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.buttons.name",
+    "settings": [
+      {
+        "type": "color",
+        "id": "on_primary_color",
+        "label": "t:settings_schema.buttons.on_primary",
+        "info": "t:settings_schema.buttons.on_primary_info"
+      },
+      {
+        "type": "range",
+        "id": "button_radius",
+        "label": "t:settings_schema.buttons.button_radius",
+        "info": "t:settings_schema.buttons.radius_info",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "unit": "px",
+        "rest": 6
+      },
+      {
+        "type": "range",
+        "id": "card_radius",
+        "label": "t:settings_schema.buttons.card_radius",
+        "info": "t:settings_schema.buttons.radius_info",
+        "min": 0,
+        "max": 32,
+        "step": 1,
+        "unit": "px",
+        "rest": 8
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.style.name",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "t:settings_schema.style.info"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font",
+        "label": "t:settings_schema.style.heading_font"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_heading_font_ar",
+        "label": "t:settings_schema.style.heading_font_ar"
+      },
+      {
+        "type": "select",
+        "id": "heading_style",
+        "label": "t:settings_schema.style.heading_style",
+        "options": [
+          {
+            "value": "",
+            "label": "t:settings_schema.style.as_theme"
+          },
+          {
+            "value": "uppercase",
+            "label": "t:settings_schema.style.uppercase"
+          },
+          {
+            "value": "tight",
+            "label": "t:settings_schema.style.tight"
+          },
+          {
+            "value": "italic",
+            "label": "t:settings_schema.style.italic"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "button_style",
+        "label": "t:settings_schema.style.button_style",
+        "options": [
+          {
+            "value": "",
+            "label": "t:settings_schema.style.as_theme"
+          },
+          {
+            "value": "outline",
+            "label": "t:settings_schema.style.outline"
+          },
+          {
+            "value": "pill",
+            "label": "t:settings_schema.style.pill"
+          },
+          {
+            "value": "sharp",
+            "label": "t:settings_schema.style.sharp"
+          },
+          {
+            "value": "shadow",
+            "label": "t:settings_schema.style.hard_shadow"
+          },
+          {
+            "value": "gradient",
+            "label": "t:settings_schema.style.gradient"
+          }
+        ]
+      },
+      {
+        "type": "color",
+        "id": "button_gradient_to",
+        "label": "t:settings_schema.style.gradient_to"
+      },
+      {
+        "type": "select",
+        "id": "page_decoration",
+        "label": "t:settings_schema.style.decoration",
+        "options": [
+          {
+            "value": "",
+            "label": "t:settings_schema.style.none"
+          },
+          {
+            "value": "dots",
+            "label": "t:settings_schema.style.dots"
+          },
+          {
+            "value": "grid",
+            "label": "t:settings_schema.style.grid"
+          },
+          {
+            "value": "glow",
+            "label": "t:settings_schema.style.glow"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.whatsapp.name",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "whatsapp_float",
+        "label": "t:settings_schema.whatsapp.float",
+        "info": "t:settings_schema.whatsapp.float_info"
+      },
+      {
+        "type": "select",
+        "id": "whatsapp_float_side",
+        "label": "t:settings_schema.whatsapp.side",
+        "info": "t:settings_schema.whatsapp.side_info",
+        "options": [
+          {
+            "value": "",
+            "label": "t:settings_schema.whatsapp.side_auto"
+          },
+          {
+            "value": "right",
+            "label": "t:settings_schema.whatsapp.right"
+          },
+          {
+            "value": "left",
+            "label": "t:settings_schema.whatsapp.left"
+          }
+        ]
+      },
+      {
+        "type": "range",
+        "id": "whatsapp_float_offset",
+        "label": "t:settings_schema.whatsapp.offset",
+        "info": "t:settings_schema.whatsapp.offset_info",
+        "min": 8,
+        "max": 200,
+        "step": 2,
+        "unit": "px",
+        "rest": 90
+      },
+      {
+        "type": "textarea",
+        "id": "whatsapp_float_message",
+        "label": "t:settings_schema.whatsapp.message",
+        "info": "t:settings_schema.whatsapp.message_info"
+      }
+    ]
+  }
+]

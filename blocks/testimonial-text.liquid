@@ -1,0 +1,37 @@
+{%- comment -%}
+  The line under the testimonials' title (« Real stories from real customers… »), centred.
+  Zone « head ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'head'
+    assign show = false
+  endif
+  if b.text == blank
+    assign show = false
+  endif
+  assign style = '--l-size:' | append: b.size | append: 'px;--l-maxw:' | append: b.max_width | append: 'px'
+  if b.color != blank
+    assign style = style | append: ';--l-color:' | append: b.color
+  endif
+-%}
+{%- if show -%}
+  <p class="lead" style="{{ style }};{% render 'slide-type', b: b %}"{% if b.t_size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>{{ b.text }}</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.text",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:testimonials.labels.words", "default": "t:content.testimonials.real_stories" },
+    { "type": "range", "id": "size", "label": "t:testimonials.labels.size", "min": 10, "max": 32, "step": 1, "unit": "px", "default": 15 },
+    { "type": "color", "id": "color", "label": "t:testimonials.labels.text_color", "default": "" },
+    { "type": "range", "id": "max_width", "label": "t:testimonials.labels.max_width", "min": 200, "max": 1200, "step": 10, "unit": "px", "default": 540 },
+    { "type": "header", "content": "t:testimonials.headers.typography" },
+    { "type": "range", "id": "t_size_mobile", "label": "t:testimonials.labels.size_mobile", "info": "t:testimonials.info.zero_own", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:testimonials.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:testimonials.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }] }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,205 @@
+{%- comment -%}
+  The store's contact details (Settings → Store: address, phone, WhatsApp, e-mail),
+  each one shown only when the store has it. Four looks:
+    links     e-mail and phone you can tap, each icon in a small box (dark footer)
+    labelled  an icon box, a small label (« Address ») and the value under it
+    plain     an icon and the value on one line
+    inline    side by side in one line (the strip on top of the mega footer)
+  Every size and colour left at 0 / empty is the look's own (assets/section-footer.css).
+  .contact, .ci, .contact-item, .cr, .strip-info are the old footers' class names.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  comment
+    The items in their order: « address first » (address, phone, WhatsApp, e-mail) or
+    « e-mail first » (e-mail, phone, WhatsApp, address). Only those the store has.
+  endcomment
+  if b.order == 'email_first'
+    assign kinds = 'email,phone,whatsapp,address' | split: ','
+  else
+    assign kinds = 'address,phone,whatsapp,email' | split: ','
+  endif
+  if b.icons == 'classic'
+    assign icon_address = 'fas fa-map-marker-alt'
+    assign icon_phone = 'fas fa-phone-alt'
+    assign icon_email = 'fas fa-envelope'
+  else
+    assign icon_address = 'fa-solid fa-location-dot'
+    assign icon_phone = 'fa-solid fa-phone'
+    assign icon_email = 'fa-solid fa-envelope'
+  endif
+  assign icon_whatsapp = 'fa-brands fa-whatsapp'
+  if b.icons == 'classic'
+    assign icon_whatsapp = 'fab fa-whatsapp'
+  endif
+
+  capture style
+    if b.gap > 0
+      echo '--ct-gap:' | append: b.gap | append: 'px;'
+    endif
+    if b.list_gap > 0
+      echo '--ct-list-gap:' | append: b.list_gap | append: 'px;'
+    endif
+    if b.space_top > 0
+      echo '--ct-mt:' | append: b.space_top | append: 'px;'
+    endif
+    if b.item_space > 0
+      echo '--ct-mb:' | append: b.item_space | append: 'px;'
+    endif
+    if b.size > 0
+      echo '--ct-size:' | append: b.size | append: 'px;'
+    endif
+    if b.color != blank
+      echo '--ct-color:' | append: b.color | append: ';'
+    endif
+    if b.line_height > 0
+      assign lh = b.line_height | divided_by: 100.0
+      echo '--ct-lh:' | append: lh | append: ';'
+    endif
+    if b.break_words
+      echo '--ct-break:break-word;'
+    endif
+    if b.text_size > 0
+      echo '--ct-txt-size:' | append: b.text_size | append: 'px;'
+    endif
+    if b.text_color != blank
+      echo '--ct-txt-color:' | append: b.text_color | append: ';'
+    endif
+    if b.text_line_height > 0
+      assign lh = b.text_line_height | divided_by: 100.0
+      echo '--ct-txt-lh:' | append: lh | append: ';'
+    endif
+    if b.label_size > 0
+      echo '--ct-label-size:' | append: b.label_size | append: 'px;'
+    endif
+    if b.label_spacing > 0
+      echo '--ct-label-spacing:' | append: b.label_spacing | append: 'px;'
+    endif
+    if b.label_color != blank
+      echo '--ct-label-color:' | append: b.label_color | append: ';'
+    endif
+    if b.label_space > 0
+      echo '--ct-label-mb:' | append: b.label_space | append: 'px;'
+    endif
+    if b.icon_box > 0
+      echo '--ct-icon:' | append: b.icon_box | append: 'px;'
+    endif
+    if b.icon_font > 0
+      echo '--ct-icon-font:' | append: b.icon_font | append: 'px;'
+    endif
+    if b.icon_bg != blank
+      echo '--ct-icon-bg:' | append: b.icon_bg | append: ';'
+    endif
+    if b.icon_border != blank
+      echo '--ct-icon-border:1px solid ' | append: b.icon_border | append: ';'
+    endif
+    if b.icon_color != blank
+      echo '--ct-icon-color:' | append: b.icon_color | append: ';'
+    endif
+    if b.icon_center
+      echo '--ct-icon-align:center;'
+    endif
+  endcapture
+  case b.style
+    when 'links'
+      assign wrap_class = 'contact'
+    when 'inline'
+      assign wrap_class = 'strip-info'
+    else
+      assign wrap_class = 'contacts'
+  endcase
+-%}
+<div class="ftr-contact {{ wrap_class }}" data-style="{{ b.style }}"{% if b.trim_last %} data-trim{% endif %} style="{{ style | strip }}"{{ block.jx_attributes }}>
+  {%- for kind in kinds -%}
+    {%- liquid
+      assign value = ''
+      assign show = false
+      case kind
+        when 'address'
+          assign value = shop.address.address1
+          assign show = b.address
+          assign icon = icon_address
+          assign label = 'footer.address' | t
+        when 'phone'
+          assign value = shop.phone
+          assign show = b.phone
+          assign icon = icon_phone
+          assign label = 'footer.phone' | t
+        when 'whatsapp'
+          assign value = shop.whatsapp
+          assign show = b.whatsapp
+          assign icon = icon_whatsapp
+          assign label = 'footer.whatsapp' | t
+        when 'email'
+          assign value = shop.email
+          assign show = b.email
+          assign icon = icon_email
+          assign label = 'footer.email' | t
+      endcase
+    -%}
+    {%- if show and value != blank -%}
+      {%- case b.style -%}
+        {%- when 'links' -%}
+          {%- if kind == 'email' -%}
+            <a href="mailto:{{ value }}"><i class="{{ icon }}"></i><span>{{ value }}</span></a>
+          {%- elsif kind == 'phone' or kind == 'whatsapp' -%}
+            <a href="tel:{{ value }}"><i class="{{ icon }}"></i><span>{{ value }}</span></a>
+          {%- else -%}
+            <span><i class="{{ icon }}"></i><span>{{ value }}</span></span>
+          {%- endif -%}
+        {%- when 'labelled' -%}
+          <div class="ci contact-item"><div class="icon"><i class="{{ icon }}"></i></div><div class="txt"><strong>{{ label }}</strong><span>{{ value }}</span></div></div>
+        {%- when 'plain' -%}
+          <div class="ci cr"><i class="{{ icon }}"></i><span>{{ value }}</span></div>
+        {%- else -%}
+          <span><i class="{{ icon }}"></i>{{ value }}</span>
+      {%- endcase -%}
+    {%- endif -%}
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.footer_contact",
+  "settings": [
+    { "type": "select", "id": "style", "label": "t:labels.style", "default": "links",
+      "options": [{ "value": "links", "label": "t:footer.options.contact_links" }, { "value": "labelled", "label": "t:footer.options.contact_labelled" }, { "value": "plain", "label": "t:footer.options.contact_plain" }, { "value": "inline", "label": "t:options.in_a_line" }] },
+    { "type": "select", "id": "order", "label": "t:footer.labels.order", "default": "email_first",
+      "options": [{ "value": "email_first", "label": "t:footer.options.email_first" }, { "value": "address_first", "label": "t:footer.options.address_first" }] },
+    { "type": "checkbox", "id": "address", "label": "t:footer.labels.show_address", "default": true },
+    { "type": "checkbox", "id": "phone", "label": "t:labels.show_phone", "default": true },
+    { "type": "checkbox", "id": "whatsapp", "label": "t:footer.labels.show_whatsapp", "default": false },
+    { "type": "checkbox", "id": "email", "label": "t:labels.show_email", "default": true },
+    { "type": "select", "id": "icons", "label": "t:footer.labels.icons", "default": "solid",
+      "options": [{ "value": "solid", "label": "t:footer.options.icons_current" }, { "value": "classic", "label": "t:footer.options.icons_classic" }] },
+    { "type": "checkbox", "id": "trim_last", "label": "t:footer.labels.trim_last", "default": false },
+
+    { "type": "header", "content": "t:headers.size", "info": "t:footer.info.zero_style" },
+    { "type": "range", "id": "gap", "label": "t:footer.labels.icon_gap", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "list_gap", "label": "t:labels.gap", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "item_space", "label": "t:footer.labels.space_below_each", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "space_top", "label": "t:footer.labels.space_above", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "t:headers.text" },
+    { "type": "range", "id": "size", "label": "t:footer.labels.value_size", "min": 0, "max": 20, "step": 0.5, "unit": "px", "default": 0 },
+    { "type": "color", "id": "color", "label": "t:footer.labels.value_color", "default": "" },
+    { "type": "range", "id": "line_height", "label": "t:footer.labels.line_height", "min": 0, "max": 220, "step": 5, "unit": "%", "default": 0 },
+    { "type": "checkbox", "id": "break_words", "label": "t:footer.labels.break_words", "default": false },
+    { "type": "range", "id": "text_size", "label": "t:labels.text_size", "min": 0, "max": 20, "step": 0.5, "unit": "px", "default": 0 },
+    { "type": "color", "id": "text_color", "label": "t:labels.text_color", "default": "" },
+    { "type": "range", "id": "text_line_height", "label": "t:footer.labels.line_height", "min": 0, "max": 220, "step": 5, "unit": "%", "default": 0 },
+    { "type": "range", "id": "label_size", "label": "t:footer.labels.label_size", "min": 0, "max": 16, "step": 0.5, "unit": "px", "default": 0 },
+    { "type": "range", "id": "label_spacing", "label": "t:labels.letter_spacing", "min": 0, "max": 3, "step": 0.01, "unit": "px", "default": 0 },
+    { "type": "color", "id": "label_color", "label": "t:footer.labels.label_color", "default": "" },
+    { "type": "range", "id": "label_space", "label": "t:footer.labels.space_below", "min": 0, "max": 12, "step": 1, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "t:headers.icons" },
+    { "type": "range", "id": "icon_box", "label": "t:footer.labels.icon_box", "min": 0, "max": 56, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "icon_font", "label": "t:labels.icon_font", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+    { "type": "color", "id": "icon_bg", "label": "t:footer.labels.icon_bg", "default": "" },
+    { "type": "color", "id": "icon_border", "label": "t:footer.labels.icon_border", "default": "" },
+    { "type": "color", "id": "icon_color", "label": "t:labels.icon_color", "default": "" },
+    { "type": "checkbox", "id": "icon_center", "label": "t:footer.labels.icon_center", "default": false }
+  ]
+}
+{% endschema %}

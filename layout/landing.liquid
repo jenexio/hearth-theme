@@ -1,0 +1,36 @@
+<!doctype html>
+{%- comment -%}
+  A landing page (templates/landing.json, docs/features/STORE_THEME_ENGINE.md « Landing pages on
+  the engine »): one product sold on one page. The theme's head as on the store's pages
+  (snippets/theme-head.liquid: colours, stylesheets, look settings, colour schemes), the
+  landing's sections, no store header or footer (a landing keeps the buyer on its order form;
+  its own footer is a section of the template). The platform puts its head in
+  {{ content_for_header }} and, before </body>, its scripts and the landing's own (prices,
+  offers, the order form's checks).
+{%- endcomment -%}
+{%- liquid
+  assign page_bg = settings.background_color | default: '#ffffff'
+  assign dark = false
+  if page_bg != blank
+    assign light = page_bg | color_brightness
+    if light < 90
+      assign dark = true
+    endif
+  endif
+-%}
+<html dir="{{ request.dir }}" lang="{{ request.locale.iso_code }}"{% if dark %} data-page-tone="dark"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  {{ content_for_header }}
+  {% render 'theme-head', header_footer: false %}
+  {{ 'section-landing.css' | asset_url | stylesheet_tag }}
+</head>
+<body class="lp-page{% if request.dir == 'rtl' %} is-rtl{% endif %}">
+  <main id="t-main">
+    {{ content_for_layout }}
+  </main>
+  {%- if settings.whatsapp_float %}{% render 'whatsapp-float' %}{% endif %}
+</body>
+</html>

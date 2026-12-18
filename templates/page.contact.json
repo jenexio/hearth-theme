@@ -1,0 +1,75 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-contact",
+            "settings": {},
+            "blocks": {
+                "eyebrow": {
+                    "type": "contact-eyebrow",
+                    "settings": {}
+                },
+                "title": {
+                    "type": "contact-title",
+                    "settings": {}
+                },
+                "intro": {
+                    "type": "contact-intro",
+                    "settings": {}
+                },
+                "form": {
+                    "type": "contact-form",
+                    "settings": {}
+                },
+                "info": {
+                    "type": "contact-info",
+                    "settings": {}
+                },
+                "email": {
+                    "type": "contact-email",
+                    "settings": {}
+                },
+                "phone": {
+                    "type": "contact-phone",
+                    "settings": {}
+                },
+                "whatsapp": {
+                    "type": "contact-whatsapp",
+                    "settings": {}
+                },
+                "address": {
+                    "type": "contact-address",
+                    "settings": {}
+                },
+                "socials": {
+                    "type": "contact-socials",
+                    "settings": {}
+                },
+                "hours": {
+                    "type": "contact-hours",
+                    "settings": {}
+                },
+                "map": {
+                    "type": "contact-map",
+                    "settings": {}
+                }
+            },
+            "block_order": [
+                "eyebrow",
+                "title",
+                "intro",
+                "form",
+                "info",
+                "email",
+                "phone",
+                "whatsapp",
+                "address",
+                "socials",
+                "hours",
+                "map"
+            ]
+        }
+    },
+    "order": [
+        "main"
+    ]
+}

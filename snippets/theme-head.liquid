@@ -1,0 +1,253 @@
+{%- comment -%}
+  The theme's head (both layouts: layout/theme.liquid, the store's pages, and layout/landing.liquid,
+  the landing pages): its colours as CSS custom properties (the names every section reads:
+  --primary, --primary-rgb, --canvas, --text, --page-bg…), its stylesheets, the look settings of
+  « Paramètres du thème » and its colour schemes. One file, so a landing page and a store page
+  look the same.
+  Params: header_footer — false on a landing page (no store header and footer: their stylesheets
+  are not loaded); true by default.
+{%- endcomment -%}
+{%- liquid
+  assign primary = settings.primary_color | default: '#2563eb'
+  assign rgb = primary | color_to_rgb | remove: 'rgb(' | remove: ')' | remove: ' '
+  assign parts = rgb | split: ','
+  assign r = parts[0] | plus: 0
+  assign g = parts[1] | plus: 0
+  assign b = parts[2] | plus: 0
+  assign rh = r | minus: 24 | at_least: 0
+  assign gh = g | minus: 24 | at_least: 0
+  assign bh = b | minus: 24 | at_least: 0
+  assign page_bg = settings.background_color | default: '#ffffff'
+  comment
+    The text ON the main colour (buttons, badges, bands of the main colour): « Texte sur la couleur
+    principale » when set, else white while white reads on it (2.6:1 or more), else near-black —
+    a yellow, lime or gold main colour gets dark text (2026-11-26 preset audit).
+    The main colour AS TEXT on the page (a kicker, a price): the main colour, or a darker shade of
+    it when it does not read on a light page (3:1).
+  endcomment
+  assign on_primary = settings.on_primary_color
+  if on_primary == blank
+    assign on_primary = '#ffffff'
+    assign white_on = primary | color_contrast: '#ffffff'
+    if white_on < 2.6
+      assign on_primary = '#0b0b0f'
+    endif
+  endif
+  assign primary_ink = primary
+  assign ink_on_page = primary | color_contrast: page_bg
+  if ink_on_page < 3
+    for step in (1..6)
+      assign keep = step | times: -8 | plus: 100
+      comment
+        A darker shade: the colour mixed with black (8 %, 16 % … of black). color_darken lowers the
+        lightness in points, as on that platform: a much darker colour than this mix.
+      endcomment
+      assign darker = primary | color_mix: '#000000', keep
+      assign ink_now = darker | color_contrast: page_bg
+      if ink_now >= 3.5
+        assign primary_ink = darker
+        break
+      endif
+      assign primary_ink = darker
+    endfor
+  endif
+  assign text = settings.text_color | default: '#0f172a'
+  comment
+    A dark page colour marks the page data-page-tone="dark" (as base.html.twig did).
+  endcomment
+  assign dark = false
+  if page_bg != blank
+    assign light = page_bg | color_brightness
+    if light < 90
+      assign dark = true
+    endif
+  endif
+
+  comment
+    The look settings of « Paramètres du thème » (docs/features/DEFAULT_THEME_PACKAGE.md
+    « Réglages du thème de la bibliothèque »). Each one prints CSS only when the seller set it:
+    with none set the page is exactly as before, byte for byte (no default value, nothing
+    printed). The rules are written in the style tag below; these comments stay here, out
+    of it.
+      page_width        the pages' container (.t-container) and the categories' width; also the fixed
+                        widths of the product page, image with text, columns, the cards grid and the
+                        slideshow's text (these sections have no width setting of their own). The
+                        reading widths (FAQ, rich text, the contact card) keep theirs. Written
+                        « :root .x »: the sections' stylesheets come after this style tag, and one
+                        class more weighs more than their own rule.
+      card_radius       the boxes of the pages (cards, the cart's summary, the contact card)
+      button_radius     the store's standard buttons (.t-btn)
+      on_primary_color  the text of those buttons (not the ones with a colour of their own)
+      type_body_system  a font of the visitor's own device, on pages in French and English
+      color_schemes     the « .color-<id> » class a section's « Design » gives it
+      whatsapp_float    the floating WhatsApp button (C2): snippets/whatsapp-float.liquid, rendered at the
+                        end of the body only while it is on (its side, height and first message: the
+                        whatsapp_float_* settings, read by the snippet)
+    A section's own setting that names one of these with « "jx_follows" » in its schema
+    (featured products, footer, header rows…) follows it when the section has no value of its own.
+  endcomment
+  assign look_vars = ''
+  if settings.page_width != blank
+    assign look_vars = look_vars | append: '--container-max:' | append: settings.page_width | append: 'px;--c-maxw:' | append: settings.page_width | append: 'px;'
+  endif
+  if settings.card_radius != blank
+    assign look_vars = look_vars | append: '--r-lg:' | append: settings.card_radius | append: 'px;--r-xl:' | append: settings.card_radius | append: 'px;'
+  endif
+  comment
+    The system font is used while « Police du texte » is the theme's own (Inter, or none):
+    a font picked there comes first.
+  endcomment
+  assign system_font = ''
+  if settings.type_body_font == blank or settings.type_body_font.key == 'inter'
+    case settings.type_body_system
+      when 'system'
+        assign system_font = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
+      when 'serif'
+        assign system_font = 'Georgia, "Times New Roman", serif'
+      when 'rounded'
+        assign system_font = 'ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif'
+      when 'mono'
+        assign system_font = 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace'
+    endcase
+  endif
+  comment
+    « Texte sur la couleur principale »: .t-btn and its variants that keep their own text colour
+    (outline, ghost, neutral, danger, WhatsApp, the Google sign-in button). A new button variant
+    with a colour of its own must be named in this list too.
+    A colour scheme (one rule per scheme) sets the page's colour variables inside the section that
+    picked it: its background, text, headings, buttons and their text, and its lines (--ink-100 and
+    --ink-200: inside a scheme they are its lines; page-wide they also paint some backgrounds, which
+    is why there is no page-wide « Lignes » setting). The doubled class weighs more than a
+    section's own colour rule. A colour of a scheme is #hex or rgb() (SettingsTyper), so it is
+    safe in CSS.
+  endcomment
+  assign with_groups = true
+  if header_footer == false
+    assign with_groups = false
+  endif
+  assign own_text_buttons = ':not(.t-btn--outline):not(.t-btn--ghost):not(.t-btn--neutral):not(.t-btn--danger):not(.t-btn--whatsapp):not(.t-auth__google)'
+-%}
+  {{ 'base-theme.css' | asset_url | stylesheet_tag }}
+  {{ 'base-components.css' | asset_url | stylesheet_tag }}
+  {{ 'base-layout.css' | asset_url | stylesheet_tag }}
+  {{ 'base-pages.css' | asset_url | stylesheet_tag }}
+  {%- if request.dir == 'rtl' %}
+  {{ 'base-rtl.css' | asset_url | stylesheet_tag }}
+  {%- endif %}
+  {%- if with_groups %}
+  {{ 'section-header.css' | asset_url | stylesheet_tag }}
+  {{ 'section-footer.css' | asset_url | stylesheet_tag }}
+  {%- endif %}
+  {% style %}
+    :root {
+      --primary: {{ primary }};
+      --canvas: {{ settings.background_color | default: '#fafbfc' }};
+      --text: {{ text }};
+      --page-bg: {{ page_bg }};
+      --primary-rgb: {{ r }}, {{ g }}, {{ b }};
+      --on-primary: {{ on_primary }}; --primary-ink: {{ primary_ink }};
+      --primary-hover: rgb({{ rh }},{{ gh }},{{ bh }});
+      {%- for i in (1..9) %}
+      --rgba-primary-{{ i }}: rgba({{ r }},{{ g }},{{ b }},{{ i | divided_by: 10.0 }});
+      {%- endfor %}
+    }
+    html, body { background: {{ page_bg }}; color: {{ text }}; }
+    {%- comment -%} A font the theme settings picked (not the Default theme's own): its name for this page's direction. The names come from the platform's font library. {%- endcomment -%}
+    {%- if request.dir == 'rtl' and settings.type_body_font_ar and settings.type_body_font_ar.key != 'droid_arabic_kufi' %}
+    html[dir="rtl"] { --ff-sans: "{{ settings.type_body_font_ar.family | raw }}", {{ settings.type_body_font_ar.fallback_families | raw }}; }
+    {%- elsif request.dir != 'rtl' and settings.type_body_font and settings.type_body_font.key != 'inter' %}
+    html[dir="ltr"] { --ff-sans: "{{ settings.type_body_font.family | raw }}", {{ settings.type_body_font.fallback_families | raw }}; }
+    {%- endif %}
+    {%- if look_vars != blank %}
+    :root { {{ look_vars }} }
+    {%- endif %}
+    {%- if settings.page_width != blank %}
+    :root .pdp__container, :root .iw-inner, :root .mc-inner, :root .cg-inner, :root .sld:is([data-layout="overlay"], [data-layout="magazine"], [data-layout="stack"]) .container { max-width: {{ settings.page_width }}px; }
+    {%- endif %}
+    {%- if settings.button_radius != blank %}
+    .t-btn { border-radius: {{ settings.button_radius }}px; }
+    {%- endif %}
+    {%- if settings.on_primary_color != blank %}
+    .t-btn{{ own_text_buttons }} { --btn-color: {{ settings.on_primary_color }}; }
+    {%- endif %}
+    {%- if system_font != blank and request.dir != 'rtl' %}
+    html[dir="ltr"] { --ff-sans: {{ system_font | raw }}; }
+    {%- endif %}
+    {%- for scheme in settings.color_schemes %}
+      {%- liquid
+        assign colours = scheme.settings
+        assign scheme_bg = colours.background | default: page_bg
+        assign scheme_text = colours.text | default: text
+        assign scheme_heading = colours.heading | default: scheme_text
+        assign scheme_button = colours.button | default: primary
+        assign scheme_on_button = colours.on_button
+        if scheme_on_button == blank
+          assign scheme_on_button = '#ffffff'
+          assign scheme_white = colours.button | default: primary | color_contrast: '#ffffff'
+          if scheme_white < 2.6
+            assign scheme_on_button = '#0b0b0f'
+          endif
+        endif
+        assign scheme_line = colours.border
+        if scheme_line == blank
+          assign scheme_line = 'color-mix(in srgb, ' | append: scheme_text | append: ' 16%, ' | append: scheme_bg | append: ')'
+        endif
+        assign scheme_rgb = scheme_button | color_to_hex | color_to_rgb | remove: 'rgb(' | remove: ')' | remove: ' '
+        assign scheme_hover = scheme_button | color_mix: '#000000', 90
+        assign scheme_class = '.color-' | append: scheme.id
+      %}
+    {{ scheme_class }}{{ scheme_class }} { --page-bg: {{ scheme_bg }}; --canvas: {{ scheme_bg }}; --bg: {{ scheme_bg }}; --surface: {{ scheme_bg }}; --text: {{ scheme_text }};
+      --ink-900: {{ scheme_heading }}; --ink-800: {{ scheme_text }}; --ink-700: color-mix(in srgb, {{ scheme_text }} 90%, {{ scheme_bg }}); --ink-600: color-mix(in srgb, {{ scheme_text }} 80%, {{ scheme_bg }});
+      --ink-500: color-mix(in srgb, {{ scheme_text }} 70%, {{ scheme_bg }}); --ink-400: color-mix(in srgb, {{ scheme_text }} 58%, {{ scheme_bg }}); --ink-300: color-mix(in srgb, {{ scheme_text }} 44%, {{ scheme_bg }});
+      --ink-200: {{ scheme_line }}; --ink-100: {{ scheme_line }}; --ink-050: color-mix(in srgb, {{ scheme_text }} 9%, {{ scheme_bg }}); --ink-025: color-mix(in srgb, {{ scheme_text }} 5%, {{ scheme_bg }});
+      --primary: {{ scheme_button }}; --primary-rgb: {{ scheme_rgb }}; --primary-hover: {{ scheme_hover }}; --on-primary: {{ scheme_on_button }};
+      background-color: {{ scheme_bg }}; color: {{ scheme_text }}; }
+    {{ scheme_class }} :is(h1, h2, h3, h4, h5, h6) { color: {{ scheme_heading }}; }
+    {{ scheme_class }} .t-btn{{ own_text_buttons }} { --btn-color: {{ scheme_on_button }}; }
+    {%- endfor %}
+    {%- comment -%}
+      « Style » of « Paramètres du thème » (2026-11-25, the store presets' art direction): each
+      rule only when the seller (or a preset) set it — unset, nothing is printed. Headings: a font
+      of their own (the platform's library) and a look; buttons: a shape; the page a pattern.
+      A section's shaped edges are its own « Design » → « Séparateurs » (one way only).
+      Arabic headings are never letter-spaced or slanted (their letters join).
+    {%- endcomment -%}
+    {%- if settings.type_heading_font and settings.type_heading_font.family != blank %}
+    html[dir="ltr"] body :is(h1, h2, h3) { font-family: "{{ settings.type_heading_font.family | raw }}", {{ settings.type_heading_font.fallback_families | raw }}; }
+    {%- endif %}
+    {%- if settings.type_heading_font_ar and settings.type_heading_font_ar.family != blank %}
+    html[dir="rtl"] body :is(h1, h2, h3) { font-family: "{{ settings.type_heading_font_ar.family | raw }}", {{ settings.type_heading_font_ar.fallback_families | raw }}; }
+    {%- endif %}
+    {%- case settings.heading_style %}
+    {%- when 'uppercase' %}
+    html[dir="ltr"] main :is(h1, h2, h3) { text-transform: uppercase; letter-spacing: .02em; }
+    {%- when 'tight' %}
+    main :is(h1, h2, h3) { font-weight: 800; line-height: 1.05; }
+    html[dir="ltr"] main :is(h1, h2, h3) { letter-spacing: -.03em; }
+    {%- when 'italic' %}
+    html[dir="ltr"] main :is(h1, h2, h3) { font-style: italic; }
+    {%- endcase %}
+    {%- case settings.button_style %}
+    {%- when 'outline' %}
+    .t-btn{{ own_text_buttons }} { background: transparent; color: var(--primary); border: 2px solid currentColor; box-shadow: none; }
+    .t-btn{{ own_text_buttons }}:hover { background: var(--primary); color: var(--btn-color, #fff); border-color: var(--primary); }
+    {%- when 'pill' %}
+    .t-btn { border-radius: 999px; }
+    {%- when 'sharp' %}
+    .t-btn { border-radius: 0; }
+    html[dir="ltr"] .t-btn { text-transform: uppercase; letter-spacing: .08em; }
+    {%- when 'shadow' %}
+    .t-btn{{ own_text_buttons }} { border: 2px solid var(--text); box-shadow: 5px 5px 0 var(--text); transform: translate(-2px, -2px); }
+    .t-btn{{ own_text_buttons }}:hover { box-shadow: 2px 2px 0 var(--text); transform: none; }
+    {%- when 'gradient' %}
+    .t-btn{{ own_text_buttons }} { background: linear-gradient(120deg, var(--primary), {{ settings.button_gradient_to | default: settings.secondary_color | default: '#f43f5e' }}); border: 0; }
+    {%- endcase %}
+    {%- case settings.page_decoration %}
+    {%- when 'dots' %}
+    body { background-image: radial-gradient(color-mix(in srgb, {{ text }} 12%, transparent) 1px, transparent 1.5px); background-size: 22px 22px; }
+    {%- when 'grid' %}
+    body { background-image: linear-gradient(color-mix(in srgb, {{ text }} 6%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, {{ text }} 6%, transparent) 1px, transparent 1px); background-size: 44px 44px; }
+    {%- when 'glow' %}
+    body { background-image: radial-gradient(40% 50% at 10% 0%, color-mix(in srgb, {{ primary }} 16%, transparent), transparent 70%), radial-gradient(35% 45% at 95% 30%, color-mix(in srgb, {{ settings.button_gradient_to | default: settings.secondary_color | default: primary }} 12%, transparent), transparent 70%); background-attachment: fixed; }
+    {%- endcase %}
+  {% endstyle %}

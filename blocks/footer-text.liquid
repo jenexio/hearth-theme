@@ -1,0 +1,39 @@
+{%- comment -%}
+  The store's description (Settings → Store → the description, in the page's
+  language), as plain text, cut after « Length » characters (0 = all of it).
+  An empty description keeps its space below, as the old footers did.
+  .desc / .brand-desc are the old footers' class names.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign text = shop.store_description
+  if b.limit > 0
+    assign text = text | slice: 0, b.limit
+  endif
+  assign lh = b.line_height | divided_by: 100.0
+  capture style
+    echo '--tx-size:' | append: b.size | append: 'px;--tx-color:' | append: b.color | append: ';--tx-lh:' | append: lh | append: ';--tx-mb:' | append: b.space | append: 'px;'
+    if b.max_width > 0
+      echo '--tx-max:' | append: b.max_width | append: 'px;'
+    endif
+    if b.center
+      echo '--tx-mx:auto;'
+    endif
+  endcapture
+-%}
+<p class="ftr-text desc brand-desc" style="{{ style | strip }}"{{ block.jx_attributes }}>{{ text }}</p>
+
+{% schema %}
+{
+  "name": "t:names.footer_text",
+  "settings": [
+    { "type": "range", "id": "limit", "label": "t:footer.labels.text_length", "info": "t:footer.info.zero_all", "min": 0, "max": 600, "step": 10, "default": 200 },
+    { "type": "range", "id": "size", "label": "t:labels.text_size", "min": 10, "max": 40, "step": 0.5, "unit": "px", "default": 13 },
+    { "type": "color", "id": "color", "label": "t:labels.text_color", "default": "rgba(255,255,255,.6)" },
+    { "type": "range", "id": "line_height", "label": "t:footer.labels.line_height", "min": 100, "max": 220, "step": 5, "unit": "%", "default": 170 },
+    { "type": "range", "id": "max_width", "label": "t:labels.max_width", "info": "t:footer.info.zero_none", "min": 0, "max": 800, "step": 10, "unit": "px", "default": 360 },
+    { "type": "checkbox", "id": "center", "label": "t:footer.labels.centered", "default": false },
+    { "type": "range", "id": "space", "label": "t:footer.labels.space_below", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 }
+  ]
+}
+{% endschema %}

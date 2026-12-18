@@ -1,0 +1,181 @@
+{%- comment -%}
+  One review of the testimonials section (a static block: the section draws it once per review,
+  « closest.testimonial » = that review — name, avatar, text, rating —, « closest.index » = its
+  place, from 0). In the marquee, « copy » 1 is the second, hidden-from-screen-readers copy of a row.
+
+  How a review is drawn follows the section's arrangement:
+    spotlight   a big serif quote, its stars, the customer (the quote mark « “ » behind)
+    editorial   « part: media »: a big picture of the customer (or the first letter of the name);
+                « part: copy »: the quote mark, the serif quote, « — Customer »
+    the others  a card, by its look (data-look): card (white card, quote mark in a corner: v1),
+                pastel (turning pastel colours, a star sticker, larger words on the 1st and 5th:
+                v4), glass (a dark glass card: v5), tile (a small white card, four lines at most: v6)
+  « Show the stars » is the section's (show_rating). Sizes and colours left at 0 / empty are the
+  look's own (the stylesheet's).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign t = closest.testimonial
+  assign i = closest.index | plus: 0
+  assign layout = section.settings.layout
+  assign stars_on = section.settings.show_rating
+  assign rating = t.rating | default: 5
+  assign initial = t.name | default: '?' | slice: 0 | upcase
+  assign hidden = false
+  if copy == 1
+    assign hidden = true
+  endif
+
+  assign card_style = ''
+  if b.bg != blank
+    assign card_style = card_style | append: '--k-bg:' | append: b.bg | append: ';'
+  endif
+  if b.border != blank
+    assign card_style = card_style | append: '--k-border:' | append: b.border | append: ';'
+  endif
+  comment
+    The corners: 0 is the look's own, but « Coins des cartes » 0 (Paramètres du thème, which
+    « radius » follows) means square cards: then 0 is printed too, as for every other card.
+  endcomment
+  if b.radius > 0 or settings.card_radius == 0
+    assign card_style = card_style | append: '--k-radius:' | append: b.radius | append: 'px;'
+  endif
+  assign quote_style = ''
+  if b.quote_size > 0
+    assign quote_style = quote_style | append: 'font-size:' | append: b.quote_size | append: 'px;'
+  endif
+  if b.quote_size_mobile > 0
+    assign quote_style = quote_style | append: '--ty-m:' | append: b.quote_size_mobile | append: 'px;'
+  endif
+  if b.quote_color != blank
+    assign quote_style = quote_style | append: 'color:' | append: b.quote_color | append: ';'
+  endif
+  assign name_style = ''
+  if b.name_size > 0
+    assign name_style = name_style | append: 'font-size:' | append: b.name_size | append: 'px;'
+  endif
+  if b.name_weight != blank
+    assign name_style = name_style | append: 'font-weight:' | append: b.name_weight | append: ';'
+  endif
+  if b.name_color != blank
+    assign name_style = name_style | append: 'color:' | append: b.name_color | append: ';'
+  endif
+  assign role_style = ''
+  if b.role_size > 0
+    assign role_style = role_style | append: 'font-size:' | append: b.role_size | append: 'px;'
+  endif
+  if b.role_color != blank
+    assign role_style = role_style | append: 'color:' | append: b.role_color | append: ';'
+  endif
+
+  comment
+    The pastel colours turn with the place (7 of them); the 1st and the 5th review have larger words.
+  endcomment
+  assign extra = ''
+  if b.palette
+    assign tone = i | modulo: 7 | plus: 1
+    assign extra = ' c' | append: tone
+  endif
+  assign big = false
+  if b.big_quotes and i == 0 or b.big_quotes and i == 4
+    assign big = true
+  endif
+  assign alt = t.name
+  if layout == 'spotlight' or b.look == 'tile'
+    assign alt = ''
+  endif
+-%}
+{%- capture stars -%}
+  {%- if stars_on -%}
+    {%- capture glyphs %}{% for k in (1..5) %}{% if k <= rating %}★{% else %}☆{% endif %}{% endfor %}{% endcapture -%}
+    {%- if b.look == 'glass' and layout != 'spotlight' -%}
+      <span class="stars"{% unless hidden %} aria-label="{{ rating }} / 5"{% endunless %}{% if b.star_color != blank %} style="color:{{ b.star_color }}"{% endif %}>{{ glyphs }}</span>
+    {%- else -%}
+      <div class="stars"{% unless hidden %} aria-label="{{ rating }} / 5"{% endunless %}{% if b.star_color != blank %} style="color:{{ b.star_color }}"{% endif %}>{{ glyphs }}</div>
+    {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture avatar -%}
+  <div class="avatar">{% if t.avatar %}<img src="{{ t.avatar.src }}" alt="{{ alt }}">{% else %}{{ initial }}{% endif %}</div>
+{%- endcapture -%}
+{%- capture quote -%}<p class="quote{% if big %} lg{% endif %}"{% if quote_style != '' %} style="{{ quote_style }}"{% endif %}{% if b.quote_size_mobile > 0 %} data-ty-m{% endif %}>{{ t.text }}</p>{%- endcapture -%}
+{%- capture name -%}<div class="name"{% if name_style != '' %} style="{{ name_style }}"{% endif %}>{{ t.name }}</div>{%- endcapture -%}
+{%- capture role -%}<div class="role"{% if role_style != '' %} style="{{ role_style }}"{% endif %}>{{ b.role }}</div>{%- endcapture -%}
+{%- if t -%}
+  {%- if layout == 'spotlight' -%}
+    {%- if b.qmark %}<span class="qbig" aria-hidden="true">“</span>{% endif -%}
+    {{- stars -}}
+    {{- quote -}}
+    <div class="author"{% if i == 0 %}{{ block.jx_attributes }}{% endif %}>
+      {{- avatar -}}
+      <div class="who">{{ name }}{{ role }}</div>
+    </div>
+  {%- elsif layout == 'editorial' and part == 'media' -%}
+    <div class="avatar-frame{% unless t.avatar %} is-empty{% endunless %}">
+      {%- if t.avatar -%}<img src="{{ t.avatar.src }}" alt="{{ t.name }}">{%- else -%}<span class="initial">{{ initial }}</span>{%- endif -%}
+    </div>
+  {%- elsif layout == 'editorial' -%}
+    {%- if b.qmark %}<div class="qmark" aria-hidden="true">“</div>{% endif -%}
+    {{- quote -}}
+    <div class="signoff"{% if i == 0 %}{{ block.jx_attributes }}{% endif %}>
+      <span class="line"></span>
+      <span><span class="name"{% if name_style != '' %} style="{{ name_style }}"{% endif %}>{{ t.name }}</span> <span class="role"{% if role_style != '' %} style="{{ role_style }}"{% endif %}>— {{ b.role }}</span></span>
+    </div>
+  {%- else -%}
+    <article class="card{{ extra }}" data-look="{{ b.look }}"{% if hidden %} aria-hidden="true"{% endif %}{% if card_style != '' %} style="{{ card_style }}"{% endif %}{% if i == 0 and hidden == false %}{{ block.jx_attributes }}{% endif %}{% if hidden == false %}{{ closest.testimonial.attributes }}{% endif %}>
+      {%- case b.look -%}
+      {%- when 'glass' -%}
+        <div class="top">
+          {%- if b.qmark %}<span class="qmark" aria-hidden="true">“</span>{% endif -%}
+          {{- stars -}}
+        </div>
+        {{- quote -}}
+        <div class="author">{{ avatar }}<div>{{ name }}{{ role }}</div></div>
+      {%- when 'card' -%}
+        {%- if b.qmark %}<span class="qmark" aria-hidden="true">“</span>{% endif -%}
+        {{- stars -}}
+        {{- quote -}}
+        <div class="author">{{ avatar }}<div class="who">{{ name }}{{ role }}</div></div>
+      {%- else -%}
+        {%- if b.sticker %}<span class="sticker" aria-hidden="true"><i class="fa-solid fa-star"></i></span>{% endif -%}
+        {%- if b.qmark %}<span class="qmark" aria-hidden="true">“</span>{% endif -%}
+        {{- stars -}}
+        {{- quote -}}
+        <div class="author">{{ avatar }}<div>{{ name }}{{ role }}</div></div>
+      {%- endcase -%}
+    </article>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.card",
+  "settings": [
+    { "type": "paragraph", "content": "t:testimonials.info.card" },
+    { "type": "select", "id": "look", "label": "t:testimonials.labels.look", "info": "t:testimonials.info.look", "default": "card",
+      "options": [{ "value": "card", "label": "t:testimonials.options.card" }, { "value": "pastel", "label": "t:testimonials.options.pastel" }, { "value": "glass", "label": "t:testimonials.options.glass" }, { "value": "tile", "label": "t:testimonials.options.tile" }] },
+    { "type": "checkbox", "id": "qmark", "label": "t:testimonials.labels.qmark", "default": true },
+    { "type": "text", "id": "role", "label": "t:testimonials.labels.role", "default": "t:content.testimonials.customer" },
+    { "type": "checkbox", "id": "palette", "label": "t:testimonials.labels.palette", "default": false },
+    { "type": "checkbox", "id": "big_quotes", "label": "t:testimonials.labels.big_quotes", "default": false },
+    { "type": "checkbox", "id": "sticker", "label": "t:testimonials.labels.sticker", "default": false },
+    { "type": "color", "id": "star_color", "label": "t:testimonials.labels.star_color", "default": "" },
+    { "type": "header", "content": "t:testimonials.headers.card_look" },
+    { "type": "paragraph", "content": "t:testimonials.info.own_look" },
+    { "type": "color_background", "id": "bg", "label": "t:testimonials.labels.background", "default": "" },
+    { "type": "color", "id": "border", "label": "t:testimonials.labels.border_color", "default": "" },
+    { "type": "range", "id": "radius", "label": "t:testimonials.labels.radius", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0, "jx_follows": "card_radius" },
+    { "type": "header", "content": "t:testimonials.headers.quote" },
+    { "type": "range", "id": "quote_size", "label": "t:testimonials.labels.size", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "quote_size_mobile", "label": "t:testimonials.labels.size_mobile", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "color", "id": "quote_color", "label": "t:testimonials.labels.text_color", "default": "" },
+    { "type": "header", "content": "t:testimonials.headers.name" },
+    { "type": "range", "id": "name_size", "label": "t:testimonials.labels.size", "min": 0, "max": 32, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "name_weight", "label": "t:testimonials.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:testimonials.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }] },
+    { "type": "color", "id": "name_color", "label": "t:testimonials.labels.text_color", "default": "" },
+    { "type": "range", "id": "role_size", "label": "t:testimonials.labels.role_size", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 0 },
+    { "type": "color", "id": "role_color", "label": "t:testimonials.labels.role_color", "default": "" }
+  ]
+}
+{% endschema %}

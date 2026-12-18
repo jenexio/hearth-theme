@@ -1,0 +1,49 @@
+{%- comment -%}
+  The store's visible categories in the header: « mega » a « Categories » button that
+  opens a panel of category cards (up to « Number »); « links » one link per category
+  after a thin line, in a row that scrolls sideways. Nothing when the store has none.
+  « collections » holds « all » first, then each visible category in the shop's order.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  capture entries_text
+    render 'header-category-entries'
+  endcapture
+  assign list = entries_text | split: ';;'
+  assign shown = list.size | at_most: b.limit
+-%}
+{%- capture cards -%}
+  {%- for entry in list limit: b.limit -%}
+    {%- assign parts = entry | split: '|' -%}
+    {%- render 'header-category-link', title: parts[0], url: parts[1], style: b.style -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if shown > 0 -%}
+  {%- if b.style == 'mega' -%}
+    <div class="nav-item" data-jx-dropdown{{ block.jx_attributes }}>
+      <button type="button" data-jx-dropdown-toggle aria-expanded="false">
+        <i class="fa-solid fa-grip"></i>
+        <span>{{ b.label }}</span>
+        <i class="fa-solid fa-chevron-down chev"></i>
+      </button>
+      <div class="mega"><div class="mega-grid">{{ cards }}</div></div>
+    </div>
+  {%- else -%}
+    <div class="nav" data-inline data-icons data-hover="fill"{{ block.jx_attributes }}>
+      <span class="sep" aria-hidden="true" style="--s-h:18px;--s-color:rgba(255,255,255,.1)"></span>
+      {{- cards -}}
+    </div>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.header_categories",
+  "settings": [
+    { "type": "select", "id": "style", "label": "t:labels.style", "default": "mega",
+      "options": [{ "value": "mega", "label": "t:options.mega_menu" }, { "value": "links", "label": "t:options.links_in_row" }] },
+    { "type": "text", "id": "label", "label": "t:labels.button_label", "default": "t:content.header.categories" },
+    { "type": "range", "id": "limit", "label": "t:labels.number", "min": 1, "max": 50, "step": 1, "default": 9 }
+  ]
+}
+{% endschema %}

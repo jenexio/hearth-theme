@@ -1,0 +1,500 @@
+{%- comment -%}
+  The slideshow of the Default theme: ONE section built from blocks.
+
+  The slides are the store's own (Marketing → Sliders: shop.slides — a picture, a title,
+  a text, a product or the shop), mixed with the section's own « slide-item » blocks in the
+  order the seller set (the « items » setting, type store_items: section.settings.items is the
+  list; with no value it is shop.slides itself). The blocks are the parts drawn for each slide and the
+  controls around them: a small line above the title, the title, the text, buttons, the price,
+  a counter, a progress line, dots, arrows, thumbnails, and for the « magazine » arrangement a
+  masthead, a badge and a big number. The six slideshow styles the Default theme had
+  (slider_v1 … slider_v6 Twig files) are the six PRESETS of the schema below; their words are
+  in locales/*.json (« content.slideshow.* »).
+
+  Four arrangements (« layout »), each the shape of old styles:
+    overlay   the pictures fill a stage and cross-fade; the text and a row of controls lie on them (v1)
+    slides    each slide is a picture with its own caption; « fade » or « slide » (a moving row)
+              (v2, v4, v6)
+    magazine  a picture panel next to the text, a masthead above, a row of controls under (v3)
+    stack     the text next to a stack of cards, the next ones peeking behind (v5)
+  Every slide is drawn in full, its parts marked data-jx-slide="<n>"; the parts of the slides not
+  shown are hidden by the stylesheet (data-swap) or lie faded under the shown one.
+
+  Look = the theme (this file, blocks/slide-*.liquid, assets/section-slideshow.css).
+  Behaviour = the platform (assets_v1/js/jx-theme-platform.js, data-jx-slideshow): it gives the
+  shown slide's parts data-active, moves on every data-jx-autoplay milliseconds (not when the
+  visitor asks for less motion, paused under the mouse), answers the arrows, dots, thumbnails,
+  the arrow keys and a swipe, sets --jx-index (the moving row) and data-jx-pos (the stack).
+
+  Where a block is drawn (its « zone »): each block file knows its own (« copy »: in each slide's
+  text, « media »: on each slide's picture, « frame », « top », « controls », « below »); this
+  file draws every zone of its arrangement and each block prints itself in its own.
+
+  « Design » (the platform's padding, background, colour scheme…) goes on <section> itself, as on
+  the old styles (« "jx_design": "root" »).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign slides = section.settings.items
+  assign count = slides.size
+  assign last = count | minus: 1 | at_least: 0
+  assign layout = s.layout
+  assign effect = 'fade'
+  if layout == 'slides' and s.effect == 'slide'
+    assign effect = 'slide'
+  elsif layout == 'stack'
+    assign effect = 'stack'
+  endif
+
+  comment
+    No slide yet: one slide made of the store's own picture (its cover, else its logo, or its
+    logo only) and the section's own words (the blocks read them).
+  endcomment
+  assign fallback = nil
+  if count == 0
+    if s.empty_image == 'cover'
+      assign fallback = shop.cover | default: shop.logo
+    else
+      assign fallback = shop.logo
+    endif
+  endif
+
+  comment
+    Each easing by its name; the custom properties the stylesheet reads.
+  endcomment
+  case s.fade_ease
+    when 'linear'
+      assign fade_ease = 'linear'
+    when 'smooth'
+      assign fade_ease = 'cubic-bezier(.22,1,.36,1)'
+    when 'swift'
+      assign fade_ease = 'cubic-bezier(.78,.005,.22,1)'
+    else
+      assign fade_ease = 'ease'
+  endcase
+  case s.zoom_ease
+    when 'linear'
+      assign zoom_ease = 'linear'
+    when 'smooth'
+      assign zoom_ease = 'cubic-bezier(.22,1,.36,1)'
+    else
+      assign zoom_ease = 'ease'
+  endcase
+  assign style = '--sl-autoplay:' | append: s.autoplay_ms | append: 'ms;--jx-index:0'
+  assign style = style | append: ';--sl-fade:' | append: s.fade_ms | append: 'ms;--sl-fade-ease:' | append: fade_ease
+  assign z_from = s.zoom_from | divided_by: 100.0
+  assign z_to = s.zoom_to | divided_by: 100.0
+  assign style = style | append: ';--z-from:' | append: z_from | append: ';--z-to:' | append: z_to | append: ';--z-ms:' | append: s.zoom_ms | append: 'ms;--z-ease:' | append: zoom_ease
+  if layout == 'slides'
+    assign style = style | append: ';--sl-ratio:' | append: s.ratio | append: ';--sl-ratio-m:' | append: s.ratio_mobile
+    assign style = style | append: ';--sl-min:' | append: s.min_height | append: 'px;--sl-min-m:' | append: s.min_height_mobile | append: 'px;--sl-max:' | append: s.max_height | append: 'px'
+  endif
+  if s.bg != blank
+    assign style = style | append: ';--sl-bg:' | append: s.bg
+  endif
+  if s.color != blank
+    assign style = style | append: ';--sl-color:' | append: s.color
+  endif
+  if s.padding_top > 0 or s.padding_bottom > 0
+    assign pt_m = s.padding_top_mobile | default: s.padding_top
+    assign pb_m = s.padding_bottom_mobile | default: s.padding_bottom
+    if s.padding_top_mobile == 0
+      assign pt_m = s.padding_top
+    endif
+    if s.padding_bottom_mobile == 0
+      assign pb_m = s.padding_bottom
+    endif
+    assign style = style | append: ';--sl-pt:' | append: s.padding_top | append: 'px;--sl-pb:' | append: s.padding_bottom | append: 'px;--sl-pt-m:' | append: pt_m | append: 'px;--sl-pb-m:' | append: pb_m | append: 'px'
+  endif
+
+  comment
+    The space above and below (none, small, medium, large: the lengths the old styles had).
+  endcomment
+  assign gaps = 'none:0px,small:24px,medium:48px,large:80px' | split: ','
+  for gap in gaps
+    assign pair = gap | split: ':'
+    if s.spacing_top == pair[0]
+      assign style = style | append: ';--sl-mt:' | append: pair[1]
+    endif
+    if s.spacing_bottom == pair[0]
+      assign style = style | append: ';--sl-mb:' | append: pair[1]
+    endif
+  endfor
+-%}
+{{ 'section-slideshow.css' | asset_url | stylesheet_tag }}
+<section class="sld" dir="{{ request.dir }}" data-layout="{{ layout }}" data-effect="{{ effect }}" data-scrim="{{ s.scrim }}"
+  {%- if layout == 'slides' %} data-caption="{{ s.caption }}" data-motion="{{ s.motion }}"{% endif %}
+  {%- if s.font == 'inter' %} data-font="inter"{% endif %}
+  {%- if s.backdrop != 'plain' %} data-backdrop="{{ s.backdrop }}"{% endif %}
+  {%- if s.lines %} data-lines{% endif %}
+  {%- if s.vivid %} data-vivid{% endif %}
+  data-jx-slideshow data-jx-effect="{{ effect }}" data-jx-index="0" data-jx-keys
+  {%- if effect == 'stack' %} data-jx-stack-depth="4"{% endif %}
+  {%- if s.autoplay and count > 1 %} data-jx-autoplay="{{ s.autoplay_ms }}"{% endif %}
+  aria-roledescription="carousel" aria-label="{{ 'slideshow.featured_collection' | t }}" style="{{ style }}"
+  {{- section.jx_attributes }}>
+{%- case layout -%}
+{%- when 'slides' -%}
+  <div class="viewport stage">
+    {%- if effect == 'slide' %}<div class="track">{% endif -%}
+    {%- for i in (0..last) -%}
+      {%- assign slide = slides[i] -%}
+      {%- assign picture = slide.image | default: fallback -%}
+      <article class="slide" data-jx-slide="{{ i }}"{% if i == 0 %} data-active{% endif %}{{ slide.attributes }}>
+        <div class="bg">
+          {%- if picture -%}<img src="{{ picture.src }}" alt="{{ slide.title }}" loading="{% if i == 0 %}eager{% else %}lazy{% endif %}">{%- endif -%}
+        </div>
+        {%- if s.grain %}<span class="grain" aria-hidden="true"></span>{% endif -%}
+        <div class="caption">
+          {%- content_for 'blocks', zone: 'copy', closest.slide: slide, closest.index: i -%}
+        </div>
+        {%- content_for 'blocks', zone: 'media', closest.slide: slide, closest.index: i -%}
+      </article>
+    {%- endfor -%}
+    {%- if effect == 'slide' %}</div>{% endif -%}
+    {%- if count > 0 -%}
+      {%- content_for 'blocks', zone: 'controls' -%}
+    {%- endif -%}
+  </div>
+  {%- if count > 0 -%}
+    {%- content_for 'blocks', zone: 'below' -%}
+  {%- endif -%}
+{%- when 'magazine' -%}
+  <div class="container">
+    {%- content_for 'blocks', zone: 'top' -%}
+    <div class="stage">
+      {%- for i in (0..last) -%}
+        {%- assign slide = slides[i] -%}
+        {%- assign picture = slide.image | default: fallback -%}
+        <div class="media" data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}>
+          <div class="frame">
+            {%- if picture -%}<img src="{{ picture.src }}" alt="{{ slide.title }}"{% if i > 0 %} loading="lazy"{% endif %}>{%- endif -%}
+            {%- content_for 'blocks', zone: 'frame', closest.slide: slide, closest.index: i -%}
+          </div>
+          {%- content_for 'blocks', zone: 'media', closest.slide: slide, closest.index: i -%}
+        </div>
+        <div class="copy" data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}{{ slide.attributes }}>
+          {%- content_for 'blocks', zone: 'copy', closest.slide: slide, closest.index: i -%}
+        </div>
+      {%- endfor -%}
+    </div>
+    {%- if count > 1 -%}
+      <div class="ctrl">{%- content_for 'blocks', zone: 'controls' -%}</div>
+    {%- endif -%}
+  </div>
+{%- when 'stack' -%}
+  <div class="container">
+    <div class="stage">
+      {%- for i in (0..last) -%}
+        <div class="copy" data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}{{ slides[i].attributes }}>
+          {%- content_for 'blocks', zone: 'copy', closest.slide: slides[i], closest.index: i -%}
+        </div>
+      {%- endfor -%}
+      <div class="stack">
+        {%- if count == 0 -%}
+          <div class="card" data-jx-pos="0">{% if fallback %}<img src="{{ fallback.src }}" alt="">{% endif %}</div>
+        {%- endif -%}
+        {%- for slide in slides -%}
+          {%- assign i = forloop.index0 -%}
+          {%- comment -%} The card: data-jx-pos is its place in the stack (0 = in front); past four, hidden. {%- endcomment -%}
+          <a class="card" href="{{ slide.url }}" aria-label="{{ slide.title }}" data-jx-slide="{{ i }}" data-jx-stack
+            {%- if i < 4 %} data-jx-pos="{{ i }}"{% else %} data-jx-hidden{% endif %}{% if i == 0 %} data-active{% endif %}>
+            {%- if slide.image -%}<img src="{{ slide.image.src }}" alt="{{ slide.title }}" loading="{% if i == 0 %}eager{% else %}lazy{% endif %}">{%- endif -%}
+            <div class="card-info">
+              <span class="ttl">{{ slide.title }}</span>
+              {%- if s.show_price and slide.product and slide.product.price > 0 -%}
+                <span class="badge">{{ slide.product.price | money }}</span>
+              {%- else -%}
+                <span class="badge">{{ 'slideshow.shop' | t }}</span>
+              {%- endif -%}
+            </div>
+          </a>
+        {%- endfor -%}
+        {%- for i in (0..last) -%}
+          <div data-part data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}>
+            {%- content_for 'blocks', zone: 'media', closest.slide: slides[i], closest.index: i -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+    {%- if count > 1 -%}
+      <div class="ctrl">{%- content_for 'blocks', zone: 'controls' -%}</div>
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {%- comment -%} overlay {%- endcomment -%}
+  <div class="hero">
+    <div class="layers" aria-hidden="true">
+      {%- for i in (0..last) -%}
+        {%- assign picture = slides[i].image | default: fallback -%}
+        {%- if picture -%}
+          <div class="layer" data-jx-slide="{{ i }}"{% if i == 0 %} data-active{% endif %} style="background-image:url('{{ picture.src }}')"></div>
+        {%- endif -%}
+      {%- endfor -%}
+      <div class="scrim"></div>
+    </div>
+    <div class="container">
+      {%- for i in (0..last) -%}
+        <div class="content" data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}{{ slides[i].attributes }}>
+          {%- content_for 'blocks', zone: 'copy', closest.slide: slides[i], closest.index: i -%}
+        </div>
+      {%- endfor -%}
+      {%- if count > 1 -%}
+        <div class="ctrl">{%- content_for 'blocks', zone: 'controls' -%}</div>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endcase -%}
+</section>
+
+{% schema %}
+{
+  "name": "t:slideshow.names.slideshow",
+  "jx_design": "root",
+  "max_blocks": 36,
+  "jx_category": "hero",
+  "blocks": [
+    { "type": "slide-eyebrow" }, { "type": "slide-heading" }, { "type": "slide-text" }, { "type": "slide-buttons" },
+    { "type": "slide-price" }, { "type": "slide-counter" }, { "type": "slide-progress" }, { "type": "slide-dots" },
+    { "type": "slide-arrows" }, { "type": "slide-thumbs" }, { "type": "slide-masthead" }, { "type": "slide-badge" },
+    { "type": "slide-number" }, { "type": "slide-item" }, { "type": "@extension" }
+  ],
+  "settings": [
+    { "type": "header", "content": "t:slideshow.headers.slides" },
+    { "type": "paragraph", "content": "t:slideshow.info.slides" },
+    { "type": "store_items", "id": "items", "source": "slides", "item_block": "slide-item", "label": "t:slideshow.labels.items", "info": "t:slideshow.info.items" },
+    { "type": "select", "id": "layout", "label": "t:slideshow.labels.layout", "default": "overlay",
+      "options": [{ "value": "overlay", "label": "t:slideshow.options.overlay" }, { "value": "slides", "label": "t:slideshow.options.slides" }, { "value": "magazine", "label": "t:slideshow.options.magazine" }, { "value": "stack", "label": "t:slideshow.options.stack" }] },
+    { "type": "select", "id": "effect", "label": "t:slideshow.labels.effect", "info": "t:slideshow.info.effect", "default": "fade",
+      "options": [{ "value": "fade", "label": "t:slideshow.options.fade" }, { "value": "slide", "label": "t:slideshow.options.slide" }] },
+    { "type": "checkbox", "id": "autoplay", "label": "t:slideshow.labels.autoplay", "default": true },
+    { "type": "range", "id": "autoplay_ms", "label": "t:slideshow.labels.autoplay_ms", "min": 3000, "max": 12000, "step": 500, "unit": "ms", "default": 6500 },
+    { "type": "checkbox", "id": "show_price", "label": "t:slideshow.labels.show_price", "default": true },
+    { "type": "select", "id": "heading_tag", "label": "t:slideshow.labels.heading_tag", "info": "t:slideshow.info.heading_tag", "default": "h1",
+      "options": [{ "value": "h1", "label": "t:slideshow.options.h1" }, { "value": "h2", "label": "t:slideshow.options.h2" }] },
+    { "type": "text", "id": "button_product_label", "label": "t:slideshow.labels.button_product_label", "default": "t:content.slideshow.shop_this_product" },
+    { "type": "text", "id": "button_shop_label", "label": "t:slideshow.labels.button_shop_label", "default": "t:content.slideshow.browse_the_shop" },
+
+    { "type": "header", "content": "t:slideshow.headers.empty" },
+    { "type": "text", "id": "heading", "label": "t:slideshow.labels.heading", "info": "t:slideshow.info.empty_words" },
+    { "type": "text", "id": "subheading", "label": "t:slideshow.labels.subheading", "info": "t:slideshow.info.empty_words" },
+    { "type": "select", "id": "empty_title", "label": "t:slideshow.labels.empty_title", "default": "discover",
+      "options": [{ "value": "discover", "label": "t:slideshow.options.discover" }, { "value": "welcome", "label": "t:slideshow.options.welcome" }, { "value": "accent", "label": "t:slideshow.options.accent" }] },
+    { "type": "text", "id": "empty_button_label", "label": "t:slideshow.labels.empty_button_label", "default": "t:content.slideshow.browse_products" },
+    { "type": "select", "id": "empty_image", "label": "t:slideshow.labels.empty_image", "default": "cover",
+      "options": [{ "value": "cover", "label": "t:slideshow.options.cover" }, { "value": "logo", "label": "t:slideshow.options.logo" }] },
+
+    { "type": "header", "content": "t:slideshow.headers.surface" },
+    { "type": "color_background", "id": "bg", "label": "t:slideshow.labels.background", "default": "" },
+    { "type": "select", "id": "backdrop", "label": "t:slideshow.labels.backdrop", "default": "plain",
+      "options": [{ "value": "plain", "label": "t:slideshow.options.plain" }, { "value": "mesh", "label": "t:slideshow.options.mesh" }] },
+    { "type": "color", "id": "color", "label": "t:slideshow.labels.text_color", "default": "" },
+    { "type": "select", "id": "font", "label": "t:slideshow.labels.font", "default": "theme",
+      "options": [{ "value": "theme", "label": "t:slideshow.options.theme_font" }, { "value": "inter", "label": "t:slideshow.options.inter" }] },
+    { "type": "checkbox", "id": "lines", "label": "t:slideshow.labels.lines", "default": false },
+    { "type": "range", "id": "padding_top", "label": "t:slideshow.labels.padding_top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom", "label": "t:slideshow.labels.padding_bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_top_mobile", "label": "t:slideshow.labels.padding_top_mobile", "info": "t:slideshow.info.zero_same", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "t:slideshow.labels.padding_bottom_mobile", "info": "t:slideshow.info.zero_same", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 0 },
+    { "type": "select", "id": "spacing_top", "label": "t:slideshow.labels.spacing_top", "default": "default",
+      "options": [{ "value": "default", "label": "t:slideshow.options.default" }, { "value": "none", "label": "t:slideshow.options.none" }, { "value": "small", "label": "t:slideshow.options.small" }, { "value": "medium", "label": "t:slideshow.options.medium" }, { "value": "large", "label": "t:slideshow.options.large" }] },
+    { "type": "select", "id": "spacing_bottom", "label": "t:slideshow.labels.spacing_bottom", "default": "default",
+      "options": [{ "value": "default", "label": "t:slideshow.options.default" }, { "value": "none", "label": "t:slideshow.options.none" }, { "value": "small", "label": "t:slideshow.options.small" }, { "value": "medium", "label": "t:slideshow.options.medium" }, { "value": "large", "label": "t:slideshow.options.large" }] },
+
+    { "type": "header", "content": "t:slideshow.headers.stage" },
+    { "type": "paragraph", "content": "t:slideshow.info.stage" },
+    { "type": "select", "id": "ratio", "label": "t:slideshow.labels.ratio", "default": "16/9",
+      "options": [{ "value": "21/9", "label": "21:9" }, { "value": "16/9", "label": "16:9" }, { "value": "3/2", "label": "3:2" }, { "value": "4/3", "label": "4:3" }, { "value": "1/1", "label": "1:1" }] },
+    { "type": "select", "id": "ratio_mobile", "label": "t:slideshow.labels.ratio_mobile", "default": "4/5",
+      "options": [{ "value": "1/1", "label": "1:1" }, { "value": "4/5", "label": "4:5" }, { "value": "3/4", "label": "3:4" }, { "value": "9/16", "label": "9:16" }] },
+    { "type": "range", "id": "min_height", "label": "t:slideshow.labels.min_height", "min": 300, "max": 900, "step": 10, "unit": "px", "default": 520 },
+    { "type": "range", "id": "min_height_mobile", "label": "t:slideshow.labels.min_height_mobile", "min": 300, "max": 900, "step": 10, "unit": "px", "default": 580 },
+    { "type": "range", "id": "max_height", "label": "t:slideshow.labels.max_height", "min": 400, "max": 1200, "step": 10, "unit": "px", "default": 780 },
+    { "type": "select", "id": "caption", "label": "t:slideshow.labels.caption", "default": "bottom",
+      "options": [{ "value": "bottom", "label": "t:slideshow.options.bottom" }, { "value": "middle", "label": "t:slideshow.options.middle" }, { "value": "center", "label": "t:slideshow.options.center" }] },
+    { "type": "select", "id": "motion", "label": "t:slideshow.labels.motion", "default": "rise",
+      "options": [{ "value": "rise", "label": "t:slideshow.options.rise" }, { "value": "rise_slow", "label": "t:slideshow.options.rise_slow" }, { "value": "side", "label": "t:slideshow.options.side" }] },
+
+    { "type": "header", "content": "t:slideshow.headers.pictures" },
+    { "type": "select", "id": "scrim", "label": "t:slideshow.labels.scrim", "default": "glow",
+      "options": [{ "value": "glow", "label": "t:slideshow.options.glow" }, { "value": "bottom_side", "label": "t:slideshow.options.bottom_side" }, { "value": "side", "label": "t:slideshow.options.side_shade" }, { "value": "vignette", "label": "t:slideshow.options.vignette" }, { "value": "none", "label": "t:slideshow.options.none" }] },
+    { "type": "range", "id": "zoom_from", "label": "t:slideshow.labels.zoom_from", "min": 100, "max": 130, "step": 1, "unit": "%", "default": 106 },
+    { "type": "range", "id": "zoom_to", "label": "t:slideshow.labels.zoom_to", "min": 100, "max": 130, "step": 1, "unit": "%", "default": 112 },
+    { "type": "range", "id": "zoom_ms", "label": "t:slideshow.labels.zoom_ms", "min": 0, "max": 12000, "step": 100, "unit": "ms", "default": 7000 },
+    { "type": "select", "id": "zoom_ease", "label": "t:slideshow.labels.zoom_ease", "default": "ease",
+      "options": [{ "value": "ease", "label": "t:slideshow.options.ease" }, { "value": "linear", "label": "t:slideshow.options.linear" }, { "value": "smooth", "label": "t:slideshow.options.smooth" }] },
+    { "type": "range", "id": "fade_ms", "label": "t:slideshow.labels.fade_ms", "min": 0, "max": 3000, "step": 100, "unit": "ms", "default": 1000 },
+    { "type": "select", "id": "fade_ease", "label": "t:slideshow.labels.fade_ease", "default": "ease",
+      "options": [{ "value": "ease", "label": "t:slideshow.options.ease" }, { "value": "linear", "label": "t:slideshow.options.linear" }, { "value": "smooth", "label": "t:slideshow.options.smooth" }, { "value": "swift", "label": "t:slideshow.options.swift" }] },
+    { "type": "checkbox", "id": "grain", "label": "t:slideshow.labels.grain", "default": false },
+    { "type": "checkbox", "id": "vivid", "label": "t:slideshow.labels.vivid", "default": false }
+  ],
+  "presets": [
+    {
+      "name": "t:presets.slider_v1",
+      "settings": { "font": "inter" },
+      "blocks": {
+        "eyebrow": { "type": "slide-eyebrow", "settings": { "look": "chip", "label": "t:content.slideshow.featured" } },
+        "heading": { "type": "slide-heading", "settings": { "font": "grotesk", "size_min": 36, "size_fluid": 54, "size_max": 72, "weight": "600", "line_height": 102, "letter_spacing": -35, "space_below": 18, "shadow": "soft" } },
+        "text": { "type": "slide-text", "settings": { "size_min": 15, "size_fluid": 16, "size_max": 18, "line_height": 165, "color": "rgba(255,255,255,.82)", "space_below": 30, "max_width": 560, "shadow": "soft" } },
+        "buttons": {
+          "type": "slide-buttons",
+          "settings": { "gap": 14, "center": true },
+          "blocks": {
+            "button": { "type": "slide-button", "settings": { "kind": "primary", "fill": "primary", "padding_y": 15, "padding_x": 26, "size": 14, "weight": "700", "spacing": 2, "gap": 10, "shadow": "glow", "shine": "white", "lift": 2, "icon": "arrow" } },
+            "price": { "type": "slide-price", "settings": { "look": "pill" } }
+          },
+          "block_order": ["button", "price"]
+        },
+        "counter": { "type": "slide-counter", "settings": { "look": "row" } },
+        "progress": { "type": "slide-progress", "settings": { "look": "line" } },
+        "dots": { "type": "slide-dots", "settings": { "look": "pills" } },
+        "arrows": { "type": "slide-arrows", "settings": { "look": "inline", "size": 46, "bg": "rgba(255,255,255,.12)", "border": "rgba(255,255,255,.22)", "color": "#fff", "blur": 10, "icon": 13, "hover": "light", "phone_hide": true, "flip_rtl": true } }
+      },
+      "block_order": ["eyebrow", "heading", "text", "buttons", "counter", "progress", "dots", "arrows"]
+    },
+    {
+      "name": "t:presets.slider_v2",
+      "settings": {
+        "layout": "slides", "effect": "fade", "autoplay_ms": 6000, "show_price": false,
+        "button_product_label": "t:content.slideshow.shop_this_product", "button_shop_label": "t:content.slideshow.browse_the_shop",
+        "empty_title": "welcome", "bg": "#000",
+        "ratio": "21/9", "ratio_mobile": "4/5", "min_height": 480, "min_height_mobile": 560, "max_height": 760, "caption": "bottom", "motion": "rise",
+        "scrim": "bottom_side", "zoom_from": 108, "zoom_to": 100, "zoom_ms": 8000, "zoom_ease": "linear", "fade_ms": 1100, "fade_ease": "smooth"
+      },
+      "blocks": {
+        "eyebrow": { "type": "slide-eyebrow", "settings": { "look": "glass", "label": "" } },
+        "heading": { "type": "slide-heading", "settings": { "font": "theme", "size_min": 30, "size_fluid": 52, "size_max": 60, "weight": "800", "line_height": 104, "letter_spacing": -25, "space_below": 16, "shadow": "medium" } },
+        "text": { "type": "slide-text", "settings": { "size_min": 14, "size_fluid": 16, "size_max": 17, "line_height": 160, "color": "rgba(255,255,255,.8)", "space_below": 28, "max_width": 560, "shadow": "medium" } },
+        "buttons": {
+          "type": "slide-buttons",
+          "settings": { "gap": 12, "center": false },
+          "blocks": {
+            "button": { "type": "slide-button", "settings": { "kind": "primary", "fill": "white", "color": "#0a0e1a", "padding_y": 14, "padding_x": 24, "radius": 6, "size": 14, "weight": "700", "spacing": 2, "gap": 10, "shadow": "dark", "shine": "primary", "lift": 2, "nudge": true, "icon": "arrow" } },
+            "story": { "type": "slide-button", "settings": { "kind": "story", "fill": "glass", "bg": "rgba(255,255,255,.08)", "border": "rgba(255,255,255,.2)", "blur": 12, "padding_y": 14, "padding_x": 22, "radius": 6, "size": 14, "weight": "600", "spacing": 0, "gap": 10, "hover_bg": "rgba(255,255,255,.18)", "hover_border": "rgba(255,255,255,.35)", "lift": 2, "icon": "play" } }
+          },
+          "block_order": ["button", "story"]
+        },
+        "counter": { "type": "slide-counter", "settings": { "look": "corner" } },
+        "arrows": { "type": "slide-arrows", "settings": { "look": "side", "size": 54, "size_mobile": 44, "inset": 24, "inset_mobile": 10, "next_inset": 24, "icon": 16, "icon_mobile": 13, "bg": "rgba(0,0,0,.35)", "border": "rgba(255,255,255,.15)", "blur": 14, "phone": "600", "glow": "soft" } },
+        "progress": { "type": "slide-progress", "settings": { "look": "edge", "at": "bottom", "height": 3, "track": "rgba(255,255,255,.08)", "glow": 14, "glow_strength": 70 } },
+        "thumbs": { "type": "slide-thumbs", "settings": { "look": "strip", "numbers": true } }
+      },
+      "block_order": ["counter", "eyebrow", "heading", "text", "buttons", "arrows", "progress", "thumbs"]
+    },
+    {
+      "name": "t:presets.slider_v3",
+      "settings": {
+        "layout": "magazine", "autoplay_ms": 7000,
+        "button_product_label": "t:content.slideshow.discover_the_piece", "button_shop_label": "t:content.slideshow.discover_the_collection",
+        "empty_title": "accent", "empty_button_label": "t:content.slideshow.browse_the_shop", "empty_image": "logo",
+        "bg": "#f6f4ef", "color": "#0a0a0a", "font": "inter", "lines": true,
+        "padding_top": 80, "padding_bottom": 96, "padding_top_mobile": 56, "padding_bottom_mobile": 80
+      },
+      "blocks": {
+        "masthead": { "type": "slide-masthead" },
+        "badge": { "type": "slide-badge", "settings": { "label": "t:content.slideshow.featured" } },
+        "number": { "type": "slide-number" },
+        "price": { "type": "slide-price", "settings": { "look": "quote" } },
+        "eyebrow": { "type": "slide-eyebrow", "settings": { "look": "kicker", "show_store": false, "label": "t:content.slideshow.spotlight", "text": "t:content.slideshow.curated" } },
+        "heading": { "type": "slide-heading", "settings": { "font": "grotesk", "size_min": 40, "size_fluid": 56, "size_max": 76, "weight": "600", "line_height": 100, "letter_spacing": -35, "space_below": 22, "shadow": "none", "color": "#0a0a0a", "accent": "underline" } },
+        "text": { "type": "slide-text", "settings": { "size_min": 16, "size_fluid": 16, "size_max": 16, "line_height": 175, "color": "rgba(15,23,42,.65)", "space_below": 32, "max_width": 460, "shadow": "none" } },
+        "buttons": {
+          "type": "slide-buttons",
+          "settings": { "gap": 28, "space_below": 32, "center": true },
+          "blocks": {
+            "button": { "type": "slide-button", "settings": { "kind": "primary", "fill": "link", "color": "#0a0a0a", "size": 12.5, "weight": "700", "caps": true, "spacing": 18, "gap": 10, "shadow": "none", "shine": "none", "icon": "arrow" } },
+            "story": { "type": "slide-button", "settings": { "kind": "story", "fill": "text", "color": "rgba(15,23,42,.55)", "size": 13.5, "weight": "500", "spacing": 0, "shadow": "none", "shine": "none", "icon": "text_arrow" } }
+          },
+          "block_order": ["button", "story"]
+        },
+        "dots": { "type": "slide-dots", "settings": { "look": "numbers" } },
+        "arrows": { "type": "slide-arrows", "settings": { "look": "inline", "size": 48, "bg": "transparent", "border": "rgba(15,23,42,.18)", "color": "#0a0a0a", "blur": 0, "icon": 13, "hover": "dark", "phone_hide": false, "flip_rtl": false } }
+      },
+      "block_order": ["masthead", "badge", "number", "price", "eyebrow", "heading", "text", "buttons", "dots", "arrows"]
+    },
+    {
+      "name": "t:presets.slider_v4",
+      "settings": {
+        "layout": "slides", "effect": "slide", "autoplay_ms": 7000,
+        "button_product_label": "t:content.slideshow.discover", "button_shop_label": "t:content.slideshow.browse_the_shop",
+        "empty_title": "welcome", "bg": "#06080f",
+        "ratio": "16/9", "ratio_mobile": "4/5", "min_height": 520, "min_height_mobile": 580, "max_height": 780, "caption": "middle", "motion": "side",
+        "scrim": "side", "zoom_from": 115, "zoom_to": 100, "zoom_ms": 1400, "zoom_ease": "smooth", "fade_ms": 900, "fade_ease": "swift"
+      },
+      "blocks": {
+        "progress": { "type": "slide-progress", "settings": { "look": "edge", "at": "top", "height": 2, "track": "rgba(255,255,255,.08)", "glow": 12, "glow_strength": 70 } },
+        "eyebrow": { "type": "slide-eyebrow", "settings": { "look": "line", "label": "t:content.slideshow.featured" } },
+        "heading": { "type": "slide-heading", "settings": { "font": "theme", "size_min": 36, "size_fluid": 60, "size_max": 76, "weight": "900", "line_height": 100, "letter_spacing": -30, "space_below": 20, "shadow": "deep" } },
+        "text": { "type": "slide-text", "settings": { "size_min": 14, "size_fluid": 15, "size_max": 16, "line_height": 165, "color": "rgba(255,255,255,.75)", "space_below": 32, "max_width": 480, "shadow": "none" } },
+        "buttons": {
+          "type": "slide-buttons",
+          "settings": { "gap": 12, "center": false },
+          "blocks": {
+            "button": { "type": "slide-button", "settings": { "kind": "primary", "fill": "white", "color": "#06080f", "padding_y": 16, "padding_x": 28, "radius": 4, "size": 13, "weight": "700", "caps": true, "spacing": 8, "gap": 12, "shadow": "hover_glow", "shine": "none", "hover": "primary", "lift": 2, "icon": "arrow" } },
+            "story": { "type": "slide-button", "settings": { "kind": "story", "fill": "outline", "border": "rgba(255,255,255,.25)", "padding_y": 16, "padding_x": 26, "radius": 4, "size": 13, "weight": "700", "caps": true, "spacing": 8, "gap": 10, "hover_bg": "rgba(255,255,255,.08)", "hover_border": "rgba(255,255,255,.5)", "lift": 0, "icon": "none" } }
+          },
+          "block_order": ["button", "story"]
+        },
+        "price": { "type": "slide-price", "settings": { "look": "foot" } },
+        "arrows": { "type": "slide-arrows", "settings": { "look": "side", "size": 60, "size_mobile": 46, "inset": 32, "inset_mobile": 12, "next_inset": 32, "icon": 16, "icon_mobile": 13, "bg": "rgba(255,255,255,.08)", "border": "rgba(255,255,255,.15)", "blur": 12, "phone": "700", "glow": "strong" } },
+        "dots": { "type": "slide-dots", "settings": { "look": "corner" } }
+      },
+      "block_order": ["progress", "eyebrow", "heading", "text", "buttons", "price", "arrows", "dots"]
+    },
+    {
+      "name": "t:presets.slider_v5",
+      "settings": {
+        "layout": "stack", "autoplay_ms": 6500, "empty_title": "accent", "backdrop": "mesh",
+        "padding_top": 88, "padding_bottom": 100, "padding_top_mobile": 56, "padding_bottom_mobile": 80
+      },
+      "blocks": {
+        "counter": { "type": "slide-counter", "settings": { "look": "shimmer", "place": "copy" } },
+        "eyebrow": { "type": "slide-eyebrow", "settings": { "look": "pill", "label": "t:content.slideshow.featured" } },
+        "heading": { "type": "slide-heading", "settings": { "font": "theme", "size_min": 36, "size_fluid": 62, "size_max": 68, "weight": "900", "line_height": 102, "letter_spacing": -25, "space_below": 20, "shadow": "none", "fill": "fade", "accent": "gradient" } },
+        "text": { "type": "slide-text", "settings": { "size_min": 15, "size_fluid": 17, "size_max": 17, "line_height": 165, "color": "rgba(255,255,255,.65)", "space_below": 32, "max_width": 480, "shadow": "none" } },
+        "buttons": {
+          "type": "slide-buttons",
+          "settings": { "gap": 12, "center": false },
+          "blocks": {
+            "button": { "type": "slide-button", "settings": { "kind": "primary", "fill": "gradient", "padding_y": 14, "padding_x": 26, "size": 14, "weight": "700", "spacing": 2, "gap": 10, "shadow": "gradient", "shine": "none", "lift": 3, "nudge": true, "icon": "arrow" } },
+            "story": { "type": "slide-button", "settings": { "kind": "story", "fill": "glass", "bg": "rgba(255,255,255,.06)", "border": "rgba(255,255,255,.14)", "blur": 10, "padding_y": 14, "padding_x": 24, "size": 14, "weight": "600", "spacing": 0, "gap": 10, "hover_bg": "rgba(255,255,255,.12)", "hover_border": "rgba(255,255,255,.25)", "lift": 3, "icon": "play" } }
+          },
+          "block_order": ["button", "story"]
+        },
+        "price": { "type": "slide-price", "settings": { "look": "tag" } },
+        "arrows": { "type": "slide-arrows", "settings": { "look": "inline", "size": 50, "bg": "rgba(255,255,255,.06)", "border": "rgba(255,255,255,.14)", "color": "#fff", "blur": 12, "icon": 14, "hover": "primary", "phone_hide": false, "flip_rtl": false } }
+      },
+      "block_order": ["counter", "eyebrow", "heading", "text", "buttons", "price", "arrows"]
+    },
+    {
+      "name": "t:presets.slider_v6",
+      "settings": {
+        "layout": "slides", "effect": "fade", "autoplay_ms": 7000, "empty_title": "welcome", "bg": "#06080f",
+        "ratio": "16/9", "ratio_mobile": "3/4", "min_height": 560, "min_height_mobile": 600, "max_height": 820, "caption": "center", "motion": "rise_slow",
+        "scrim": "vignette", "zoom_from": 112, "zoom_to": 100, "zoom_ms": 9000, "zoom_ease": "linear", "fade_ms": 1300, "fade_ease": "smooth", "grain": true, "vivid": true
+      },
+      "blocks": {
+        "counter": { "type": "slide-counter", "settings": { "look": "vertical" } },
+        "progress": { "type": "slide-progress", "settings": { "look": "edge", "at": "bottom", "height": 3, "track": "rgba(255,255,255,.06)", "glow": 14, "glow_strength": 75 } },
+        "eyebrow": { "type": "slide-eyebrow", "settings": { "look": "dot", "label": "t:content.slideshow.featured" } },
+        "heading": { "type": "slide-heading", "settings": { "font": "theme", "size_min": 38, "size_fluid": 70, "size_max": 90, "weight": "900", "line_height": 98, "letter_spacing": -35, "space_below": 22, "max_width": 1000, "shadow": "strong" } },
+        "text": { "type": "slide-text", "settings": { "size_min": 14, "size_fluid": 15, "size_max": 17, "line_height": 165, "color": "rgba(255,255,255,.78)", "space_below": 36, "max_width": 600, "shadow": "medium" } },
+        "buttons": {
+          "type": "slide-buttons",
+          "settings": { "gap": 12, "center": false },
+          "blocks": {
+            "button": { "type": "slide-button", "settings": { "kind": "primary", "fill": "gradient", "padding_y": 16, "padding_x": 30, "radius": 4, "size": 13, "weight": "700", "caps": true, "spacing": 10, "gap": 12, "shadow": "gradient_strong", "shine": "white", "lift": 3, "icon": "arrow" } },
+            "story": { "type": "slide-button", "settings": { "kind": "story", "fill": "glass", "bg": "rgba(255,255,255,.05)", "border": "rgba(255,255,255,.2)", "blur": 14, "padding_y": 16, "padding_x": 28, "radius": 4, "size": 13, "weight": "700", "caps": true, "spacing": 10, "gap": 10, "hover_bg": "rgba(255,255,255,.14)", "hover_border": "rgba(255,255,255,.4)", "lift": 3, "icon": "play" } }
+          },
+          "block_order": ["button", "story"]
+        },
+        "price": { "type": "slide-price", "settings": { "look": "card" } },
+        "arrows": { "type": "slide-arrows", "settings": { "look": "side", "size": 54, "size_mobile": 42, "inset": 24, "inset_mobile": 10, "next_inset": 108, "icon": 14, "icon_mobile": 12, "bg": "rgba(255,255,255,.06)", "border": "rgba(255,255,255,.14)", "blur": 14, "phone": "700", "glow": "none" } },
+        "thumbs": { "type": "slide-thumbs", "settings": { "look": "rail" } }
+      },
+      "block_order": ["counter", "progress", "eyebrow", "heading", "text", "buttons", "price", "arrows", "thumbs"]
+    }
+  ]
+}
+{% endschema %}

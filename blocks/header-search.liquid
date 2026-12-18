@@ -1,0 +1,45 @@
+{%- comment -%}
+  Search: a box (a GET form to the store's search page, « /search?q= », routes.search_url:
+  products and pages; the only kind of form a theme may print on its own) or a magnifier
+  button that opens that page (« Look »). Box: « light » or « dark »; « Fill » takes the free
+  space of the row, « centre » sits in the middle at its own width; hidden on small screens
+  below « Show from ». Hide the block (or remove it) to show no search in the header.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  if b.fill == 'grow'
+    assign style = '--sr-flex:1;--sr-max:' | append: b.max_width | append: 'px'
+  else
+    assign style = '--sr-max:' | append: b.max_width | append: 'px;--sr-width:100%;--sr-margin:auto'
+  endif
+-%}
+{%- if b.look == 'icon' -%}
+<a href="{{ routes.search_url }}" class="icon-btn" aria-label="{{ 'header.search' | t }}"{{ block.jx_attributes }}><i class="fa-solid fa-magnifying-glass"></i></a>
+{%- else -%}
+<form class="search" role="search" action="{{ routes.search_url }}" method="get" data-tone="{{ b.tone }}"{% if b.from != 'all' %} data-from="{{ b.from }}"{% endif %} style="{{ style }}"{{ block.jx_attributes }}>
+  <i class="fa-solid fa-magnifying-glass{% if b.tone == 'dark' %} icn{% endif %}"></i>
+  <input type="search" name="q" placeholder="{{ b.placeholder }}" aria-label="{{ b.placeholder }}" autocomplete="off">
+  {%- if b.submit %}
+  <button type="submit" class="submit" aria-label="{{ 'header.search' | t }}"><i class="fa-solid fa-arrow-right"></i></button>
+  {%- endif %}
+</form>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.header_search",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:labels.search_look", "default": "box",
+      "options": [{ "value": "box", "label": "t:options.search_box" }, { "value": "icon", "label": "t:options.search_icon" }] },
+    { "type": "select", "id": "tone", "label": "t:labels.tone", "default": "light",
+      "options": [{ "value": "light", "label": "t:options.light" }, { "value": "dark", "label": "t:options.dark" }] },
+    { "type": "text", "id": "placeholder", "label": "t:labels.placeholder", "default": "t:content.header.search_placeholder" },
+    { "type": "checkbox", "id": "submit", "label": "t:labels.search_button", "default": false },
+    { "type": "select", "id": "fill", "label": "t:labels.width", "default": "grow",
+      "options": [{ "value": "grow", "label": "t:options.fill" }, { "value": "center", "label": "t:options.center" }] },
+    { "type": "range", "id": "max_width", "label": "t:labels.max_width", "min": 240, "max": 960, "step": 20, "unit": "px", "default": 520 },
+    { "type": "select", "id": "from", "label": "t:labels.show_from", "default": "900",
+      "options": [{ "value": "all", "label": "t:options.every_screen" }, { "value": "761", "label": "t:options.from_761" }, { "value": "900", "label": "t:options.from_900" }] }
+  ]
+}
+{% endschema %}

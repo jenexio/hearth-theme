@@ -1,0 +1,99 @@
+{%- comment -%}
+  Landing page — the bottom: the store's name or logo, its policies (shop.policies: the buyer
+  must find them, with the cookie choices), its contact and the year. A landing has no store
+  menu: « show_shop_link » adds a link to the store. Three arrangements (« layout »), each
+  with its own HTML:
+    simple    one line: the store, the links, the year
+    centered  the same, centred one under the other
+    columns   the store and its words, the contact, the policies; the year under them
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign style = '--lp-base-pt:' | append: s.padding_top | append: 'px;--lp-base-pb:' | append: s.padding_bottom | append: 'px'
+  assign year = 'now' | date: '%Y'
+  comment
+    The logo on a dark footer (tone « dark » or « brand »: white words), as the store's footer does
+    (blocks/footer-logo): automatic draws a logo that can be transparent (PNG, SVG, WebP, GIF) in
+    white and any other (JPG…) on a light plate; or always the plate, always white, or as it is.
+  endcomment
+  assign logo_look = ''
+  if s.show_logo and shop.logo and s.logo_on_dark != 'none'
+    if s.tone == 'dark' or s.tone == 'brand'
+      assign logo_look = s.logo_on_dark | default: 'auto'
+      if logo_look == 'auto'
+        assign ext = shop.logo | image_url | downcase | split: '?' | first | split: '.' | last
+        if ext == 'png' or ext == 'svg' or ext == 'webp' or ext == 'gif'
+          assign logo_look = 'white'
+        else
+          assign logo_look = 'plate'
+        endif
+      endif
+    endif
+  endif
+-%}
+{%- capture brand -%}
+  <a class="lp-footer__brand{% if logo_look != '' %} lp-footer__brand--{{ logo_look }}{% endif %}" href="{{ routes.root_url }}">
+    {%- if s.show_logo and shop.logo %}<img src="{{ shop.logo.src | default: shop.logo }}" alt="{{ shop.name | escape }}" loading="lazy">{% else %}{{ shop.name }}{% endif -%}
+  </a>
+{%- endcapture -%}
+{%- capture links -%}
+  <ul class="lp-footer__links">
+    {%- if s.show_shop_link %}<li><a href="{{ routes.root_url }}">{{ 'landing.visit_store' | t }}</a></li>{% endif -%}
+    {%- for policy in shop.policies %}<li><a href="{{ policy.url }}">{{ policy.title }}</a></li>{% endfor -%}
+    <li><a href="#" data-open-cookie-prefs>{{ 'footer.cookie_settings' | t }}</a></li>
+  </ul>
+{%- endcapture -%}
+{%- capture copy -%}<p class="lp-footer__copy">© {{ year }} {{ shop.name }}. {{ s.note }}</p>{%- endcapture -%}
+<footer class="lp lp-footer" data-layout="{{ s.layout }}" data-tone="{{ s.tone }}" style="{{ style }}"{{ section.jx_attributes }}>
+  <div class="lp-inner">
+    {%- if s.layout == 'columns' -%}
+      <div class="lp-footer__cols">
+        <div>{{ brand }}{% if shop.store_description != blank %}<p class="lp-footer__copy" style="margin-top:10px">{{ shop.store_description | truncate: 180 }}</p>{% endif %}</div>
+        <div>
+          <h3>{{ 'landing.contact' | t }}</h3>
+          <ul class="lp-footer__contact">
+            {%- if shop.phone != blank %}<li><i class="fa-solid fa-phone" aria-hidden="true"></i> <a href="tel:{{ shop.phone | remove: ' ' }}" dir="ltr">{{ shop.phone }}</a></li>{% endif -%}
+            {%- if shop.whatsapp_link != blank %}<li><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> <a href="{{ shop.whatsapp_link }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif -%}
+            {%- if shop.email != blank %}<li><i class="fa-solid fa-envelope" aria-hidden="true"></i> <a href="mailto:{{ shop.email }}">{{ shop.email }}</a></li>{% endif -%}
+          </ul>
+        </div>
+        <div><h3>{{ 'landing.information' | t }}</h3>{{ links }}</div>
+      </div>
+      <div class="lp-footer__bottom">{{ copy }}</div>
+    {%- else -%}
+      <div class="lp-footer__row">{{ brand }}{{ links }}{{ copy }}</div>
+    {%- endif -%}
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "t:landing.names.footer",
+  "jx_category": "landing",
+  "enabled_on": { "templates": ["landing"] },
+  "limit": 1,
+  "settings": [
+    { "type": "select", "id": "layout", "label": "t:landing.labels.layout", "default": "simple",
+      "options": [{ "value": "simple", "label": "t:landing.options.one_line" }, { "value": "centered", "label": "t:landing.options.centered" }, { "value": "columns", "label": "t:base.options.columns" }] },
+    { "type": "select", "id": "tone", "label": "t:landing.labels.tone", "default": "plain",
+      "options": [{ "value": "plain", "label": "t:landing.options.plain" }, { "value": "soft", "label": "t:landing.options.soft" }, { "value": "brand", "label": "t:landing.options.brand" }, { "value": "dark", "label": "t:landing.options.dark" }] },
+    { "type": "header", "content": "t:landing.headers.content" },
+    { "type": "checkbox", "id": "show_logo", "label": "t:landing.labels.show_logo", "default": true },
+    { "type": "select", "id": "logo_on_dark", "label": "t:footer.labels.logo_on_dark", "info": "t:footer.info.logo_on_dark", "default": "auto",
+      "options": [{ "value": "auto", "label": "t:footer.options.logo_auto" }, { "value": "plate", "label": "t:footer.options.light_plate" }, { "value": "white", "label": "t:footer.options.in_white" }, { "value": "none", "label": "t:footer.options.as_it_is" }] },
+    { "type": "checkbox", "id": "show_shop_link", "label": "t:landing.labels.show_shop_link", "default": false },
+    { "type": "text", "id": "note", "label": "t:landing.labels.note" },
+    { "type": "header", "content": "t:base.headers.look" },
+    { "type": "range", "id": "padding_top", "label": "t:base.labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "t:base.labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 36 }
+  ],
+  "presets": [
+    { "name": "t:landing.presets.footer_simple", "settings": { "layout": "simple", "tone": "plain" } },
+    { "name": "t:landing.presets.footer_centered", "settings": { "layout": "centered", "tone": "soft" } },
+    { "name": "t:landing.presets.footer_columns", "settings": { "layout": "columns", "tone": "dark", "show_shop_link": true } },
+    { "name": "t:landing.presets.footer_dark", "settings": { "layout": "simple", "tone": "dark" } },
+    { "name": "t:landing.presets.footer_brand", "settings": { "layout": "centered", "tone": "brand", "show_logo": false } },
+    { "name": "t:landing.presets.footer_store", "settings": { "layout": "columns", "tone": "soft", "show_shop_link": true } }
+  ]
+}
+{% endschema %}

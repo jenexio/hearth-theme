@@ -1,0 +1,40 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-about",
+            "settings": {},
+            "blocks": {
+                "breadcrumb": {
+                    "type": "main-breadcrumb",
+                    "settings": {}
+                },
+                "heading": {
+                    "type": "about-page-heading",
+                    "settings": {}
+                },
+                "text": {
+                    "type": "about-page-text",
+                    "settings": {}
+                },
+                "buttons": {
+                    "type": "about-page-buttons",
+                    "settings": {}
+                },
+                "image": {
+                    "type": "about-page-image",
+                    "settings": {}
+                }
+            },
+            "block_order": [
+                "breadcrumb",
+                "heading",
+                "text",
+                "buttons",
+                "image"
+            ]
+        }
+    },
+    "order": [
+        "main"
+    ]
+}

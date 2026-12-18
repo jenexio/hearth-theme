@@ -1,0 +1,149 @@
+{%- comment -%}
+  A button of a slide. « The slide's button »: to its product (« Shop this product ») or to the
+  shop (« Browse the shop »), the section's two labels; with no slide yet, to the shop with the
+  section's « Button with no slide ». « Our story »: to the About page (not shown with no slide).
+  Its fill: the main colour, white, a gradient, glass, an outline, an underlined link, a quiet
+  link. Under the mouse it rises (« lift », px); « main colour »: it takes the main colour.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign slide = closest.slide
+  assign show = true
+  if b.kind == 'story' and slide == nil
+    assign show = false
+  endif
+  if b.kind == 'story'
+    assign url = routes.about_url
+    assign label = b.label
+  elsif slide
+    assign url = slide.url
+    if slide.product
+      assign label = section.settings.button_product_label
+    else
+      assign label = section.settings.button_shop_label
+    endif
+    comment
+      A slide of the section's own (a « slide-item » block) may name its button's words.
+    endcomment
+    if slide.button_label != blank
+      assign label = slide.button_label
+    endif
+  else
+    assign url = routes.collections_url
+    assign label = section.settings.empty_button_label
+  endif
+
+  assign class = 'btn-primary'
+  if b.kind == 'story'
+    assign class = 'btn-ghost'
+  endif
+  if b.fill == 'link'
+    assign class = 'link-primary'
+  elsif b.fill == 'text'
+    assign class = 'link-ghost'
+  endif
+
+  comment
+    No letter spacing is « normal » (not « 0em »: the old buttons without one).
+  endcomment
+  assign ls = 'normal'
+  if b.spacing > 0
+    assign ls = b.spacing | divided_by: 100.0 | append: 'em'
+  endif
+  assign style = '--b-fs:' | append: b.size | append: 'px;--b-fw:' | append: b.weight | append: ';--b-ls:' | append: ls | append: ';--b-gap:' | append: b.gap | append: 'px'
+  unless b.fill == 'link' or b.fill == 'text'
+    assign style = style | append: ';--b-py:' | append: b.padding_y | append: 'px;--b-px:' | append: b.padding_x | append: 'px;--b-r:' | append: b.radius | append: 'px;--b-lift:' | append: b.lift | append: 'px'
+  endunless
+  if b.color != blank
+    assign style = style | append: ';--b-color:' | append: b.color
+  endif
+  comment
+    A glass button reads its background; any other fill takes the seller's background as it is.
+  endcomment
+  assign own_fill = false
+  if b.fill == 'glass' or b.fill == 'outline'
+    assign own_fill = true
+  endif
+  if b.bg != blank
+    if b.fill == 'glass'
+      assign style = style | append: ';--b-bg:' | append: b.bg
+    else
+      assign style = style | append: ';background:' | append: b.bg
+    endif
+  endif
+  if b.border != blank
+    assign style = style | append: ';--b-border:' | append: b.border
+  endif
+  if b.blur > 0
+    assign style = style | append: ';--b-blur:' | append: b.blur | append: 'px'
+  endif
+  if b.hover_bg != blank
+    assign style = style | append: ';--b-hover-bg:' | append: b.hover_bg
+  endif
+  if b.hover_border != blank
+    assign style = style | append: ';--b-hover-border:' | append: b.hover_border
+  endif
+  if b.hover_color != blank
+    assign style = style | append: ';--b-hover-color:' | append: b.hover_color
+  endif
+-%}
+{%- if show -%}
+  {%- capture ty %}{% render 'slide-type', b: b %}{% endcapture -%}
+  <a href="{{ url }}" class="{{ class }}" data-fill="{{ b.fill }}" style="{{ style }};{{ ty }}"
+    {%- if b.caps %} data-caps{% endif %}
+    {%- if b.shadow != 'none' %} data-shadow="{{ b.shadow }}"{% endif %}
+    {%- if b.shine != 'none' %} data-shine="{{ b.shine }}"{% endif %}
+    {%- if b.hover == 'primary' %} data-hover="primary"{% endif %}
+    {%- if b.nudge %} data-nudge{% endif %}
+    {%- if b.hover_color != blank %} data-b-hover-color{% endif %}
+    {%- if b.hover_bg != blank and own_fill == false %} data-b-hover-bg{% endif %}
+    {%- if b.t_size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>
+    {%- case b.icon -%}
+      {%- when 'play' -%}<i class="fa-solid fa-circle-play"></i><span>{{ label }}</span>
+      {%- when 'arrow' -%}<span>{{ label }}</span><i class="fa-solid fa-arrow-right"></i>
+      {%- when 'text_arrow' -%}{{ label }} →
+      {%- else -%}<span>{{ label }}</span>
+    {%- endcase -%}
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.button",
+  "settings": [
+    { "type": "select", "id": "kind", "label": "t:slideshow.labels.kind", "default": "primary",
+      "options": [{ "value": "primary", "label": "t:slideshow.options.slide_button" }, { "value": "story", "label": "t:slideshow.options.story" }] },
+    { "type": "text", "id": "label", "label": "t:slideshow.labels.story_label", "info": "t:slideshow.info.story_label", "default": "t:content.slideshow.our_story" },
+    { "type": "select", "id": "fill", "label": "t:slideshow.labels.fill", "default": "primary",
+      "options": [{ "value": "primary", "label": "t:slideshow.options.main_colour" }, { "value": "white", "label": "t:slideshow.options.white" }, { "value": "gradient", "label": "t:slideshow.options.gradient" }, { "value": "glass", "label": "t:slideshow.options.glass" }, { "value": "outline", "label": "t:slideshow.options.outline" }, { "value": "link", "label": "t:slideshow.options.link" }, { "value": "text", "label": "t:slideshow.options.quiet_link" }] },
+    { "type": "select", "id": "icon", "label": "t:slideshow.labels.icon", "default": "arrow",
+      "options": [{ "value": "arrow", "label": "t:slideshow.options.arrow" }, { "value": "play", "label": "t:slideshow.options.play" }, { "value": "text_arrow", "label": "t:slideshow.options.text_arrow" }, { "value": "none", "label": "t:slideshow.options.none" }] },
+    { "type": "color", "id": "color", "label": "t:slideshow.labels.text_color", "default": "" },
+    { "type": "color", "id": "bg", "label": "t:slideshow.labels.background", "default": "" },
+    { "type": "color", "id": "border", "label": "t:slideshow.labels.border_color", "default": "" },
+    { "type": "range", "id": "blur", "label": "t:slideshow.labels.blur", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_y", "label": "t:slideshow.labels.padding_y", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "padding_x", "label": "t:slideshow.labels.padding_x", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 26 },
+    { "type": "range", "id": "radius", "label": "t:slideshow.labels.radius", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 8, "jx_follows": "button_radius" },
+    { "type": "range", "id": "size", "label": "t:slideshow.labels.text_size", "min": 10, "max": 24, "step": 0.5, "unit": "px", "default": 14 },
+    { "type": "select", "id": "weight", "label": "t:slideshow.labels.weight", "default": "700",
+      "options": [{ "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }] },
+    { "type": "checkbox", "id": "caps", "label": "t:slideshow.labels.caps", "default": false },
+    { "type": "range", "id": "spacing", "label": "t:slideshow.labels.letter_spacing_pct", "min": 0, "max": 30, "step": 1, "default": 2 },
+    { "type": "range", "id": "gap", "label": "t:slideshow.labels.icon_gap", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 10 },
+    { "type": "select", "id": "shadow", "label": "t:slideshow.labels.shadow", "default": "none",
+      "options": [{ "value": "none", "label": "t:slideshow.options.none" }, { "value": "glow", "label": "t:slideshow.options.glow_main" }, { "value": "dark", "label": "t:slideshow.options.dark" }, { "value": "gradient", "label": "t:slideshow.options.gradient_glow" }, { "value": "gradient_strong", "label": "t:slideshow.options.gradient_glow_strong" }, { "value": "hover_glow", "label": "t:slideshow.options.hover_glow" }] },
+    { "type": "select", "id": "shine", "label": "t:slideshow.labels.shine", "default": "none",
+      "options": [{ "value": "none", "label": "t:slideshow.options.none" }, { "value": "white", "label": "t:slideshow.options.white" }, { "value": "primary", "label": "t:slideshow.options.main_colour" }] },
+    { "type": "range", "id": "lift", "label": "t:slideshow.labels.lift", "min": 0, "max": 8, "step": 1, "unit": "px", "default": 2 },
+    { "type": "select", "id": "hover", "label": "t:slideshow.labels.hover", "default": "lift",
+      "options": [{ "value": "lift", "label": "t:slideshow.options.lift" }, { "value": "primary", "label": "t:slideshow.options.main_colour" }] },
+    { "type": "checkbox", "id": "nudge", "label": "t:slideshow.labels.nudge", "default": false },
+    { "type": "color", "id": "hover_bg", "label": "t:slideshow.labels.hover_background", "default": "" },
+    { "type": "color", "id": "hover_border", "label": "t:slideshow.labels.hover_border", "default": "" },
+    { "type": "color", "id": "hover_color", "label": "t:slideshow.labels.hover_color", "default": "" },
+    { "type": "header", "content": "t:slideshow.headers.typography" },
+    { "type": "range", "id": "t_size_mobile", "label": "t:slideshow.labels.t_size_mobile", "info": "t:slideshow.info.zero_same", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 }
+  ]
+}
+{% endschema %}

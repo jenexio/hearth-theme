@@ -1,0 +1,35 @@
+{%- comment -%}
+  The small line above the testimonials' title (« Reviews »). Looks: plain capitals in the main
+  colour, or a glass label with a dot (the dark spotlight). Zone « head ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'head'
+    assign show = false
+  endif
+  if b.text == blank
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  <span class="eyebrow"{% if b.look == 'glass' %} data-look="glass"{% endif %} style="--e-mb:{{ b.space_below }}px;{% render 'slide-type', b: b %}"{% if b.t_size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>{{ b.text }}</span>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.eyebrow",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:testimonials.labels.words", "default": "t:content.testimonials.reviews" },
+    { "type": "select", "id": "look", "label": "t:testimonials.labels.look", "default": "plain",
+      "options": [{ "value": "plain", "label": "t:testimonials.options.plain_caps" }, { "value": "glass", "label": "t:testimonials.options.glass_dot" }] },
+    { "type": "range", "id": "space_below", "label": "t:testimonials.labels.space_below", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 10 },
+    { "type": "header", "content": "t:testimonials.headers.typography" },
+    { "type": "range", "id": "t_size", "label": "t:testimonials.labels.size", "info": "t:testimonials.info.zero_own", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "t_size_mobile", "label": "t:testimonials.labels.size_mobile", "info": "t:testimonials.info.zero_own", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:testimonials.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:testimonials.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }] },
+    { "type": "color", "id": "t_color", "label": "t:testimonials.labels.text_color", "default": "" }
+  ]
+}
+{% endschema %}

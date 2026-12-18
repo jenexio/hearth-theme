@@ -1,0 +1,169 @@
+{%- comment -%}
+  A list of links. « Source »:
+    menu        a menu of the store (Online store → Navigation); no menu chosen = the
+                main pages below (« Pages without a menu »)
+    pages       the main pages: « Pages without a menu »
+    shop        Home, All products, then the first categories (« Number of categories »)
+    categories  the store's visible categories, in the shop's own order (0 = all)
+    account     the cart and the customer's account (signed in: account, orders…;
+                else sign in, create an account…); only the cart when the store takes
+                guests only (Settings → Customers)
+  « In a column » takes the look of the footer's « Column links » (its section
+  settings); « in a line » (the bottom bar) has its own size and colours below.
+  .links / .blinks / .bottom-links are the old footers' class names.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign ss = section.settings
+  assign marker = ss.link_marker
+  assign source = b.source
+  if source == 'menu' and b.menu == blank
+    assign source = 'pages'
+  endif
+
+  comment
+    Every link but a menu's is one « title|address » entry (entries split by « ;; »),
+    so the column and the line print them the same way.
+  endcomment
+  assign entries = ''
+  case source
+    when 'pages'
+      case b.pages
+        when 'home_about_shop_contact'
+          assign entries = 'footer.home' | t | append: '|' | append: routes.root_url | append: ';;'
+          assign entry = 'footer.about' | t | append: '|' | append: routes.about_url | append: ';;'
+          assign entries = entries | append: entry
+          assign entry = 'footer.products' | t | append: '|' | append: routes.collections_url | append: ';;'
+          assign entries = entries | append: entry
+          assign entry = 'footer.contact' | t | append: '|' | append: routes.contact_url
+          assign entries = entries | append: entry
+        when 'about_shop_contact'
+          assign entries = 'footer.about' | t | append: '|' | append: routes.about_url | append: ';;'
+          assign entry = 'footer.products' | t | append: '|' | append: routes.collections_url | append: ';;'
+          assign entries = entries | append: entry
+          assign entry = 'footer.contact' | t | append: '|' | append: routes.contact_url
+          assign entries = entries | append: entry
+        when 'about_contact'
+          assign entries = 'footer.about' | t | append: '|' | append: routes.about_url | append: ';;'
+          assign entry = 'footer.contact' | t | append: '|' | append: routes.contact_url
+          assign entries = entries | append: entry
+        when 'help'
+          comment
+            « Shipping » and « Returns » lead to the about page, as in the old mega footer
+            (a menu of the store's own pages is the way to link the policies themselves).
+          endcomment
+          assign entries = 'footer.about_us' | t | append: '|' | append: routes.about_url | append: ';;'
+          assign entry = 'footer.contact' | t | append: '|' | append: routes.contact_url | append: ';;'
+          assign entries = entries | append: entry
+          assign entry = 'footer.shipping' | t | append: '|' | append: routes.about_url | append: ';;'
+          assign entries = entries | append: entry
+          assign entry = 'footer.returns' | t | append: '|' | append: routes.about_url
+          assign entries = entries | append: entry
+        else
+          assign entries = 'footer.about_us' | t | append: '|' | append: routes.about_url | append: ';;'
+          assign entry = 'footer.contact' | t | append: '|' | append: routes.contact_url
+          assign entries = entries | append: entry
+      endcase
+    when 'shop', 'categories'
+      if source == 'shop'
+        assign entries = 'footer.home' | t | append: '|' | append: routes.root_url | append: ';;'
+        assign entry = 'footer.all_products' | t | append: '|' | append: routes.collections_url | append: ';;'
+        assign entries = entries | append: entry
+      endif
+      assign shown = 0
+      for pair in collections
+        if pair[0] == 'all'
+          continue
+        endif
+        if b.limit > 0 and shown >= b.limit
+          break
+        endif
+        assign shown = shown | plus: 1
+        assign entry = pair[1].title | replace: '|', '/' | append: '|' | append: pair[1].url | append: ';;'
+        assign entries = entries | append: entry
+      endfor
+      assign entries = entries | remove_last: ';;'
+    when 'account'
+      assign entries = 'footer.my_cart' | t | append: '|' | append: routes.cart_url
+      if shop.customer_accounts_enabled
+        if customer
+          assign entry = 'footer.my_account' | t | prepend: ';;' | append: '|' | append: routes.account_url
+          assign entries = entries | append: entry
+          assign entry = 'footer.my_orders' | t | prepend: ';;' | append: '|' | append: routes.account_orders_url
+          assign entries = entries | append: entry
+          if b.account == 'full'
+            assign entry = 'footer.my_downloads' | t | prepend: ';;' | append: '|' | append: routes.account_downloads_url
+            assign entries = entries | append: entry
+            assign entry = 'footer.my_addresses' | t | prepend: ';;' | append: '|' | append: routes.account_addresses_url
+            assign entries = entries | append: entry
+          endif
+        else
+          assign entry = 'footer.sign_in' | t | prepend: ';;' | append: '|' | append: routes.account_login_url
+          assign entries = entries | append: entry
+          if shop.customer_registration_enabled
+            assign entry = 'footer.create_account' | t | prepend: ';;' | append: '|' | append: routes.account_register_url
+            assign entries = entries | append: entry
+          endif
+          if b.account == 'full'
+            assign entry = 'footer.reset_password' | t | prepend: ';;' | append: '|' | append: routes.account_recover_url
+            assign entries = entries | append: entry
+          endif
+        endif
+      endif
+  endcase
+  assign list = entries | split: ';;'
+-%}
+{%- if b.layout == 'inline' -%}
+  <div class="ftr-inline blinks bottom-links" style="--il-size:{{ b.inline_size }}px;--il-color:{{ b.inline_color }};--il-hover:{{ b.inline_hover }};--il-gap:{{ b.inline_gap }}px"{{ block.jx_attributes }}>
+    {%- if source == 'menu' -%}
+      {%- for link in b.menu.links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- endfor -%}
+    {%- else -%}
+      {%- for item in list -%}
+        {%- assign parts = item | split: '|' -%}<a href="{{ parts[1] }}">{{ parts[0] }}</a>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+{%- else -%}
+  {%- capture before -%}{%- if marker == 'icon' -%}<i class="fa-solid fa-chevron-right"></i>{%- endif -%}{%- endcapture -%}
+  <ul class="ftr-links links"{% if marker != 'none' %} data-marker="{{ marker }}"{% endif %}{{ block.jx_attributes }}>
+    {%- if source == 'menu' -%}
+      {%- for link in b.menu.links -%}
+        <li><a href="{{ link.url }}">{{ before }}{{ link.title }}</a></li>
+        {%- for child in link.links -%}
+          <li class="jx-menu-sub"><a href="{{ child.url }}">{{ before }}{{ child.title }}</a></li>
+        {%- endfor -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for item in list -%}
+        {%- assign parts = item | split: '|' -%}
+        <li><a href="{{ parts[1] }}">{{ before }}{{ parts[0] }}</a></li>
+      {%- endfor -%}
+    {%- endif -%}
+  </ul>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.footer_links",
+  "settings": [
+    { "type": "select", "id": "source", "label": "t:footer.labels.links_source", "default": "menu",
+      "options": [{ "value": "menu", "label": "t:footer.options.a_menu" }, { "value": "pages", "label": "t:footer.options.main_pages" }, { "value": "shop", "label": "t:footer.options.shop_and_categories" },
+                  { "value": "categories", "label": "t:footer.options.categories" }, { "value": "account", "label": "t:footer.options.customer_account" }] },
+    { "type": "link_list", "id": "menu", "label": "t:labels.menu", "default": "" },
+    { "type": "select", "id": "pages", "label": "t:footer.labels.pages_without_menu", "default": "about_us_contact",
+      "options": [{ "value": "about_us_contact", "label": "t:footer.options.pages_about_us_contact" }, { "value": "about_contact", "label": "t:footer.options.pages_about_contact" },
+                  { "value": "about_shop_contact", "label": "t:footer.options.pages_about_shop_contact" }, { "value": "home_about_shop_contact", "label": "t:footer.options.pages_home_about_shop_contact" },
+                  { "value": "help", "label": "t:footer.options.pages_help" }] },
+    { "type": "range", "id": "limit", "label": "t:footer.labels.categories_number", "info": "t:footer.info.zero_all", "min": 0, "max": 50, "step": 1, "default": 4 },
+    { "type": "select", "id": "account", "label": "t:footer.labels.account_links", "default": "full",
+      "options": [{ "value": "full", "label": "t:footer.options.account_full" }, { "value": "short", "label": "t:footer.options.account_short" }] },
+    { "type": "select", "id": "layout", "label": "t:labels.layout", "default": "list",
+      "options": [{ "value": "list", "label": "t:footer.options.in_a_column" }, { "value": "inline", "label": "t:options.in_a_line" }] },
+    { "type": "header", "content": "t:footer.headers.links_in_line" },
+    { "type": "range", "id": "inline_size", "label": "t:labels.link_size", "min": 10, "max": 18, "step": 0.5, "unit": "px", "default": 12.5 },
+    { "type": "color", "id": "inline_color", "label": "t:labels.link_color", "default": "#aaa" },
+    { "type": "color", "id": "inline_hover", "label": "t:labels.hover_color", "default": "var(--primary,#2563eb)" },
+    { "type": "range", "id": "inline_gap", "label": "t:labels.gap", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 }
+  ]
+}
+{% endschema %}

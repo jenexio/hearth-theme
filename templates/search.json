@@ -1,0 +1,87 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-search",
+            "settings": [],
+            "blocks": {
+                "breadcrumb": {
+                    "type": "main-breadcrumb",
+                    "settings": []
+                },
+                "title": {
+                    "type": "search-title",
+                    "settings": []
+                },
+                "form": {
+                    "type": "search-form",
+                    "settings": []
+                },
+                "count": {
+                    "type": "search-count",
+                    "settings": []
+                },
+                "pages": {
+                    "type": "search-pages",
+                    "settings": []
+                },
+                "results": {
+                    "type": "search-results",
+                    "settings": []
+                }
+            },
+            "block_order": [
+                "breadcrumb",
+                "title",
+                "form",
+                "count",
+                "pages",
+                "results"
+            ]
+        },
+        "highlights": {
+            "type": "highlights",
+            "settings": {
+                "location": "search",
+                "bg": "#fbf6ee",
+                "color": "#3a2a17",
+                "title_color": "#3a2a17"
+            },
+            "blocks": {
+                "highlight_1": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 1
+                    }
+                },
+                "highlight_2": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 2
+                    }
+                },
+                "highlight_3": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 3
+                    }
+                },
+                "highlight_4": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 4
+                    }
+                }
+            },
+            "block_order": [
+                "highlight_1",
+                "highlight_2",
+                "highlight_3",
+                "highlight_4"
+            ]
+        }
+    },
+    "order": [
+        "main",
+        "highlights"
+    ]
+}

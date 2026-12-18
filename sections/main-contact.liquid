@@ -1,0 +1,75 @@
+{%- comment -%}
+  The contact page of the Default theme (the Twig page public/pages/contact.html.twig): the hero
+  (small line, title, introduction), the platform's contact form, the contact card (its title and
+  line, the e-mail, phone, WhatsApp and address rows, the social links), the opening hours and the
+  map, as blocks in the seller's order (« Pages as blocks »). Consecutive blocks of one zone share
+  its boxes (snippets/main-zones.liquid): the hero, the overlapping card grid, its aside column, the
+  contact card, its list; so the default order draws the page as it always was.
+  Behaviour = the platform: the form is {% form 'contact' %} (its fields, action and token are the
+  platform's; it checks everything again).
+{%- endcomment -%}
+{%- assign prev = '' -%}
+<div data-main="contact"{{ section.jx_attributes }}>
+{%- for b in section.blocks -%}
+  {%- if b.disabled -%}{%- continue -%}{%- endif -%}
+  {%- case b.type -%}
+    {%- when 'contact-eyebrow', 'contact-title', 'contact-intro' -%}{%- assign zone = 'hero' -%}
+    {%- when 'contact-form' -%}{%- assign zone = 'wrap/grid/main' -%}
+    {%- when 'contact-info', 'contact-socials' -%}{%- assign zone = 'wrap/grid/aside/card' -%}
+    {%- when 'contact-email', 'contact-phone', 'contact-whatsapp', 'contact-address' -%}{%- assign zone = 'wrap/grid/aside/card/list' -%}
+    {%- when 'contact-hours' -%}{%- assign zone = 'wrap/grid/aside' -%}
+    {%- else -%}{%- assign zone = 'wrap/bottom' -%}
+  {%- endcase -%}
+  {%- render 'main-zones', page: 'contact', from: prev, to: zone -%}
+  {%- content_for 'block', type: b.type, id: b.id -%}
+  {%- assign prev = zone -%}
+{%- endfor -%}
+{%- render 'main-zones', page: 'contact', from: prev, to: '' -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:main.names.main_contact",
+  "jx_category": "page",
+  "max_blocks": 12,
+  "blocks": [
+    {
+      "type": "contact-eyebrow"
+    },
+    {
+      "type": "contact-title"
+    },
+    {
+      "type": "contact-intro"
+    },
+    {
+      "type": "contact-form"
+    },
+    {
+      "type": "contact-info"
+    },
+    {
+      "type": "contact-email"
+    },
+    {
+      "type": "contact-phone"
+    },
+    {
+      "type": "contact-whatsapp"
+    },
+    {
+      "type": "contact-address"
+    },
+    {
+      "type": "contact-socials"
+    },
+    {
+      "type": "contact-hours"
+    },
+    {
+      "type": "contact-map"
+    }
+  ],
+  "settings": []
+}
+{% endschema %}

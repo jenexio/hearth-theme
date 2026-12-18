@@ -1,0 +1,72 @@
+{%- comment -%}
+  One fact of an « about-stats » block: the number of the store's categories or products (« 3+ »;
+  nothing when it is 0), or the seller's own value and label (« Quality first »). « look » is the
+  look of the facts around it (given by about-stats): its two texts in the old order and classes
+  (.stat › .n + .l, .meta-item › .l + .v, or with an icon first).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign count = nil
+  case b.source
+    when 'categories'
+      assign count = shop.collections_count
+    when 'products'
+      assign count = shop.products_count
+  endcase
+  assign show = true
+  if count != nil and count < 1
+    assign show = false
+  endif
+  if count == nil and b.value == blank
+    assign show = false
+  endif
+  case b.icon
+    when 'shop'
+      assign icon = 'fa-shop'
+    when 'shield'
+      assign icon = 'fa-shield-halved'
+    when 'returns'
+      assign icon = 'fa-rotate-left'
+    when 'truck'
+      assign icon = 'fa-truck-fast'
+    when 'star'
+      assign icon = 'fa-star'
+    else
+      assign icon = ''
+  endcase
+-%}
+{%- if show -%}
+  {%- case look -%}
+    {%- when 'meta' -%}
+      <div class="meta-item"{{ block.jx_attributes }}>
+        <div class="l">{{ b.label }}</div>
+        <div class="v">{% if count != nil %}{{ count }}+{% else %}{{ b.value }}{% endif %}</div>
+      </div>
+    {%- when 'meta_icons' -%}
+      <div class="meta-item"{{ block.jx_attributes }}>
+        {%- if icon != blank %}<i class="fa-solid {{ icon }}"></i>{% endif -%}
+        <div class="v">{% if count != nil %}{{ count }}+{% else %}{{ b.value }}{% endif %}</div>
+        <div class="l">{{ b.label }}</div>
+      </div>
+    {%- else -%}
+      <div class="stat"{{ block.jx_attributes }}>
+        {%- if icon != blank and look == 'tiles' %}<div class="ic"><i class="fa-solid {{ icon }}"></i></div>{% endif -%}
+        <div class="n">{% if count != nil %}{{ count }}<span>+</span>{% else %}{{ b.value }}{% endif %}</div>
+        <div class="l">{{ b.label }}</div>
+      </div>
+  {%- endcase -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.stat",
+  "settings": [
+    { "type": "select", "id": "source", "label": "t:about.labels.source", "default": "categories",
+      "options": [{ "value": "categories", "label": "t:about.options.categories_count" }, { "value": "products", "label": "t:about.options.products_count" }, { "value": "own", "label": "t:about.options.own_value" }] },
+    { "type": "text", "id": "value", "label": "t:about.labels.value", "info": "t:about.info.own_value", "default": "" },
+    { "type": "text", "id": "label", "label": "t:about.labels.label", "default": "t:content.about.categories" },
+    { "type": "select", "id": "icon", "label": "t:about.labels.icon", "default": "none",
+      "options": [{ "value": "none", "label": "t:about.options.none" }, { "value": "shop", "label": "t:about.options.icon_shop" }, { "value": "shield", "label": "t:about.options.icon_shield" }, { "value": "returns", "label": "t:about.options.icon_returns" }, { "value": "truck", "label": "t:about.options.icon_truck" }, { "value": "star", "label": "t:about.options.icon_star" }] }
+  ]
+}
+{% endschema %}

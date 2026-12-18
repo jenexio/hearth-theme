@@ -1,0 +1,40 @@
+{%- comment -%}
+  How long the shown slide stays: a line that fills in the section's « Time per slide ». The
+  platform starts it again on every change (data-jx-run) and pauses it under the mouse.
+  Looks: a line in the row of controls (line), a thin bar along the top or the bottom edge of
+  the picture (edge). Zone « controls ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'controls'
+    assign show = false
+  endif
+  if shop.slides.size == 0
+    assign show = false
+  endif
+  assign strength = b.glow_strength | divided_by: 100.0
+-%}
+{%- if show -%}
+  {%- if b.look == 'edge' -%}
+    <div class="progress" data-at="{{ b.at }}" style="--p-h:{{ b.height }}px;--p-track:{{ b.track }};--p-glow:{{ b.glow }}px;--p-glow-a:{{ strength }}"{{ block.jx_attributes }}><i data-jx-slide-progress data-jx-run></i></div>
+  {%- else -%}
+    <span class="track" data-progress="line"{{ block.jx_attributes }}><span class="bar" data-jx-slide-progress data-jx-run></span></span>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.progress",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "line",
+      "options": [{ "value": "line", "label": "t:slideshow.options.progress_line" }, { "value": "edge", "label": "t:slideshow.options.progress_edge" }] },
+    { "type": "select", "id": "at", "label": "t:slideshow.labels.edge", "default": "bottom",
+      "options": [{ "value": "top", "label": "t:slideshow.options.top" }, { "value": "bottom", "label": "t:slideshow.options.bottom" }] },
+    { "type": "range", "id": "height", "label": "t:slideshow.labels.height", "min": 1, "max": 8, "step": 1, "unit": "px", "default": 3 },
+    { "type": "color", "id": "track", "label": "t:slideshow.labels.track", "default": "rgba(255,255,255,.08)" },
+    { "type": "range", "id": "glow", "label": "t:slideshow.labels.glow", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "glow_strength", "label": "t:slideshow.labels.glow_strength", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 70 }
+  ]
+}
+{% endschema %}

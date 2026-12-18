@@ -1,0 +1,45 @@
+{%- comment -%}
+  A page the seller wrote (Online store → Pages: « Delivery », « Size guide »…; the Twig page
+  public/pages/page.html.twig): its breadcrumb, title, a picture of this layout, its text, as blocks
+  in the seller's order (« Pages as blocks »); the title, picture and text share the article box when
+  they follow each other (snippets/main-zones.liquid). Every custom page uses « page », or its own
+  template « page.<handle> » when it has one.
+{%- endcomment -%}
+{{ 'section-main-page.css' | asset_url | stylesheet_tag }}
+{%- assign prev = '' -%}
+<div class="t-container t-page"{{ section.jx_attributes }}>
+{%- for b in section.blocks -%}
+  {%- if b.disabled -%}{%- continue -%}{%- endif -%}
+  {%- if b.type == 'main-breadcrumb' -%}{%- assign zone = 'head' -%}{%- else -%}{%- assign zone = 'article' -%}{%- endif -%}
+  {%- render 'main-zones', page: 'page', from: prev, to: zone -%}
+  {%- content_for 'block', type: b.type, id: b.id, label: page.title -%}
+  {%- assign prev = zone -%}
+{%- endfor -%}
+{%- render 'main-zones', page: 'page', from: prev, to: '' -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:main.names.main_page",
+  "jx_category": "page",
+  "max_blocks": 8,
+  "blocks": [
+    {
+      "type": "main-breadcrumb"
+    },
+    {
+      "type": "page-title"
+    },
+    {
+      "type": "page-image"
+    },
+    {
+      "type": "page-content"
+    },
+    {
+      "type": "@extension"
+    }
+  ],
+  "settings": []
+}
+{% endschema %}

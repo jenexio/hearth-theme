@@ -1,0 +1,20 @@
+{%- comment -%}
+  « My Downloads » for a buyer without an account: hidden until the platform finds
+  purchases kept in this browser (it removes « hidden »). A round button or a text link.
+{%- endcomment -%}
+{%- assign url = routes.downloads_url | default: routes.account_url -%}
+{%- if block.settings.style == 'text' -%}
+  <a href="{{ url }}" data-downloads-link hidden{{ block.jx_attributes }}><i class="fa-solid fa-download"></i> {{ 'header.my_downloads' | t }}</a>
+{%- else -%}
+  <a href="{{ url }}" class="icon-btn" aria-label="{{ 'header.my_downloads' | t }}" title="{{ 'header.my_downloads' | t }}" data-downloads-link hidden{{ block.jx_attributes }}><i class="fa-solid fa-download"></i></a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.header_downloads",
+  "settings": [
+    { "type": "select", "id": "style", "label": "t:labels.style", "default": "icon",
+      "options": [{ "value": "icon", "label": "t:options.icon" }, { "value": "text", "label": "t:options.text" }] }
+  ]
+}
+{% endschema %}

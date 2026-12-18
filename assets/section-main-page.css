@@ -1,0 +1,7 @@
+.t-cpage { max-width: 780px; margin: 0 auto var(--space-10, 64px); }
+.t-cpage__title { margin-bottom: var(--space-6, 32px); }
+.t-cpage__body { font-size: 16px; line-height: 1.75; overflow-wrap: anywhere; }
+.t-cpage__body img { max-width: 100%; height: auto; border-radius: var(--radius, 8px); }
+.t-cpage__body h2, .t-cpage__body h3 { margin: 1.6em 0 .6em; }
+.t-cpage__body ul, .t-cpage__body ol { padding-inline-start: 1.4em; }
+.t-cpage__body a { text-decoration: underline; text-underline-offset: 3px; }

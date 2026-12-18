@@ -1,0 +1,32 @@
+{%- comment -%}
+  The buttons of a slide, side by side: its own blocks (the slide's button, the « Our story »
+  link, the price). Zone « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign class = 'cta'
+  if section.settings.layout == 'slides'
+    assign class = 'cap-cta'
+  endif
+-%}
+{%- if show -%}
+  <div class="{{ class }}" style="--g-gap:{{ b.gap }}px;--g-mb:{{ b.space_below }}px"{% if b.center %} data-center{% endif %}{{ block.jx_attributes }}>
+    {%- content_for 'blocks' -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.buttons",
+  "blocks": [{ "type": "slide-button" }, { "type": "slide-price" }],
+  "settings": [
+    { "type": "range", "id": "gap", "label": "t:slideshow.labels.gap", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "space_below", "label": "t:slideshow.labels.space_below", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "center", "label": "t:slideshow.labels.center_items", "default": true }
+  ]
+}
+{% endschema %}

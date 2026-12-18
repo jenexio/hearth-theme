@@ -1,0 +1,60 @@
+{%- comment -%}
+  The customer's account. « Menu »: a round button; signed in, it opens a menu (name,
+  dashboard, orders, downloads, profile, sign out), else it is the sign-in link.
+  « Link »: a round button to the account (signed in) or to sign in. « Text »: small
+  text links (« Sign in », « Register » when the store lets customers register).
+  Nothing when the store has no customer accounts (Settings → Customers: guests only).
+  Signing out is the platform's form ({% form 'customer_logout' %}); the menu shows the
+  customer's first name only: a page a theme writes never shows an e-mail address.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign account_word = 'header.account' | t
+  assign accounts = true
+  if shop.customer_accounts_enabled == false
+    assign accounts = false
+  endif
+-%}
+{%- if accounts -%}
+  {%- case b.style -%}
+    {%- when 'link' -%}
+      <a href="{% if customer %}{{ routes.account_url }}{% else %}{{ routes.account_login_url }}{% endif %}" class="icon-btn" aria-label="{{ 'header.account' | t }}"{{ block.jx_attributes }}><i class="fa-solid fa-user"></i></a>
+    {%- when 'text' -%}
+      {%- if customer -%}
+        <a href="{{ routes.account_url }}"{{ block.jx_attributes }}><i class="fa-solid fa-user"></i> <span>{{ customer.name | default: account_word }}</span></a>
+        {%- form 'customer_logout' -%}<button type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i> {{ 'header.logout' | t }}</button>{%- endform -%}
+      {%- else -%}
+        <a href="{{ routes.account_login_url }}"{{ block.jx_attributes }}><i class="fa-solid fa-user"></i> {{ 'header.sign_in' | t }}</a>
+        {%- if b.register and shop.customer_registration_enabled -%}<a href="{{ routes.account_register_url }}">{{ 'header.register' | t }}</a>{%- endif -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- if customer -%}
+        <div class="acc" data-jx-dropdown{{ block.jx_attributes }}>
+          <button type="button" class="icon-btn" data-jx-dropdown-toggle aria-expanded="false" aria-label="{{ 'header.my_account' | t }}"><i class="fa-solid fa-user"></i></button>
+          <div class="acc-panel">
+            <div class="acc-head"><div class="acc-name">{{ customer.name }}</div></div>
+            <a class="acc-item" href="{{ routes.account_url }}"><i class="fa-solid fa-gauge"></i> {{ 'header.dashboard' | t }}</a>
+            <a class="acc-item" href="{{ routes.account_orders_url | default: routes.account_url }}"><i class="fa-solid fa-bag-shopping"></i> {{ 'header.orders' | t }}</a>
+            <a class="acc-item" href="{{ routes.account_downloads_url | default: routes.account_url }}"><i class="fa-solid fa-cloud-arrow-down"></i> {{ 'header.downloads' | t }}</a>
+            <a class="acc-item" href="{{ routes.account_profile_url | default: routes.account_url }}"><i class="fa-solid fa-user-pen"></i> {{ 'header.profile' | t }}</a>
+            <div class="acc-item danger">
+              {%- form 'customer_logout' -%}<button type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>{{ 'header.sign_out' | t }}</span></button>{%- endform -%}
+            </div>
+          </div>
+        </div>
+      {%- else -%}
+        <a href="{{ routes.account_login_url }}" class="icon-btn" aria-label="{{ 'header.sign_in' | t }}"{{ block.jx_attributes }}><i class="fa-solid fa-user"></i></a>
+      {%- endif -%}
+  {%- endcase -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.header_account",
+  "settings": [
+    { "type": "select", "id": "style", "label": "t:labels.style", "default": "menu",
+      "options": [{ "value": "menu", "label": "t:options.icon_with_menu" }, { "value": "link", "label": "t:options.icon_link" }, { "value": "text", "label": "t:options.text_links" }] },
+    { "type": "checkbox", "id": "register", "label": "t:labels.show_register", "default": false }
+  ]
+}
+{% endschema %}

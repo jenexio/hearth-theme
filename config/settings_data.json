@@ -1,0 +1,62 @@
+{
+    "current": {
+        "primary_color": "#b45309",
+        "secondary_color": "#83430f",
+        "text_color": "#3a2a17",
+        "background_color": "#fbf6ee",
+        "type_body_font": "dm_sans",
+        "type_body_font_ar": "tajawal",
+        "on_primary_color": "#ffffff",
+        "color_schemes": {
+            "scheme_1": {
+                "settings": {
+                    "background": "#fbf6ee",
+                    "text": "#3a2a17",
+                    "heading": "#3a2a17",
+                    "button": "#b45309",
+                    "on_button": "#ffffff",
+                    "border": "#e0d9d0"
+                }
+            },
+            "scheme_2": {
+                "settings": {
+                    "background": "#f3e6cf",
+                    "text": "#3a2a17",
+                    "heading": "#3a2a17",
+                    "button": "#b45309",
+                    "on_button": "#ffffff",
+                    "border": "#d9ccb5"
+                }
+            },
+            "scheme_3": {
+                "settings": {
+                    "background": "#3a2a17",
+                    "text": "#ffffff",
+                    "heading": "#ffffff",
+                    "button": "#ffffff",
+                    "on_button": "#0b0b0f",
+                    "border": "#564837"
+                }
+            },
+            "scheme_4": {
+                "settings": {
+                    "background": "#b45309",
+                    "text": "#ffffff",
+                    "heading": "#ffffff",
+                    "button": "#ffffff",
+                    "on_button": "#b45309",
+                    "border": "#be6b2b"
+                }
+            }
+        },
+        "type_heading_font": "dm_serif",
+        "type_heading_font_ar": "reem_kufi",
+        "heading_style": "",
+        "button_style": "",
+        "button_gradient_to": "#ca8753",
+        "page_decoration": "",
+        "button_radius": 4,
+        "card_radius": 6,
+        "page_width": 1280
+    }
+}

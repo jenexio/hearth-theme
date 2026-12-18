@@ -1,0 +1,41 @@
+{%- comment -%}
+  The slides' pictures, small: a click shows that slide (the platform marks the shown one,
+  data-active). Looks: a row under the slideshow, with numbers (strip, zone « below »); a column
+  on the end side of the picture, from 901 px (rail, zone « controls »). Two slides or more.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign slides = shop.slides
+  assign here = 'controls'
+  if b.look == 'strip'
+    assign here = 'below'
+  endif
+  assign show = true
+  if zone != blank and zone != here
+    assign show = false
+  endif
+  if slides.size < 2
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  <div class="{% if b.look == 'strip' %}strip{% else %}rail{% endif %}" role="tablist"{{ block.jx_attributes }}>
+    {%- for slide in slides -%}
+      <button type="button" class="thumb" data-jx-slide-go="{{ forloop.index0 }}"{% if forloop.first %} data-active aria-current="true"{% endif %} aria-label="{{ 'slideshow.go_to_slide' | t: n: forloop.index }}">
+        {%- if slide.image %}<img src="{{ slide.image.src }}" alt="" loading="lazy">{% endif -%}
+        {%- if b.look == 'strip' and b.numbers %}<span class="num">{% render 'slide-number', n: forloop.index %}</span>{% endif -%}
+      </button>
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.thumbs",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "strip",
+      "options": [{ "value": "strip", "label": "t:slideshow.options.thumbs_strip" }, { "value": "rail", "label": "t:slideshow.options.thumbs_rail" }] },
+    { "type": "checkbox", "id": "numbers", "label": "t:slideshow.labels.numbers", "default": true }
+  ]
+}
+{% endschema %}

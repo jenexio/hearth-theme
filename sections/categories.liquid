@@ -1,0 +1,213 @@
+{%- comment -%}
+  The categories of the Default theme: ONE section built from blocks.
+
+  The categories are the store's own (Catalogue → Categories: « collections », the visible ones in
+  the shop's order), mixed with the section's own « category-item » blocks in the order the seller
+  set (the « items » setting, type store_items: section.settings.items, [key, collection] pairs as
+  « collections » gives them; with no value it is « collections » itself). A static block « category-card » draws each of them; the other blocks are the
+  head: the small line above the title, the title, the intro line, a « View all » link, the arrows
+  of a scrolling row. The six categories styles the Default theme had (categories_v1 … v6 Twig
+  files) are the six PRESETS of the schema below; their words are in locales/*.json
+  (« content.categories.* »).
+
+  Two arrangements (« layout »), both ONE line (2026-11-26, owner: « a category is not a product
+  card »; the old « grid » and « bento » of big cards were removed, a template that still names
+  them shows a line):
+    row       one line, centred when it fits, sliding sideways when it does not (v1, v2, v4, v5, v6)
+    scroller  one line that slides sideways, with arrows (v3)
+  The head is centred, or « split »: its words at the start and its actions (link, arrows) at the end.
+
+  Look = the theme (this file, blocks/category-*.liquid, assets/section-categories.css).
+  Behaviour = the platform (assets_v1/js/jx-theme-platform.js, data-jx-scroll): the arrows scroll
+  the row (data-jx-scroll-track) by their step, towards the end of the reading direction.
+
+  « Design » (the platform's padding, background, colour scheme…) goes on <section> itself, as on
+  the old styles (« "jx_design": "root" »).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  comment
+    The categories shown: every visible one (« all » is the whole shop, not a category), at most
+    « limit » of them when it is set.
+  endcomment
+  assign count = 0
+  for pair in section.settings.items
+    if pair[0] != 'all'
+      assign count = count | plus: 1
+    endif
+  endfor
+  if s.limit > 0 and count > s.limit
+    assign count = s.limit
+  endif
+
+  comment
+    The line: its gaps on a phone, a tablet and a computer, and the width of a round item.
+  endcomment
+  assign layout = 'row'
+  if s.layout == 'scroller'
+    assign layout = 'scroller'
+  endif
+  assign style = '--c-pt:' | append: s.padding_top | append: 'px;--c-pb:' | append: s.padding_bottom | append: 'px;--c-head-mb:' | append: s.head_space | append: 'px'
+  assign style = style | append: ';--c-gap-m:' | append: s.gap_mobile | append: 'px;--c-gap-t:' | append: s.gap_tablet | append: 'px;--c-gap:' | append: s.gap_desktop | append: 'px'
+  assign style = style | append: ';--c-item:' | append: s.item_width | append: 'px'
+  if s.bg != blank
+    assign style = style | append: ';--c-bg:' | append: s.bg
+  endif
+  if s.color != blank
+    assign style = style | append: ';--c-color:' | append: s.color
+  endif
+
+  comment
+    The space above and below (none, small, medium, large: the lengths the old styles had).
+  endcomment
+  assign gaps = 'none:0px,small:24px,medium:48px,large:80px' | split: ','
+  for gap in gaps
+    assign pair = gap | split: ':'
+    if s.spacing_top == pair[0]
+      assign style = style | append: ';--c-mt:' | append: pair[1]
+    endif
+    if s.spacing_bottom == pair[0]
+      assign style = style | append: ';--c-mb:' | append: pair[1]
+    endif
+  endfor
+
+-%}
+{%- if count > 0 -%}
+{{ 'section-categories.css' | asset_url | stylesheet_tag }}
+<section class="cat" data-cat dir="{{ request.dir }}" data-layout="{{ layout }}" data-head="{{ s.head }}"
+  {%- if s.backdrop != 'plain' %} data-backdrop="{{ s.backdrop }}"{% endif %}
+  {%- if s.clip %} data-clip{% endif %} data-jx-scroll style="{{ style }}"
+  {{- section.jx_attributes }}>
+  <div class="container">
+    <div class="head">
+      {%- if s.head == 'split' -%}
+        <div class="head-text">{%- content_for 'blocks', zone: 'head' -%}</div>
+      {%- else -%}
+        {%- content_for 'blocks', zone: 'head' -%}
+      {%- endif -%}
+      {%- content_for 'blocks', zone: 'actions' -%}
+    </div>
+    <div class="{{ layout }}" data-jx-scroll-track>
+      {%- assign shown = 0 -%}
+      {%- for pair in section.settings.items -%}
+        {%- if pair[0] != 'all' and shown < count -%}
+          {%- content_for 'block', type: 'category-card', id: 'card', closest.collection: pair[1], closest.index: shown -%}
+          {%- assign shown = shown | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:categories.names.categories",
+  "jx_design": "root",
+  "max_blocks": 32,
+  "jx_category": "products",
+  "blocks": [
+    { "type": "category-card", "limit": 1 }, { "type": "category-eyebrow" }, { "type": "category-heading" }, { "type": "category-text" },
+    { "type": "category-link" }, { "type": "category-arrows" }, { "type": "category-item" }
+  ],
+  "settings": [
+    { "type": "header", "content": "t:categories.headers.list" },
+    { "type": "paragraph", "content": "t:categories.info.list" },
+    { "type": "store_items", "id": "items", "source": "collections", "item_block": "category-item", "label": "t:categories.labels.items", "info": "t:categories.info.items" },
+    { "type": "select", "id": "layout", "label": "t:categories.labels.layout", "default": "row",
+      "options": [{ "value": "row", "label": "t:categories.options.row" }, { "value": "scroller", "label": "t:categories.options.scroller" }] },
+    { "type": "range", "id": "limit", "label": "t:categories.labels.limit", "info": "t:categories.info.zero_all", "min": 0, "max": 24, "step": 1, "default": 0 },
+    { "type": "checkbox", "id": "show_description", "label": "t:categories.labels.show_description", "default": true },
+
+    { "type": "header", "content": "t:categories.headers.row" },
+    { "type": "range", "id": "gap_mobile", "label": "t:categories.labels.gap_mobile", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "gap_tablet", "label": "t:categories.labels.gap_tablet", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "gap_desktop", "label": "t:categories.labels.gap_desktop", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "item_width", "label": "t:categories.labels.item_width", "info": "t:categories.info.row_only", "min": 60, "max": 200, "step": 2, "unit": "px", "default": 100 },
+
+    { "type": "header", "content": "t:categories.headers.surface" },
+    { "type": "select", "id": "head", "label": "t:categories.labels.head", "default": "center",
+      "options": [{ "value": "center", "label": "t:categories.options.center" }, { "value": "split", "label": "t:categories.options.split" }] },
+    { "type": "range", "id": "head_space", "label": "t:categories.labels.head_space", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 36 },
+    { "type": "color_background", "id": "bg", "label": "t:categories.labels.background", "default": "" },
+    { "type": "select", "id": "backdrop", "label": "t:categories.labels.backdrop", "default": "plain",
+      "options": [{ "value": "plain", "label": "t:categories.options.plain" }, { "value": "mesh", "label": "t:categories.options.mesh" }] },
+    { "type": "color", "id": "color", "label": "t:categories.labels.text_color", "default": "" },
+    { "type": "checkbox", "id": "clip", "label": "t:categories.labels.clip", "default": false },
+    { "type": "range", "id": "padding_top", "label": "t:categories.labels.padding_top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom", "label": "t:categories.labels.padding_bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 56 },
+    { "type": "select", "id": "spacing_top", "label": "t:categories.labels.spacing_top", "default": "default",
+      "options": [{ "value": "default", "label": "t:categories.options.default" }, { "value": "none", "label": "t:categories.options.none" }, { "value": "small", "label": "t:categories.options.small" }, { "value": "medium", "label": "t:categories.options.medium" }, { "value": "large", "label": "t:categories.options.large" }] },
+    { "type": "select", "id": "spacing_bottom", "label": "t:categories.labels.spacing_bottom", "default": "default",
+      "options": [{ "value": "default", "label": "t:categories.options.default" }, { "value": "none", "label": "t:categories.options.none" }, { "value": "small", "label": "t:categories.options.small" }, { "value": "medium", "label": "t:categories.options.medium" }, { "value": "large", "label": "t:categories.options.large" }] }
+  ],
+  "presets": [
+    {
+      "name": "t:presets.categories_v1",
+      "settings": {"layout": "row", "gap_mobile": 14, "gap_tablet": 18, "gap_desktop": 20, "head": "center", "head_space": 36, "bg": "#fff", "color": "#0a0e1a", "padding_top": 64, "padding_bottom": 56},
+      "blocks": {
+        "eyebrow": {"type": "category-eyebrow", "settings": {"text": "t:content.categories.shop_by", "letter_spacing": 16, "space_below": 10}},
+        "heading": {"type": "category-heading", "settings": {"text": "t:content.categories.categories", "size_min": 26, "size_fluid": 36, "size_max": 36, "letter_spacing": -20, "space_below": 8}},
+        "text": {"type": "category-text", "settings": {"text": "t:content.categories.explore_curated", "size": 15, "max_width": 560}},
+        "card": {"type": "category-card", "static": true, "settings": {"look": "capsule"}}
+      },
+      "block_order": ["eyebrow", "heading", "text"]
+    },
+    {
+      "name": "t:presets.categories_v2",
+      "settings": {"layout": "row", "gap_mobile": 18, "gap_tablet": 18, "gap_desktop": 24, "head": "center", "head_space": 48, "bg": "#fafbfd", "color": "#0a0e1a", "clip": true, "padding_top": 64, "padding_bottom": 56},
+      "blocks": {
+        "eyebrow": {"type": "category-eyebrow", "settings": {"text": "t:content.categories.shop_by", "letter_spacing": 18, "space_below": 10}},
+        "heading": {"type": "category-heading", "settings": {"text": "t:content.categories.categories", "size_min": 28, "size_fluid": 40, "size_max": 40, "letter_spacing": -20, "space_below": 10}},
+        "text": {"type": "category-text", "settings": {"text": "t:content.categories.explore_curated", "size": 15, "max_width": 520}},
+        "card": {"type": "category-card", "static": true, "settings": {"look": "menu", "media": "none"}}
+      },
+      "block_order": ["eyebrow", "heading", "text"]
+    },
+    {
+      "name": "t:presets.categories_v3",
+      "settings": {"layout": "scroller", "gap_mobile": 16, "gap_tablet": 16, "gap_desktop": 16, "head": "split", "head_space": 28, "bg": "#fff", "color": "#0a0e1a", "padding_top": 64, "padding_bottom": 56},
+      "blocks": {
+        "eyebrow": {"type": "category-eyebrow", "settings": {"text": "t:content.categories.shop_by", "letter_spacing": 18, "space_below": 6}},
+        "heading": {"type": "category-heading", "settings": {"text": "t:content.categories.categories", "size_min": 26, "size_fluid": 36, "size_max": 36, "letter_spacing": -20, "space_below": 0}},
+        "arrows": {"type": "category-arrows", "settings": {"step": 240}},
+        "card": {"type": "category-card", "static": true, "settings": {"look": "capsule"}}
+      },
+      "block_order": ["eyebrow", "heading", "arrows"]
+    },
+    {
+      "name": "t:presets.categories_v4",
+      "settings": {"layout": "row", "gap_mobile": 16, "gap_tablet": 16, "gap_desktop": 16, "head": "split", "head_space": 32, "bg": "#fff", "color": "#0a0e1a", "padding_top": 64, "padding_bottom": 56},
+      "blocks": {
+        "eyebrow": {"type": "category-eyebrow", "settings": {"text": "t:content.categories.shop_by", "letter_spacing": 18, "space_below": 6}},
+        "heading": {"type": "category-heading", "settings": {"text": "t:content.categories.categories", "size_min": 28, "size_fluid": 40, "size_max": 40, "letter_spacing": -20, "space_below": 0}},
+        "text": {"type": "category-text", "settings": {"text": "t:content.categories.curated_hand_picked", "size": 14, "max_width": 480, "space_above": 6, "center": false}},
+        "link": {"type": "category-link", "settings": {"label": "t:content.categories.view_all"}},
+        "card": {"type": "category-card", "static": true, "settings": {"look": "menu", "media": "none"}}
+      },
+      "block_order": ["eyebrow", "heading", "text", "link"]
+    },
+    {
+      "name": "t:presets.categories_v5",
+      "settings": {"layout": "row", "gap_mobile": 16, "gap_tablet": 20, "gap_desktop": 24, "head": "center", "head_space": 48, "bg": "#06080f", "backdrop": "mesh", "color": "#fff", "clip": true, "padding_top": 64, "padding_bottom": 56},
+      "blocks": {
+        "eyebrow": {"type": "category-eyebrow", "settings": {"look": "chip", "text": "t:content.categories.shop_by_category", "letter_spacing": 18, "space_below": 14}},
+        "heading": {"type": "category-heading", "settings": {"text": "t:content.categories.discover", "accent": "t:content.categories.collections", "size_min": 30, "size_fluid": 45, "size_max": 48, "letter_spacing": -25, "space_below": 8, "fill": "fade"}},
+        "text": {"type": "category-text", "settings": {"text": "t:content.categories.hand_picked_taste", "size": 15, "max_width": 520, "color": "rgba(255,255,255,.55)"}},
+        "card": {"type": "category-card", "static": true, "settings": {"look": "capsule"}}
+      },
+      "block_order": ["eyebrow", "heading", "text"]
+    },
+    {
+      "name": "t:presets.categories_v6",
+      "settings": {"layout": "row", "gap_mobile": 18, "gap_tablet": 24, "gap_desktop": 24, "item_width": 100, "head": "center", "head_space": 32, "bg": "#fff", "color": "#0a0e1a", "padding_top": 56, "padding_bottom": 56},
+      "blocks": {
+        "eyebrow": {"type": "category-eyebrow", "settings": {"text": "t:content.categories.shop_by", "letter_spacing": 18, "space_below": 6}},
+        "heading": {"type": "category-heading", "settings": {"text": "t:content.categories.categories", "size_min": 24, "size_fluid": 34, "size_max": 32, "letter_spacing": -20, "space_below": 0}},
+        "card": {"type": "category-card", "static": true, "settings": {"look": "chip"}}
+      },
+      "block_order": ["eyebrow", "heading"]
+    }
+  ]
+}
+{% endschema %}

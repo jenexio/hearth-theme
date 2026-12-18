@@ -1,0 +1,15 @@
+{%- comment -%} The store's phone and e-mail (Settings → Store), shown from 768 px. {%- endcomment -%}
+<div class="top-left"{{ block.jx_attributes }}>
+  {%- if block.settings.phone and shop.phone != blank %}<span><i class="fa-solid fa-phone"></i> {{ shop.phone }}</span>{% endif -%}
+  {%- if block.settings.email and shop.email != blank %}<span><i class="fa-solid fa-envelope"></i> {{ shop.email }}</span>{% endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.header_contact",
+  "settings": [
+    { "type": "checkbox", "id": "phone", "label": "t:labels.show_phone", "default": true },
+    { "type": "checkbox", "id": "email", "label": "t:labels.show_email", "default": true }
+  ]
+}
+{% endschema %}

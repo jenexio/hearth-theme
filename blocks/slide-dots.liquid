@@ -1,0 +1,47 @@
+{%- comment -%}
+  One button per slide (« Go to slide 2 »); the shown slide's is marked by the platform
+  (data-active). Looks: small dots, the shown one long (pills); numbers 01 02 03, the shown one
+  with a line before it (numbers); small numbers in a corner of the picture (corner).
+  Zone « controls », with two slides or more.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign slides = shop.slides
+  assign show = true
+  if zone != blank and zone != 'controls'
+    assign show = false
+  endif
+  if slides.size < 2
+    assign show = false
+  endif
+  case b.look
+    when 'numbers'
+      assign class = 'ctrl-dots'
+      assign dot = 'dot'
+    when 'corner'
+      assign class = 'indicator'
+      assign dot = 'dot'
+    else
+      assign class = 'dots'
+      assign dot = 'gdot'
+  endcase
+-%}
+{%- if show -%}
+  <div class="{{ class }}" role="tablist"{{ block.jx_attributes }}>
+    {%- for slide in slides -%}
+      <button type="button" class="{{ dot }}" data-jx-slide-go="{{ forloop.index0 }}"{% if forloop.first %} data-active aria-current="true"{% endif %} aria-label="{{ 'slideshow.go_to_slide' | t: n: forloop.index }}">
+        {%- unless b.look == 'pills' %}{% render 'slide-number', n: forloop.index %}{% endunless -%}
+      </button>
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.dots",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "pills",
+      "options": [{ "value": "pills", "label": "t:slideshow.options.dots_pills" }, { "value": "numbers", "label": "t:slideshow.options.dots_numbers" }, { "value": "corner", "label": "t:slideshow.options.dots_corner" }] }
+  ]
+}
+{% endschema %}

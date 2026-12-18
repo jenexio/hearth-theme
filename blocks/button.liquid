@@ -1,0 +1,32 @@
+{%- comment -%}
+  A button (G2: in the shared library): the theme's button (.t-btn),
+  filled, light or outlined, to a link (none: every product).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  case b.alignment
+    when 'center'
+      assign justify = 'center'
+    when 'right'
+      assign justify = 'flex-end'
+    else
+      assign justify = 'flex-start'
+  endcase
+-%}
+<div class="jx-b-button" data-look="{{ b.style }}" style="--bb-justify:{{ justify }}"{{ block.jx_attributes }}>
+  <a class="t-btn" href="{{ b.link | default: routes.all_products_collection_url }}">{{ b.label }}</a>
+</div>
+
+{% schema %}
+{
+  "name": "t:base.names.button",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:base.labels.label", "default": "t:content.base.shop_now" },
+    { "type": "url", "id": "link", "label": "t:base.labels.link", "info": "t:base.info.link_all" },
+    { "type": "select", "id": "style", "label": "t:base.labels.look", "default": "primary",
+      "options": [{ "value": "primary", "label": "t:base.options.primary" }, { "value": "secondary", "label": "t:base.options.secondary" }, { "value": "outline", "label": "t:base.options.outline" }] },
+    { "type": "text_alignment", "id": "alignment", "label": "t:base.labels.alignment", "default": "center" }
+  ],
+  "presets": [{ "name": "t:base.names.button" }]
+}
+{% endschema %}

@@ -1,0 +1,33 @@
+{%- comment -%}
+  A small card on the picture: « Since » and the year the store opened (shop.since_year).
+  Zone « media » in a « split » section, « copy » in the others.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign own_zone = 'copy'
+  if section.settings.layout == 'split'
+    assign own_zone = 'media'
+  endif
+  assign show = true
+  if zone != blank and zone != own_zone
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  <div class="badge"{{ block.jx_attributes }}>
+    <i class="fa-solid fa-award"></i>
+    <div>
+      <div class="l">{{ b.label }}</div>
+      <div class="v">{{ shop.since_year }}</div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.badge",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:about.labels.label", "default": "t:content.about.since" }
+  ]
+}
+{% endschema %}

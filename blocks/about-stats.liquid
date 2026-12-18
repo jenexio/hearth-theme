@@ -1,0 +1,72 @@
+{%- comment -%}
+  Facts about the store, each an « about-stat » block: numbers in a row under a line (strip),
+  boxes with an icon (tiles), labels over values on a dark background (meta), or the same with
+  icons (meta_icons). Nothing is drawn when no fact has a value (a store with no category yet
+  shows no « 0+ »). « Values » and « Labels » restyle every fact's two texts (what the old
+  « Typography » panel set for them). Zone « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign legacy = 'stats'
+  if b.look == 'meta' or b.look == 'meta_icons'
+    assign legacy = 'meta'
+  endif
+  assign style = ''
+  if b.value_size > 0
+    assign style = style | append: '--st-v-size:' | append: b.value_size | append: 'px;'
+  endif
+  if b.value_size_mobile > 0
+    assign style = style | append: '--st-v-m:' | append: b.value_size_mobile | append: 'px;'
+  endif
+  if b.value_weight != blank
+    assign style = style | append: '--st-v-weight:' | append: b.value_weight | append: ';'
+  endif
+  if b.value_color != blank
+    assign style = style | append: '--st-v-color:' | append: b.value_color | append: ';'
+  endif
+  if b.label_size > 0
+    assign style = style | append: '--st-l-size:' | append: b.label_size | append: 'px;'
+  endif
+  if b.label_size_mobile > 0
+    assign style = style | append: '--st-l-m:' | append: b.label_size_mobile | append: 'px;'
+  endif
+  if b.label_weight != blank
+    assign style = style | append: '--st-l-weight:' | append: b.label_weight | append: ';'
+  endif
+  if b.label_color != blank
+    assign style = style | append: '--st-l-color:' | append: b.label_color | append: ';'
+  endif
+-%}
+{%- if show -%}
+  {%- capture facts %}{% content_for 'blocks', look: b.look %}{% endcapture -%}
+  {%- if facts != blank -%}
+    <div class="{{ legacy }}" data-look="{{ b.look }}"{% if style != blank %} style="{{ style }}"{% endif %}{% if b.value_size_mobile > 0 %} data-st-v-m{% endif %}{% if b.label_size_mobile > 0 %} data-st-l-m{% endif %}{{ block.jx_attributes }}>{{ facts }}</div>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.stats",
+  "blocks": [{ "type": "about-stat" }],
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:about.labels.look", "default": "strip",
+      "options": [{ "value": "strip", "label": "t:about.options.strip" }, { "value": "tiles", "label": "t:about.options.tiles" }, { "value": "meta", "label": "t:about.options.meta" }, { "value": "meta_icons", "label": "t:about.options.meta_icons" }] },
+    { "type": "header", "content": "t:about.headers.values" },
+    { "type": "range", "id": "value_size", "label": "t:about.labels.t_size", "info": "t:about.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "value_size_mobile", "label": "t:about.labels.t_size_mobile", "info": "t:about.info.zero_same", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "value_weight", "label": "t:about.labels.t_weight", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "value_color", "label": "t:about.labels.t_color", "default": "" },
+    { "type": "header", "content": "t:about.headers.labels" },
+    { "type": "range", "id": "label_size", "label": "t:about.labels.t_size", "info": "t:about.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "label_size_mobile", "label": "t:about.labels.t_size_mobile", "info": "t:about.info.zero_same", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "label_weight", "label": "t:about.labels.t_weight", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "label_color", "label": "t:about.labels.t_color", "default": "" }
+  ]
+}
+{% endschema %}

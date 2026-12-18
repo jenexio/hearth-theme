@@ -1,0 +1,49 @@
+{%- comment -%}
+  A column of a footer row: an optional title, then its items (the logo, the store's
+  description, contact details, social networks, a list of links, a button…).
+  « Width » is its share of the row on a computer (2.2 = more than twice a plain
+  column). « Card » draws it in a light box (the « Reach us » card of the mega footer).
+  Every title of a footer looks the same: the footer's « Column titles » settings.
+  The classes .brand / .col / .contact-card are the old footers' names, kept so a
+  seller's own CSS still matches.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign ss = section.settings
+  assign legacy = 'col'
+  for item in block.blocks
+    if item.type == 'footer-logo'
+      assign legacy = 'brand'
+    endif
+  endfor
+  if b.card
+    assign legacy = 'contact-card'
+  endif
+  assign tag = ss.title_tag | default: 'h4'
+  if tag != 'p'
+    assign tag = 'h4'
+  endif
+-%}
+<div class="ftr-col {{ legacy }}"{% if b.card %} data-card style="--c-card-bg:{{ b.card_bg }};--c-card-border:{{ b.card_border }}"{% endif %}{{ block.jx_attributes }}>
+  {%- if b.title != blank -%}
+    <{{ tag }} class="ftr-title col-title col-h"{% if ss.title_mark != 'none' %} data-mark="{{ ss.title_mark }}"{% endif %}>{{ b.title }}</{{ tag }}>
+  {%- endif -%}
+  {%- content_for 'blocks' -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.footer_column",
+  "blocks": [
+    { "type": "footer-logo" }, { "type": "footer-text" }, { "type": "footer-contact" }, { "type": "footer-social" },
+    { "type": "footer-links" }, { "type": "footer-button" }, { "type": "footer-payments" }, { "type": "@extension" }
+  ],
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:footer.labels.title", "default": "" },
+    { "type": "range", "id": "width", "label": "t:footer.labels.column_width", "info": "t:footer.info.column_width", "min": 0.5, "max": 3, "step": 0.1, "default": 1 },
+    { "type": "checkbox", "id": "card", "label": "t:footer.labels.card", "default": false },
+    { "type": "color", "id": "card_bg", "label": "t:labels.background", "default": "rgba(255,255,255,.03)" },
+    { "type": "color", "id": "card_border", "label": "t:footer.labels.border_line", "default": "rgba(255,255,255,.06)" }
+  ]
+}
+{% endschema %}

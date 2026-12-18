@@ -1,0 +1,102 @@
+{%- comment -%}
+  The store's logo (Online store → the store's logo), or its name when it has none;
+  « Name only » shows the name in bold even when there is a logo (the strip on top of
+  the mega footer). « Link to the home page » wraps it in a link.
+  « Footer logo »: a picture of the seller's for this footer only (a light version of
+  the logo for a dark footer), in place of the store's logo.
+  Without one, on a dark footer (its background, else the page's, darker than mid-grey)
+  the store's logo — made for the light header most of the time — is kept readable:
+  « Store logo on a dark footer »: automatic (the default) draws a logo that can have a
+  transparent background (PNG, SVG, WebP, GIF) in white and any other (JPG…) on a light
+  rounded plate; or always on the plate, always in white, or as it is.
+  .logo and .name are the old footers' class names (.brand-name, .hero-name too).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign logo = b.logo | default: shop.logo
+  assign on_dark = ''
+  if b.logo == blank and shop.logo and b.on_dark != 'none'
+    assign surface = section.settings.bg | default: settings.background_color | default: '#ffffff'
+    if section.settings.bg == blank and section.settings.glow
+      assign surface = '#0a0e1a'
+    endif
+    assign light = surface | color_brightness
+    if light < 128
+      assign on_dark = b.on_dark | default: 'auto'
+      if on_dark == 'auto'
+        comment
+          White only for a file that can be transparent: a JPG in white would be a white box.
+        endcomment
+        assign ext = logo | image_url | downcase | split: '?' | first | split: '.' | last
+        if ext == 'png' or ext == 'svg' or ext == 'webp' or ext == 'gif'
+          assign on_dark = 'white'
+        else
+          assign on_dark = 'plate'
+        endif
+      endif
+    endif
+  endif
+  capture style
+    echo '--lg-h:' | append: b.height | append: 'px;--lg-mb:' | append: b.space | append: 'px;'
+    if b.max_width > 0
+      echo '--lg-max:' | append: b.max_width | append: 'px;'
+    endif
+    if b.opacity < 100
+      assign o = b.opacity | divided_by: 100.0
+      echo '--lg-opacity:' | append: o | append: ';'
+    endif
+    if b.center
+      echo '--lg-mx:auto;'
+    endif
+    echo '--nm-color:' | append: b.name_color | append: ';--nm-size:' | append: b.name_size | append: 'px;--nm-weight:' | append: b.name_weight | append: ';--nm-mb:' | append: b.name_space | append: 'px;'
+    if b.name_spacing != 0
+      assign em = b.name_spacing | divided_by: 100.0
+      echo '--nm-spacing:' | append: em | append: 'em;'
+    endif
+    if b.name_line_height > 0
+      assign lh = b.name_line_height | divided_by: 10.0
+      echo '--nm-lh:' | append: lh | append: ';'
+    endif
+  endcapture
+-%}
+{%- if b.show == 'name' -%}
+  <strong class="ftr-name name" style="{{ style | strip }}"{{ block.jx_attributes }}>{{ shop.name }}</strong>
+{%- else -%}
+  <div class="ftr-logo logo{% if on_dark != '' %} ftr-logo--{{ on_dark }}{% endif %}" style="{{ style | strip }}"{{ block.jx_attributes }}>
+    {%- if b.link %}<a href="{{ routes.root_url }}" class="ftr-logo__link">{% endif -%}
+    {%- if logo -%}
+      <img src="{{ logo | image_url }}" alt="{{ shop.name }}">
+    {%- else -%}
+      <span class="name brand-name hero-name">{{ shop.name }}</span>
+    {%- endif -%}
+    {%- if b.link %}</a>{% endif -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.footer_logo",
+  "settings": [
+    { "type": "select", "id": "show", "label": "t:footer.labels.show", "default": "logo",
+      "options": [{ "value": "logo", "label": "t:footer.options.logo_or_name" }, { "value": "name", "label": "t:footer.options.name_only" }] },
+    { "type": "checkbox", "id": "link", "label": "t:footer.labels.link_home", "default": false },
+    { "type": "checkbox", "id": "center", "label": "t:footer.labels.centered", "default": false },
+    { "type": "header", "content": "t:footer.headers.logo" },
+    { "type": "image_picker", "id": "logo", "label": "t:footer.labels.footer_logo", "info": "t:footer.info.footer_logo" },
+    { "type": "select", "id": "on_dark", "label": "t:footer.labels.logo_on_dark", "info": "t:footer.info.logo_on_dark", "default": "auto",
+      "options": [{ "value": "auto", "label": "t:footer.options.logo_auto" }, { "value": "plate", "label": "t:footer.options.light_plate" }, { "value": "white", "label": "t:footer.options.in_white" }, { "value": "none", "label": "t:footer.options.as_it_is" }] },
+    { "type": "range", "id": "height", "label": "t:labels.logo_height", "min": 20, "max": 120, "step": 1, "unit": "px", "default": 40 },
+    { "type": "range", "id": "max_width", "label": "t:labels.max_width", "info": "t:footer.info.zero_none", "min": 0, "max": 400, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "opacity", "label": "t:footer.labels.opacity", "min": 10, "max": 100, "step": 1, "unit": "%", "default": 100 },
+    { "type": "range", "id": "space", "label": "t:footer.labels.space_below", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 16 },
+    { "type": "header", "content": "t:footer.headers.name" },
+    { "type": "color", "id": "name_color", "label": "t:labels.name_color", "default": "#fff" },
+    { "type": "range", "id": "name_size", "label": "t:labels.name_size", "min": 12, "max": 48, "step": 1, "unit": "px", "default": 20 },
+    { "type": "select", "id": "name_weight", "label": "t:labels.name_weight", "default": "800",
+      "options": [{ "value": "400", "label": "400" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }] },
+    { "type": "range", "id": "name_spacing", "label": "t:labels.letter_spacing", "min": -5, "max": 10, "step": 1, "unit": "%", "default": 0 },
+    { "type": "range", "id": "name_line_height", "label": "t:footer.labels.line_height_tenths", "info": "t:info.zero_inherit", "min": 0, "max": 30, "step": 1, "default": 0 },
+    { "type": "range", "id": "name_space", "label": "t:footer.labels.space_below", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 12 }
+  ]
+}
+{% endschema %}

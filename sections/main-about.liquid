@@ -1,0 +1,49 @@
+{%- comment -%}
+  The about page of the Default theme (the Twig page public/pages/about.html.twig): breadcrumb,
+  heading, the store's story, its two buttons and its picture, as blocks in the seller's order
+  (« Pages as blocks »). The story and the buttons share the text column, and with the picture the
+  « about » box, when they follow each other (snippets/main-zones.liquid).
+{%- endcomment -%}
+{%- assign prev = '' -%}
+{%- assign label = 'main.about' | t -%}
+<div class="t-container t-page"{{ section.jx_attributes }}>
+{%- for b in section.blocks -%}
+  {%- if b.disabled -%}{%- continue -%}{%- endif -%}
+  {%- case b.type -%}
+    {%- when 'main-breadcrumb' -%}{%- assign zone = 'head' -%}
+    {%- when 'about-page-heading' -%}{%- assign zone = 'head/title' -%}
+    {%- when 'about-page-image' -%}{%- assign zone = 'about/media' -%}
+    {%- else -%}{%- assign zone = 'about/copy' -%}
+  {%- endcase -%}
+  {%- render 'main-zones', page: 'about', from: prev, to: zone -%}
+  {%- content_for 'block', type: b.type, id: b.id, label: label -%}
+  {%- assign prev = zone -%}
+{%- endfor -%}
+{%- render 'main-zones', page: 'about', from: prev, to: '' -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:main.names.main_about",
+  "jx_category": "page",
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "main-breadcrumb"
+    },
+    {
+      "type": "about-page-heading"
+    },
+    {
+      "type": "about-page-text"
+    },
+    {
+      "type": "about-page-buttons"
+    },
+    {
+      "type": "about-page-image"
+    }
+  ],
+  "settings": []
+}
+{% endschema %}

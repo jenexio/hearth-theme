@@ -1,0 +1,133 @@
+{%- comment -%}
+  A row of the header (sections/header.liquid): a full-width band (its background,
+  its top and bottom lines, its text) around a centred box that lays out the row's
+  items: in a line (« flex »), « split » (what is before the logo on its left, what
+  is after it on its right, the logo in the middle), « sides » (first and last item
+  at the edges, the middle one centred) or « text » (one centred line of text).
+  Every size is a setting; 0 for a phone value means « as on a computer ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  capture style
+    if b.bg != blank
+      echo '--r-bg:' | append: b.bg | append: ';'
+    endif
+    if b.color != blank
+      echo '--r-color:' | append: b.color | append: ';'
+    endif
+    if b.border_top != blank
+      echo '--r-border-top:1px solid ' | append: b.border_top | append: ';'
+    endif
+    if b.border_bottom != blank
+      echo '--r-border-bottom:1px solid ' | append: b.border_bottom | append: ';'
+    endif
+    if b.inner_border != blank
+      echo '--r-in-border:1px solid ' | append: b.inner_border | append: ';'
+    endif
+    if b.row_padding_y > 0
+      echo '--r-py:' | append: b.row_padding_y | append: 'px;'
+    endif
+    if b.row_padding_y_mobile > 0
+      echo '--r-py-m:' | append: b.row_padding_y_mobile | append: 'px;'
+    endif
+    echo '--r-max:' | append: b.max_width | append: 'px;--r-px:' | append: b.padding_x | append: 'px;'
+    if b.padding_x_mobile > 0
+      echo '--r-px-m:' | append: b.padding_x_mobile | append: 'px;'
+    endif
+    if b.padding_x_small > 0
+      echo '--r-px-sm:' | append: b.padding_x_small | append: 'px;'
+    endif
+    if b.padding_y > 0
+      echo '--r-in-py:' | append: b.padding_y | append: 'px;'
+    endif
+    if b.padding_y_mobile > 0
+      echo '--r-in-py-m:' | append: b.padding_y_mobile | append: 'px;'
+    endif
+    if b.height > 0
+      echo '--r-height:' | append: b.height | append: 'px;'
+    endif
+    if b.height_mobile > 0
+      echo '--r-height-m:' | append: b.height_mobile | append: 'px;'
+    endif
+    echo '--r-gap:' | append: b.gap | append: 'px;'
+    if b.gap_mobile > 0
+      echo '--r-gap-m:' | append: b.gap_mobile | append: 'px;'
+    endif
+    if b.justify != 'normal'
+      echo '--r-justify:' | append: b.justify | append: ';'
+    endif
+    if b.align == 'center'
+      echo '--r-align:center;'
+    endif
+    if b.text_size > 0
+      echo '--r-size:' | append: b.text_size | append: 'px;'
+    endif
+    if b.text_weight != 'inherit'
+      echo '--r-weight:' | append: b.text_weight | append: ';'
+    endif
+    if b.text_spacing > 0
+      assign em = b.text_spacing | divided_by: 100.0
+      echo '--r-spacing:' | append: em | append: 'em;'
+    endif
+    if b.uppercase
+      echo '--r-case:uppercase;'
+    endif
+  endcapture
+-%}
+<div class="hdr-row" data-layout="{{ b.layout }}" data-show="{{ b.show }}"
+  {%- if b.surface == 'floating' %} data-surface="floating"{% endif %}
+  {%- if b.scroll %} data-scroll{% endif %} style="{{ style | strip }}"{{ block.jx_attributes }}>
+  <div class="hdr-row__in">
+    {%- content_for 'blocks' -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.header_row",
+  "blocks": [
+    { "type": "header-menu-button" }, { "type": "header-logo" }, { "type": "header-menu" }, { "type": "header-categories" },
+    { "type": "header-search" }, { "type": "header-language" }, { "type": "header-account" }, { "type": "header-cart" },
+    { "type": "header-downloads" }, { "type": "header-button" }, { "type": "header-separator" }, { "type": "header-contact" },
+    { "type": "header-highlight" }, { "type": "header-group" }
+  ],
+  "settings": [
+    { "type": "select", "id": "layout", "label": "t:labels.layout", "default": "flex",
+      "options": [{ "value": "flex", "label": "t:options.in_a_line" }, { "value": "split", "label": "t:options.split_around_logo" }, { "value": "sides", "label": "t:options.sides" }, { "value": "text", "label": "t:options.text_line" }] },
+    { "type": "select", "id": "show", "label": "t:labels.show_on", "default": "all",
+      "options": [{ "value": "all", "label": "t:options.every_screen" }, { "value": "desktop", "label": "t:options.computer_only" }] },
+    { "type": "select", "id": "justify", "label": "t:labels.spread", "default": "normal",
+      "options": [{ "value": "normal", "label": "t:options.together" }, { "value": "space-between", "label": "t:options.to_the_edges" }] },
+    { "type": "select", "id": "align", "label": "t:labels.text_alignment", "default": "start",
+      "options": [{ "value": "start", "label": "t:options.start" }, { "value": "center", "label": "t:options.center" }] },
+    { "type": "select", "id": "surface", "label": "t:labels.surface", "default": "plain",
+      "options": [{ "value": "plain", "label": "t:options.plain" }, { "value": "floating", "label": "t:options.floating_bar" }] },
+    { "type": "checkbox", "id": "scroll", "label": "t:labels.scroll_sideways", "default": false },
+    { "type": "header", "content": "t:headers.colors" },
+    { "type": "color", "id": "bg", "label": "t:labels.background", "default": "" },
+    { "type": "color", "id": "color", "label": "t:labels.text_color", "default": "" },
+    { "type": "color", "id": "border_top", "label": "t:labels.line_top", "default": "" },
+    { "type": "color", "id": "border_bottom", "label": "t:labels.line_bottom", "default": "" },
+    { "type": "color", "id": "inner_border", "label": "t:labels.line_under_box", "default": "" },
+    { "type": "header", "content": "t:headers.size" },
+    { "type": "range", "id": "max_width", "label": "t:labels.max_width", "min": 960, "max": 1600, "step": 20, "unit": "px", "default": 1320, "jx_follows": "page_width" },
+    { "type": "range", "id": "height", "label": "t:labels.height", "info": "t:info.zero_auto", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "height_mobile", "label": "t:labels.height_mobile", "info": "t:info.zero_same", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_x", "label": "t:labels.padding_x", "min": 0, "max": 64, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "padding_x_mobile", "label": "t:labels.padding_x_mobile", "info": "t:info.zero_same", "min": 0, "max": 64, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_x_small", "label": "t:labels.padding_x_small", "info": "t:info.zero_same", "min": 0, "max": 64, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_y", "label": "t:labels.padding_y", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding_y_mobile", "label": "t:labels.padding_y_mobile", "info": "t:info.zero_same", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "row_padding_y", "label": "t:labels.band_padding_y", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "row_padding_y_mobile", "label": "t:labels.band_padding_y_mobile", "info": "t:info.zero_same", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "gap", "label": "t:labels.gap", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "gap_mobile", "label": "t:labels.gap_mobile", "info": "t:info.zero_same", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "header", "content": "t:headers.text" },
+    { "type": "range", "id": "text_size", "label": "t:labels.text_size", "info": "t:info.zero_inherit", "min": 0, "max": 20, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "text_weight", "label": "t:labels.text_weight", "default": "inherit",
+      "options": [{ "value": "inherit", "label": "t:options.theme_font" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }] },
+    { "type": "range", "id": "text_spacing", "label": "t:labels.letter_spacing", "min": 0, "max": 40, "step": 1, "unit": "%", "default": 0 },
+    { "type": "checkbox", "id": "uppercase", "label": "t:labels.uppercase", "default": false }
+  ]
+}
+{% endschema %}

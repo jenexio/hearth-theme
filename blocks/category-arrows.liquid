@@ -1,0 +1,44 @@
+{%- comment -%}
+  « Previous » and « Next » of a scrolling row (the « scroller » and « row » arrangements): each
+  click scrolls the row by « Step », towards the end of the reading direction (to the left on an
+  Arabic page). Behaviour = the platform (data-jx-scroll-prev / -next). Zone « actions ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'actions'
+    assign show = false
+  endif
+  if section.settings.layout != 'scroller' and section.settings.layout != 'row'
+    assign show = false
+  endif
+  assign style = '--a-size:' | append: b.size | append: 'px'
+  if b.bg != blank
+    assign style = style | append: ';--a-bg:' | append: b.bg
+  endif
+  if b.border != blank
+    assign style = style | append: ';--a-border:' | append: b.border
+  endif
+  if b.color != blank
+    assign style = style | append: ';--a-color:' | append: b.color
+  endif
+-%}
+{%- if show -%}
+  <div class="head-arrows" style="{{ style }}"{{ block.jx_attributes }}>
+    <button type="button" class="arrow" data-jx-scroll-prev data-jx-scroll-step="{{ b.step }}" aria-label="{{ 'categories.previous' | t }}"><i class="fa-solid fa-arrow-left"></i></button>
+    <button type="button" class="arrow" data-jx-scroll-next data-jx-scroll-step="{{ b.step }}" aria-label="{{ 'categories.next' | t }}"><i class="fa-solid fa-arrow-right"></i></button>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:categories.names.arrows",
+  "settings": [
+    { "type": "range", "id": "step", "label": "t:categories.labels.step", "min": 60, "max": 1200, "step": 10, "unit": "px", "default": 240 },
+    { "type": "range", "id": "size", "label": "t:categories.labels.button_size", "min": 28, "max": 72, "step": 1, "unit": "px", "default": 44 },
+    { "type": "color_background", "id": "bg", "label": "t:categories.labels.background", "default": "" },
+    { "type": "color", "id": "border", "label": "t:categories.labels.border_color", "default": "" },
+    { "type": "color", "id": "color", "label": "t:categories.labels.icon_color", "default": "" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,121 @@
+{
+    "sections": {
+        "main": {
+            "type": "main-cart",
+            "settings": [],
+            "blocks": {
+                "breadcrumb": {
+                    "type": "main-breadcrumb",
+                    "settings": []
+                },
+                "title": {
+                    "type": "cart-title",
+                    "settings": []
+                },
+                "empty": {
+                    "type": "cart-empty",
+                    "settings": []
+                },
+                "items": {
+                    "type": "cart-items",
+                    "settings": []
+                },
+                "continue": {
+                    "type": "cart-continue",
+                    "settings": []
+                },
+                "summary_title": {
+                    "type": "cart-summary-title",
+                    "settings": []
+                },
+                "free_shipping": {
+                    "type": "cart-free-shipping",
+                    "settings": [],
+                    "disabled": true
+                },
+                "total": {
+                    "type": "cart-total",
+                    "settings": []
+                },
+                "checkout": {
+                    "type": "cart-checkout",
+                    "settings": []
+                },
+                "whatsapp": {
+                    "type": "cart-whatsapp",
+                    "settings": []
+                },
+                "digital_note": {
+                    "type": "cart-digital-note",
+                    "settings": []
+                },
+                "trust": {
+                    "type": "cart-trust",
+                    "settings": {
+                        "place": "summary"
+                    },
+                    "disabled": true
+                }
+            },
+            "block_order": [
+                "breadcrumb",
+                "title",
+                "empty",
+                "items",
+                "continue",
+                "summary_title",
+                "free_shipping",
+                "total",
+                "checkout",
+                "whatsapp",
+                "digital_note",
+                "trust"
+            ]
+        },
+        "highlights": {
+            "type": "highlights",
+            "settings": {
+                "location": "cart",
+                "bg": "#fbf6ee",
+                "color": "#3a2a17",
+                "title_color": "#3a2a17"
+            },
+            "blocks": {
+                "highlight_1": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 1
+                    }
+                },
+                "highlight_2": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 2
+                    }
+                },
+                "highlight_3": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 3
+                    }
+                },
+                "highlight_4": {
+                    "type": "highlight",
+                    "settings": {
+                        "number": 4
+                    }
+                }
+            },
+            "block_order": [
+                "highlight_1",
+                "highlight_2",
+                "highlight_3",
+                "highlight_4"
+            ]
+        }
+    },
+    "order": [
+        "main",
+        "highlights"
+    ]
+}

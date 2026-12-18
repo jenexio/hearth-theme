@@ -1,0 +1,65 @@
+{%- comment -%}
+  Cards (G2: a section of the shared library): a title, then one « card » block
+  per card — a picture, a title, a text, a link — side by side. Columns on a computer and on a
+  phone, the picture's shape, corners, a shadow, a border, the text's alignment.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign style = '--cg-cols:' | append: s.columns_desktop | append: ';--cg-cols-m:' | append: s.columns_mobile | append: ';--cg-radius:' | append: s.card_radius | append: 'px;--cg-ratio:' | append: s.image_ratio | append: ';--cg-pt:' | append: s.padding_top | append: 'px;--cg-pb:' | append: s.padding_bottom | append: 'px'
+-%}
+{{ 'section-card-grid.css' | asset_url | stylesheet_tag }}
+<section class="cg" data-align="{{ s.text_alignment }}"{% if s.card_shadow %} data-shadow{% endif %}{% if s.card_border %} data-border{% endif %} style="{{ style }}"{{ section.jx_attributes }}>
+  <div class="cg-inner">
+    {%- if s.title != blank %}<h2 class="cg-title">{{ s.title }}</h2>{% endif -%}
+    <div class="cg-grid">
+      {%- for block in section.blocks -%}
+        <article class="cg-card{% unless block.settings.image %} cg-card--text{% endunless %}"{{ block.jx_attributes }}>
+          {%- if block.settings.image -%}<div class="cg-media"><img src="{{ block.settings.image.src }}" alt="{{ block.settings.title }}" loading="lazy"></div>{%- endif -%}
+          {%- if block.settings.title != blank %}<h3 class="cg-card-title">{{ block.settings.title }}</h3>{% endif -%}
+          {%- if block.settings.text != blank %}<div class="cg-text rte">{{ block.settings.text }}</div>{% endif -%}
+          {%- if block.settings.link_label != blank -%}<a class="cg-link" href="{{ block.settings.link | default: routes.all_products_collection_url }}">{{ block.settings.link_label }}</a>{%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:base.names.cards",
+  "jx_category": "story",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:base.labels.heading", "default": "t:content.base.cards_title" },
+    { "type": "range", "id": "columns_desktop", "label": "t:base.labels.columns", "min": 1, "max": 5, "step": 1, "default": 3 },
+    { "type": "range", "id": "columns_mobile", "label": "t:base.labels.columns_mobile", "min": 1, "max": 2, "step": 1, "default": 1 },
+    { "type": "text_alignment", "id": "text_alignment", "label": "t:base.labels.alignment", "default": "left" },
+    { "type": "header", "content": "t:base.headers.look" },
+    { "type": "select", "id": "image_ratio", "label": "t:base.labels.image_ratio", "default": "4 / 3",
+      "options": [{ "value": "1 / 1", "label": "t:base.options.square" }, { "value": "4 / 3", "label": "t:base.options.landscape" }, { "value": "3 / 4", "label": "t:base.options.portrait" }] },
+    { "type": "range", "id": "card_radius", "label": "t:base.labels.corners", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 14, "jx_follows": "card_radius" },
+    { "type": "checkbox", "id": "card_shadow", "label": "t:base.labels.shadow", "default": false },
+    { "type": "checkbox", "id": "card_border", "label": "t:base.labels.border", "default": true },
+    { "type": "range", "id": "padding_top", "label": "t:base.labels.padding_top", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom", "label": "t:base.labels.padding_bottom", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "t:base.names.card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "t:base.labels.image" },
+        { "type": "text", "id": "title", "label": "t:base.labels.title", "default": "t:content.base.card_title" },
+        { "type": "richtext", "id": "text", "label": "t:base.labels.text", "default": "t:content.base.card_text" },
+        { "type": "text", "id": "link_label", "label": "t:base.labels.link_label", "default": "" },
+        { "type": "url", "id": "link", "label": "t:base.labels.link" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "t:presets.cards_bordered", "blocks": [{ "type": "card" }, { "type": "card" }, { "type": "card" }] },
+    { "name": "t:presets.cards_shadow", "settings": { "card_border": false, "card_shadow": true, "text_alignment": "center" }, "blocks": [{ "type": "card" }, { "type": "card" }, { "type": "card" }] },
+    { "name": "t:presets.cards_two", "settings": { "columns_desktop": 2, "image_ratio": "1 / 1", "card_radius": 0 }, "blocks": [{ "type": "card" }, { "type": "card" }] }
+  ]
+}
+{% endschema %}

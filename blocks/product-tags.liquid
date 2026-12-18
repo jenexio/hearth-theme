@@ -1,0 +1,421 @@
+{%- comment -%}
+  The product's tags as chips, each a link to the shop filtered by that tag; « Tags: » before them
+  unless « Show the label » is off; the chips' own look (shape, colours, frame).
+
+  Look = the theme; its « Typography » and « Design » (and « Button ») settings: snippets/main-block-style.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign k = section.id | append: '-' | append: block.id
+-%}
+{%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '.pdp__tag', button: '', chips: '.pdp__tag' %}{%- endcapture -%}
+{%- if product.tags.size > 0 -%}
+{%- if css != blank %}{{ css }}<div class="jx-piece" data-mb="{{ k }}" style="display:flex;flex-direction:column;gap:inherit">{% endif -%}
+                        <div class="pdp__tags"{{ block.jx_attributes }}>
+{%- if block.settings.show_label %}
+                            <span class="pdp__tags-label">{{ 'main.tags' | t }}:</span>
+{%- endif %}
+{%- for tag in product.tags %}
+                                    <a class="pdp__tag" href="{{ routes.all_products_collection_url }}?tag={{ tag | url_encode }}" rel="nofollow">{{ tag }}</a>
+{%- endfor %}
+                        </div>
+{%- if css != blank %}</div>{% endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:main.names.product_tags",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_label",
+      "label": "t:main.labels.show_tags_label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:main.headers.chips"
+    },
+    {
+      "type": "select",
+      "id": "tag_shape",
+      "label": "t:main.labels.tag_shape",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "pill",
+          "label": "t:main.options.pill"
+        },
+        {
+          "value": "rounded",
+          "label": "t:main.options.rounded"
+        },
+        {
+          "value": "square",
+          "label": "t:main.options.square"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "tag_bg",
+      "label": "t:main.labels.tag_bg",
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "tag_color",
+      "label": "t:main.labels.tag_color",
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "tag_border",
+      "label": "t:main.labels.tag_border",
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": "t:main.headers.typography"
+    },
+    {
+      "type": "range",
+      "id": "t_size",
+      "label": "t:main.labels.t_size",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_size_mobile",
+      "label": "t:main.labels.t_size_mobile",
+      "info": "t:main.info.zero_same",
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_weight",
+      "label": "t:main.labels.t_weight",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "t_color",
+      "label": "t:main.labels.t_color",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "t_line_height",
+      "label": "t:main.labels.t_line_height",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_letter_spacing",
+      "label": "t:main.labels.t_letter_spacing",
+      "info": "t:main.info.zero_own",
+      "min": -5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_transform",
+      "label": "t:main.labels.t_transform",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "none",
+          "label": "t:main.options.transform_none"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:main.options.uppercase"
+        },
+        {
+          "value": "lowercase",
+          "label": "t:main.options.lowercase"
+        },
+        {
+          "value": "capitalize",
+          "label": "t:main.options.capitalize"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "t_italic",
+      "label": "t:main.labels.t_italic",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "t_align",
+      "label": "t:main.labels.t_align",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "start",
+          "label": "t:main.options.start"
+        },
+        {
+          "value": "center",
+          "label": "t:main.options.center"
+        },
+        {
+          "value": "end",
+          "label": "t:main.options.end"
+        },
+        {
+          "value": "justify",
+          "label": "t:main.options.justify"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "t:main.headers.design"
+    },
+    {
+      "type": "range",
+      "id": "d_pad_top",
+      "label": "t:main.labels.d_pad_top",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_end",
+      "label": "t:main.labels.d_pad_end",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_bottom",
+      "label": "t:main.labels.d_pad_bottom",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_start",
+      "label": "t:main.labels.d_pad_start",
+      "info": "t:main.info.zero_own",
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_top",
+      "label": "t:main.labels.d_margin_top",
+      "info": "t:main.info.zero_own",
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_bottom",
+      "label": "t:main.labels.d_margin_bottom",
+      "info": "t:main.info.zero_own",
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "d_bg",
+      "label": "t:main.labels.d_bg",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_border_width",
+      "label": "t:main.labels.d_border_width",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "d_border_style",
+      "label": "t:main.labels.d_border_style",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "t:main.options.own"
+        },
+        {
+          "value": "solid",
+          "label": "t:main.options.solid"
+        },
+        {
+          "value": "dashed",
+          "label": "t:main.options.dashed"
+        },
+        {
+          "value": "dotted",
+          "label": "t:main.options.dotted"
+        },
+        {
+          "value": "double",
+          "label": "t:main.options.double"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "d_border_color",
+      "label": "t:main.labels.d_border_color",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_radius_ts",
+      "label": "t:main.labels.d_radius_ts",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_te",
+      "label": "t:main.labels.d_radius_te",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_be",
+      "label": "t:main.labels.d_radius_be",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_bs",
+      "label": "t:main.labels.d_radius_bs",
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_max_width",
+      "label": "t:main.labels.d_max_width",
+      "info": "t:main.info.zero_none",
+      "min": 0,
+      "max": 1800,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_mobile",
+      "label": "t:main.labels.d_hide_mobile",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_desktop",
+      "label": "t:main.labels.d_hide_desktop",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

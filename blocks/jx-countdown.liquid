@@ -1,0 +1,985 @@
+{%- comment -%}
+  « Compte à rebours » (C2): one of the platform's SHARED blocks. Its schema says « "jx_shared": true »,
+  so every section whose schema lists « @extension » takes it, in every theme — the library's and a
+  zip's own (THEME_DEVELOPERS.md § 8.15).
+
+  It counts down to the seller's end: a « datetime » setting, typed in the STORE's time zone in
+  « Personnaliser » and kept in UTC. At the end it hides itself or shows the « ended » text, as the
+  seller chose. The page prints the time left when it is drawn and, unless turned off, the end date
+  in words (the store's time): readable without JavaScript. The platform's script
+  (jx-theme-platform.js, [data-jx-countdown]; it runs even when the theme's own JavaScript is off)
+  counts each second from the end time and switches to the ended state at the end. The figures keep
+  their width (tabular figures in boxes of a fixed width): nothing moves while it counts.
+
+  Self-contained, as a shared block must be (SectionLibrary::problems()): no theme snippet, asset or
+  word. Its texts are its own settings ({fr, en, ar}), its look its own style tag and the library's
+  block look, « Typographie » and « Design » (snippets/main-block-style.liquid, which the platform
+  gives a theme without it). Its colours come from the text around it (a shared block cannot know
+  the background of the section it sits in): the boxes are a light tint of the text colour, the
+  figures the text colour, so they read on a white page as on a coloured announcement bar. A box
+  colour the seller picks gets white figures, unless he picks their colour too.
+  It prints where no zone is given, or in the zone « copy » (the text of each slide of a slideshow:
+  one per slide, the same end). Drawn from the section's data ({% content_for 'blocks' %} or the
+  library's loop): drawn alone without data, its texts would be the schema's raw {fr, en, ar}.
+{%- endcomment -%}
+{%- liquid
+  assign s = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+
+  comment
+    The end as a Unix time and what is left of it now; after the end: 0 and « ended ».
+  endcomment
+  assign end_at = 0
+  assign left = 0
+  if s.end != blank
+    assign end_at = s.end | date: '%s' | plus: 0
+    assign now = 'now' | date: '%s' | plus: 0
+    assign left = end_at | minus: now
+  endif
+  assign ended = false
+  if s.end != blank and left <= 0
+    assign ended = true
+    assign left = 0
+  endif
+
+  comment
+    Nothing for the customers: no end yet, or ended and set to hide (« Personnaliser » shows a note instead).
+  endcomment
+  assign nothing = false
+  if s.end == blank
+    assign nothing = true
+  elsif ended and s.after_end == 'hide'
+    assign nothing = true
+  endif
+
+  assign days = left | divided_by: 86400
+  assign hours = left | modulo: 86400 | divided_by: 3600
+  if s.show_days == false
+    assign hours = left | divided_by: 3600
+  endif
+  assign minutes = left | modulo: 3600 | divided_by: 60
+  assign seconds = left | modulo: 60
+
+  comment
+    « Alignement » of its « Typographie »: start, centre or end of the block. Unset (« Celui de la
+    page »): no alignment of its own, so the texts and the clock follow the text around them (the
+    section's: centred in an announcement bar or a centred rich text, at the start in a product's
+    information or a footer column), as the two badge blocks do. The clock is an inline box for
+    that reason (see the style below).
+  endcomment
+  assign flex = ''
+  case s.t_align
+    when 'center'
+      assign flex = 'center'
+    when 'end'
+      assign flex = 'flex-end'
+    when 'start', 'justify'
+      assign flex = 'flex-start'
+  endcase
+  assign style = '--jx-cd-size:' | append: s.size | append: 'px'
+  if flex != blank
+    assign style = '--jx-cd-align:' | append: flex | append: ';' | append: style
+  endif
+  if s.box_color != blank
+    assign style = style | append: ';--jx-cd-box:' | append: s.box_color
+  endif
+  if s.digit_color != blank
+    assign style = style | append: ';--jx-cd-digit:' | append: s.digit_color
+  elsif s.box_color != blank and s.look != 'inline'
+    assign style = style | append: ';--jx-cd-digit:#fff'
+  endif
+
+  comment
+    The notes « Personnaliser » shows where the store shows nothing, in the page's language.
+  endcomment
+  case request.locale.iso_code
+    when 'ar'
+      assign note_no_date = 'اختر تاريخ وساعة النهاية: بدونهما لا يظهر العد التنازلي.'
+      assign note_ended = 'انتهى هذا العد التنازلي: لم يعد زبائنك يرونه.'
+    when 'en'
+      assign note_no_date = 'Choose the end date and time: without them the countdown is not shown.'
+      assign note_ended = 'This countdown has ended: your customers no longer see it.'
+    else
+      assign note_no_date = 'Choisissez la date et l’heure de fin : sans elles, le compte à rebours n’est pas affiché.'
+      assign note_ended = 'Ce compte à rebours est terminé : vos clients ne le voient plus.'
+  endcase
+  assign k = section.id | append: '-' | append: block.id
+-%}
+{%- if show -%}
+{%- if nothing -%}
+  {%- if request.design_mode -%}<p class="jx-note" style="margin:0;padding:10px 12px;border:1px dashed currentColor;border-radius:6px;opacity:.7;font-size:13px"{{ block.jx_attributes }}>{% if s.end == blank %}{{ note_no_date }}{% else %}{{ note_ended }}{% endif %}</p>{%- endif -%}
+{%- else -%}
+{%- render 'main-block-style', s: s, key: k, text: '', button: '' -%}
+{%- style -%}
+.jx-cd{display:block}
+.jx-cd[hidden],.jx-cd [hidden]{display:none!important}
+.jx-cd p{margin:0}
+.jx-cd:not(.jx-cd--inline)>:not([hidden])~:not([hidden]){margin-block-start:8px}
+.jx-cd__heading{font-weight:600}
+.jx-cd__clock{display:inline-flex;flex-wrap:wrap;gap:8px;justify-content:var(--jx-cd-align,normal);vertical-align:top;max-width:100%;font-variant-numeric:tabular-nums}
+.jx-cd__unit{display:inline-flex;flex-direction:column;align-items:center;min-inline-size:calc(var(--jx-cd-size) * 2.3)}
+.jx-cd__num{font-size:var(--jx-cd-size);font-weight:700;line-height:1.1}
+.jx-cd__label{font-size:.75em;opacity:.85}
+.jx-cd--boxes .jx-cd__unit{padding:8px 6px;border-radius:var(--r-md,10px);background:var(--jx-cd-box,color-mix(in srgb,currentColor 12%,transparent));color:var(--jx-cd-digit,inherit)}
+.jx-cd--inline>*{display:inline-block;vertical-align:baseline;margin-inline-end:8px}
+.jx-cd--inline .jx-cd__clock{display:inline-flex;gap:4px;align-items:baseline}
+.jx-cd--inline .jx-cd__unit{flex-direction:row;gap:2px;min-inline-size:0;align-items:baseline}
+.jx-cd--inline .jx-cd__num{color:var(--jx-cd-digit,var(--jx-cd-box,currentColor))}
+.jx-cd--inline .jx-cd__unit+.jx-cd__unit::before{content:":";margin-inline-end:4px;opacity:.6}
+.jx-cd__end{font-size:.85em;opacity:.8}
+{%- endstyle -%}
+<div class="jx-cd jx-cd--{{ s.look }}" data-mb="{{ k }}" role="timer" aria-label="{{ s.heading | default: s.ended_text }}" data-jx-countdown="{{ end_at }}" data-jx-countdown-after="{{ s.after_end }}"{% unless s.show_days %} data-jx-countdown-no-days{% endunless %}{% if ended %} data-jx-countdown-done{% endif %} style="{{ style }}"{{ block.jx_attributes }}>
+  {%- if s.heading != blank %}<p class="jx-cd__heading">{{ s.heading }}</p>{% endif -%}
+  <div class="jx-cd__clock" data-jx-countdown-clock{% if ended %} hidden{% endif %}>
+    {%- if s.show_days %}<span class="jx-cd__unit"><span class="jx-cd__num" data-jx-countdown-part="days">{{ days }}</span><span class="jx-cd__label">{{ s.label_days }}</span></span>{% endif -%}
+    <span class="jx-cd__unit"><span class="jx-cd__num" data-jx-countdown-part="hours">{% if hours < 10 %}0{% endif %}{{ hours }}</span><span class="jx-cd__label">{{ s.label_hours }}</span></span>
+    <span class="jx-cd__unit"><span class="jx-cd__num" data-jx-countdown-part="minutes">{% if minutes < 10 %}0{% endif %}{{ minutes }}</span><span class="jx-cd__label">{{ s.label_minutes }}</span></span>
+    <span class="jx-cd__unit"><span class="jx-cd__num" data-jx-countdown-part="seconds">{% if seconds < 10 %}0{% endif %}{{ seconds }}</span><span class="jx-cd__label">{{ s.label_seconds }}</span></span>
+  </div>
+  <p class="jx-cd__ended" data-jx-countdown-ended{% unless ended %} hidden{% endunless %}>{{ s.ended_text }}</p>
+  {%- if s.show_end %}<p class="jx-cd__end">{{ s.end_prefix }} <time datetime="{{ s.end }}">{{ s.end | date: '%d/%m/%Y %H:%M' }}</time></p>{% endif -%}
+</div>
+{%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": {
+    "fr": "Compte à rebours",
+    "en": "Countdown",
+    "ar": "العد التنازلي"
+  },
+  "jx_shared": true,
+  "jx_icon": "bx-timer",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": {
+        "fr": "Compte jusqu’à la fin d’une offre, à l’heure de votre boutique. Il continue à compter même quand le JavaScript du thème est désactivé.",
+        "en": "Counts down to the end of an offer, in your store’s time. It keeps counting even when the theme’s JavaScript is off.",
+        "ar": "يعدّ حتى نهاية عرض، بتوقيت متجرك. يستمر في العدّ حتى عندما يكون JavaScript القالب معطّلًا."
+      }
+    },
+    {
+      "type": "datetime",
+      "id": "end",
+      "label": {
+        "fr": "Fin (date et heure)",
+        "en": "End (date and time)",
+        "ar": "النهاية (التاريخ والساعة)"
+      },
+      "info": {
+        "fr": "À l’heure de votre boutique. Sans date, rien n’est affiché.",
+        "en": "In your store’s time zone. Without a date, nothing is shown.",
+        "ar": "بتوقيت متجرك. بدون تاريخ لا يظهر شيء."
+      }
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": {
+        "fr": "Texte avant le compteur",
+        "en": "Text before the timer",
+        "ar": "النص قبل العداد"
+      },
+      "default": {
+        "fr": "L’offre se termine dans",
+        "en": "The offer ends in",
+        "ar": "ينتهي العرض خلال"
+      }
+    },
+    {
+      "type": "select",
+      "id": "after_end",
+      "label": {
+        "fr": "Une fois terminé",
+        "en": "Once it has ended",
+        "ar": "بعد الانتهاء"
+      },
+      "default": "hide",
+      "options": [
+        {
+          "value": "hide",
+          "label": {
+            "fr": "Masquer le bloc",
+            "en": "Hide the block",
+            "ar": "إخفاء الكتلة"
+          }
+        },
+        {
+          "value": "message",
+          "label": {
+            "fr": "Afficher le texte de fin",
+            "en": "Show the ended text",
+            "ar": "إظهار نص النهاية"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "ended_text",
+      "label": {
+        "fr": "Texte de fin",
+        "en": "Ended text",
+        "ar": "نص النهاية"
+      },
+      "default": {
+        "fr": "L’offre est terminée.",
+        "en": "The offer has ended.",
+        "ar": "انتهى العرض."
+      }
+    },
+    {
+      "type": "checkbox",
+      "id": "show_end",
+      "label": {
+        "fr": "Afficher la date de fin",
+        "en": "Show the end date",
+        "ar": "إظهار تاريخ النهاية"
+      },
+      "info": {
+        "fr": "Lisible même sans JavaScript, à l’heure de votre boutique.",
+        "en": "Readable even without JavaScript, in your store’s time.",
+        "ar": "مقروء حتى بدون JavaScript، بتوقيت متجرك."
+      },
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "end_prefix",
+      "label": {
+        "fr": "Texte avant la date de fin",
+        "en": "Text before the end date",
+        "ar": "النص قبل تاريخ النهاية"
+      },
+      "default": {
+        "fr": "Jusqu’au",
+        "en": "Until",
+        "ar": "حتى"
+      }
+    },
+    {
+      "type": "header",
+      "content": {
+        "fr": "Unités",
+        "en": "Units",
+        "ar": "الوحدات"
+      }
+    },
+    {
+      "type": "checkbox",
+      "id": "show_days",
+      "label": {
+        "fr": "Afficher les jours",
+        "en": "Show the days",
+        "ar": "إظهار الأيام"
+      },
+      "info": {
+        "fr": "Sans les jours, les heures dépassent 24.",
+        "en": "Without the days, the hours go past 24.",
+        "ar": "بدون الأيام تتجاوز الساعات 24."
+      },
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "label_days",
+      "label": {
+        "fr": "Jours",
+        "en": "Days",
+        "ar": "الأيام"
+      },
+      "default": {
+        "fr": "jours",
+        "en": "days",
+        "ar": "أيام"
+      }
+    },
+    {
+      "type": "text",
+      "id": "label_hours",
+      "label": {
+        "fr": "Heures",
+        "en": "Hours",
+        "ar": "الساعات"
+      },
+      "default": {
+        "fr": "heures",
+        "en": "hours",
+        "ar": "ساعات"
+      }
+    },
+    {
+      "type": "text",
+      "id": "label_minutes",
+      "label": {
+        "fr": "Minutes",
+        "en": "Minutes",
+        "ar": "الدقائق"
+      },
+      "default": {
+        "fr": "min",
+        "en": "min",
+        "ar": "دقائق"
+      }
+    },
+    {
+      "type": "text",
+      "id": "label_seconds",
+      "label": {
+        "fr": "Secondes",
+        "en": "Seconds",
+        "ar": "الثواني"
+      },
+      "default": {
+        "fr": "s",
+        "en": "sec",
+        "ar": "ثوانٍ"
+      }
+    },
+    {
+      "type": "header",
+      "content": {
+        "fr": "Apparence",
+        "en": "Look",
+        "ar": "المظهر"
+      }
+    },
+    {
+      "type": "select",
+      "id": "look",
+      "label": {
+        "fr": "Style",
+        "en": "Style",
+        "ar": "النمط"
+      },
+      "default": "boxes",
+      "options": [
+        {
+          "value": "boxes",
+          "label": {
+            "fr": "Cases",
+            "en": "Boxes",
+            "ar": "مربعات"
+          }
+        },
+        {
+          "value": "inline",
+          "label": {
+            "fr": "En ligne",
+            "en": "In a line",
+            "ar": "في سطر"
+          }
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "size",
+      "label": {
+        "fr": "Taille des chiffres",
+        "en": "Figure size",
+        "ar": "حجم الأرقام"
+      },
+      "min": 14,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 26
+    },
+    {
+      "type": "color",
+      "id": "box_color",
+      "label": {
+        "fr": "Couleur des cases",
+        "en": "Box colour",
+        "ar": "لون المربعات"
+      },
+      "info": {
+        "fr": "Vide : une teinte légère de la couleur du texte, lisible sur tous les fonds (une barre d’annonce colorée aussi).",
+        "en": "Empty: a light tint of the text colour, readable on any background (a coloured announcement bar too).",
+        "ar": "فارغ: درجة فاتحة من لون النص، مقروءة على كل خلفية (حتى شريط إعلانات ملوّن)."
+      },
+      "default": ""
+    },
+    {
+      "type": "color",
+      "id": "digit_color",
+      "label": {
+        "fr": "Couleur des chiffres",
+        "en": "Figure colour",
+        "ar": "لون الأرقام"
+      },
+      "info": {
+        "fr": "Vide : la couleur du texte ; blanc si vous choisissez la couleur des cases.",
+        "en": "Empty: the text colour; white when you pick the box colour.",
+        "ar": "فارغ: لون النص؛ وأبيض إذا اخترت لون المربعات."
+      },
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": {
+        "fr": "Typographie",
+        "en": "Typography",
+        "ar": "الطباعة"
+      }
+    },
+    {
+      "type": "range",
+      "id": "t_size",
+      "label": {
+        "fr": "Taille du texte",
+        "en": "Text size",
+        "ar": "حجم النص"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_size_mobile",
+      "label": {
+        "fr": "Taille du texte sur téléphone",
+        "en": "Text size on a phone",
+        "ar": "حجم النص على الهاتف"
+      },
+      "info": {
+        "fr": "0 : comme sur ordinateur",
+        "en": "0: the same as on a computer",
+        "ar": "0: كما على الحاسوب"
+      },
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_weight",
+      "label": {
+        "fr": "Graisse",
+        "en": "Weight",
+        "ar": "السماكة"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "t_color",
+      "label": {
+        "fr": "Couleur du texte",
+        "en": "Text colour",
+        "ar": "لون النص"
+      },
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "t_line_height",
+      "label": {
+        "fr": "Hauteur de ligne",
+        "en": "Line height",
+        "ar": "ارتفاع السطر"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "t_letter_spacing",
+      "label": {
+        "fr": "Espacement des lettres",
+        "en": "Letter spacing",
+        "ar": "تباعد الحروف"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": -5,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "t_transform",
+      "label": {
+        "fr": "Majuscules",
+        "en": "Capitals",
+        "ar": "الأحرف الكبيرة"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "none",
+          "label": {
+            "fr": "Aucune",
+            "en": "None",
+            "ar": "بدون"
+          }
+        },
+        {
+          "value": "uppercase",
+          "label": {
+            "fr": "MAJUSCULES",
+            "en": "UPPERCASE",
+            "ar": "أحرف كبيرة"
+          }
+        },
+        {
+          "value": "lowercase",
+          "label": {
+            "fr": "minuscules",
+            "en": "lowercase",
+            "ar": "أحرف صغيرة"
+          }
+        },
+        {
+          "value": "capitalize",
+          "label": {
+            "fr": "Initiales en majuscule",
+            "en": "Capitalised",
+            "ar": "الحرف الأول كبير"
+          }
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "t_italic",
+      "label": {
+        "fr": "Italique",
+        "en": "Italic",
+        "ar": "مائل"
+      },
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "t_align",
+      "label": {
+        "fr": "Alignement",
+        "en": "Alignment",
+        "ar": "المحاذاة"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "start",
+          "label": {
+            "fr": "Début",
+            "en": "Start",
+            "ar": "البداية"
+          }
+        },
+        {
+          "value": "center",
+          "label": {
+            "fr": "Centre",
+            "en": "Centre",
+            "ar": "الوسط"
+          }
+        },
+        {
+          "value": "end",
+          "label": {
+            "fr": "Fin",
+            "en": "End",
+            "ar": "النهاية"
+          }
+        },
+        {
+          "value": "justify",
+          "label": {
+            "fr": "Justifié",
+            "en": "Justified",
+            "ar": "مضبوط"
+          }
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": {
+        "fr": "Design",
+        "en": "Design",
+        "ar": "التصميم"
+      }
+    },
+    {
+      "type": "range",
+      "id": "d_pad_top",
+      "label": {
+        "fr": "Espace intérieur, haut",
+        "en": "Space inside, top",
+        "ar": "المسافة الداخلية، أعلى"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_end",
+      "label": {
+        "fr": "Espace intérieur, fin",
+        "en": "Space inside, end",
+        "ar": "المسافة الداخلية، النهاية"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_bottom",
+      "label": {
+        "fr": "Espace intérieur, bas",
+        "en": "Space inside, bottom",
+        "ar": "المسافة الداخلية، أسفل"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_pad_start",
+      "label": {
+        "fr": "Espace intérieur, début",
+        "en": "Space inside, start",
+        "ar": "المسافة الداخلية، البداية"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": 0,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_top",
+      "label": {
+        "fr": "Espace au-dessus",
+        "en": "Space above",
+        "ar": "المسافة فوق"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_margin_bottom",
+      "label": {
+        "fr": "Espace en dessous",
+        "en": "Space below",
+        "ar": "المسافة تحت"
+      },
+      "info": {
+        "fr": "0 : celui de la page",
+        "en": "0: the page’s own",
+        "ar": "0: الخاص بالصفحة"
+      },
+      "min": -200,
+      "max": 240,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "d_bg",
+      "label": {
+        "fr": "Fond",
+        "en": "Background",
+        "ar": "الخلفية"
+      },
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_border_width",
+      "label": {
+        "fr": "Épaisseur du cadre",
+        "en": "Frame width",
+        "ar": "سماكة الإطار"
+      },
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "d_border_style",
+      "label": {
+        "fr": "Style du cadre",
+        "en": "Frame style",
+        "ar": "نمط الإطار"
+      },
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": {
+            "fr": "Celui de la page",
+            "en": "The page’s own",
+            "ar": "الخاص بالصفحة"
+          }
+        },
+        {
+          "value": "solid",
+          "label": {
+            "fr": "Plein",
+            "en": "Solid",
+            "ar": "متصل"
+          }
+        },
+        {
+          "value": "dashed",
+          "label": {
+            "fr": "Tirets",
+            "en": "Dashed",
+            "ar": "متقطع"
+          }
+        },
+        {
+          "value": "dotted",
+          "label": {
+            "fr": "Pointillé",
+            "en": "Dotted",
+            "ar": "منقط"
+          }
+        },
+        {
+          "value": "double",
+          "label": {
+            "fr": "Double",
+            "en": "Double",
+            "ar": "مزدوج"
+          }
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "d_border_color",
+      "label": {
+        "fr": "Couleur du cadre",
+        "en": "Frame colour",
+        "ar": "لون الإطار"
+      },
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "d_radius_ts",
+      "label": {
+        "fr": "Coin, haut début",
+        "en": "Corner, top start",
+        "ar": "الزاوية، أعلى البداية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_te",
+      "label": {
+        "fr": "Coin, haut fin",
+        "en": "Corner, top end",
+        "ar": "الزاوية، أعلى النهاية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_be",
+      "label": {
+        "fr": "Coin, bas fin",
+        "en": "Corner, bottom end",
+        "ar": "الزاوية، أسفل النهاية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_radius_bs",
+      "label": {
+        "fr": "Coin, bas début",
+        "en": "Corner, bottom start",
+        "ar": "الزاوية، أسفل البداية"
+      },
+      "min": 0,
+      "max": 300,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "d_max_width",
+      "label": {
+        "fr": "Largeur maximale",
+        "en": "Maximum width",
+        "ar": "أقصى عرض"
+      },
+      "info": {
+        "fr": "0 : aucune",
+        "en": "0: none",
+        "ar": "0: بلا"
+      },
+      "min": 0,
+      "max": 1800,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_mobile",
+      "label": {
+        "fr": "Masquer sur téléphone",
+        "en": "Hide on a phone",
+        "ar": "إخفاء على الهاتف"
+      },
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "d_hide_desktop",
+      "label": {
+        "fr": "Masquer sur ordinateur",
+        "en": "Hide on a computer",
+        "ar": "إخفاء على الحاسوب"
+      },
+      "default": false
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,318 @@
+{
+    "type": "footer",
+    "name": "t:names.footer_group",
+    "sections": {
+        "footer": {
+            "type": "footer",
+            "settings": {
+                "bg": "#f3e6cf",
+                "color": "#716452",
+                "dots": false,
+                "glow": false,
+                "line_height": 0,
+                "link_color": "#716452",
+                "link_gap": 0,
+                "link_hover": "#b45309",
+                "link_marker": "none",
+                "link_size": 13.5,
+                "link_space": 9,
+                "text_size": 0,
+                "title_color": "#3a2a17",
+                "title_mark": "none",
+                "title_size": 11,
+                "title_spacing": 1.5,
+                "title_tag": "p"
+            },
+            "blocks": {
+                "hero": {
+                    "type": "footer-row",
+                    "settings": {
+                        "band": "hero",
+                        "layout": "stack",
+                        "align": "center",
+                        "border_bottom": "#e8e8e8",
+                        "padding_top": 56,
+                        "padding_bottom": 40
+                    },
+                    "blocks": {
+                        "logo": {
+                            "type": "footer-logo",
+                            "settings": {
+                                "link": true,
+                                "height": 52,
+                                "max_width": 170,
+                                "space": 14,
+                                "center": true,
+                                "name_size": 24,
+                                "name_color": "#1a1a1a",
+                                "name_spacing": -1,
+                                "name_space": 14
+                            }
+                        },
+                        "text": {
+                            "type": "footer-text",
+                            "settings": {
+                                "limit": 240,
+                                "size": 14,
+                                "color": "#656565",
+                                "line_height": 175,
+                                "max_width": 480,
+                                "center": true,
+                                "space": 20
+                            }
+                        },
+                        "social": {
+                            "type": "footer-social",
+                            "settings": {
+                                "size": 36,
+                                "radius": 6,
+                                "bg": "#fff",
+                                "color": "#686868",
+                                "border": "#e0e0e0",
+                                "font": 13,
+                                "center": true,
+                                "lift": false
+                            },
+                            "blocks": {
+                                "facebook": {
+                                    "type": "footer-social-link",
+                                    "settings": {
+                                        "network": "facebook"
+                                    }
+                                },
+                                "instagram": {
+                                    "type": "footer-social-link",
+                                    "settings": {
+                                        "network": "instagram"
+                                    }
+                                },
+                                "youtube": {
+                                    "type": "footer-social-link",
+                                    "settings": {
+                                        "network": "youtube"
+                                    }
+                                },
+                                "tiktok": {
+                                    "type": "footer-social-link",
+                                    "settings": {
+                                        "network": "tiktok"
+                                    }
+                                }
+                            },
+                            "block_order": [
+                                "facebook",
+                                "instagram",
+                                "youtube",
+                                "tiktok"
+                            ]
+                        }
+                    },
+                    "block_order": [
+                        "logo",
+                        "text",
+                        "social"
+                    ]
+                },
+                "cols": {
+                    "type": "footer-row",
+                    "settings": {
+                        "band": "cols",
+                        "layout": "grid",
+                        "steps": "992-577",
+                        "border_bottom": "#e8e8e8",
+                        "padding_top": 44,
+                        "padding_bottom": 36,
+                        "gap": 32,
+                        "gap_m": 28,
+                        "columns_m": 2
+                    },
+                    "blocks": {
+                        "categories": {
+                            "type": "footer-column",
+                            "settings": {
+                                "title": "t:content.footer.categories"
+                            },
+                            "blocks": {
+                                "links": {
+                                    "type": "footer-links",
+                                    "settings": {
+                                        "source": "categories",
+                                        "limit": 0
+                                    }
+                                }
+                            },
+                            "block_order": [
+                                "links"
+                            ]
+                        },
+                        "links": {
+                            "type": "footer-column",
+                            "settings": {
+                                "title": "t:content.footer.quick_links"
+                            },
+                            "blocks": {
+                                "links": {
+                                    "type": "footer-links",
+                                    "settings": {
+                                        "source": "menu",
+                                        "pages": "home_about_shop_contact"
+                                    }
+                                }
+                            },
+                            "block_order": [
+                                "links"
+                            ]
+                        },
+                        "contact": {
+                            "type": "footer-column",
+                            "settings": {
+                                "title": "t:content.footer.contact"
+                            },
+                            "blocks": {
+                                "contact": {
+                                    "type": "footer-contact",
+                                    "settings": {
+                                        "style": "labelled",
+                                        "order": "address_first",
+                                        "email": false,
+                                        "whatsapp": true,
+                                        "gap": 10,
+                                        "item_space": 13,
+                                        "text_size": 13,
+                                        "text_color": "#999",
+                                        "text_line_height": 150,
+                                        "label_size": 10,
+                                        "label_color": "#bbb",
+                                        "label_space": 1,
+                                        "icon_box": 32,
+                                        "icon_font": 13,
+                                        "icon_bg": "#fff",
+                                        "icon_border": "#e8e8e8"
+                                    }
+                                }
+                            },
+                            "block_order": [
+                                "contact"
+                            ]
+                        },
+                        "reach": {
+                            "type": "footer-column",
+                            "settings": {
+                                "title": "t:content.footer.reach_us"
+                            },
+                            "blocks": {
+                                "contact": {
+                                    "type": "footer-contact",
+                                    "settings": {
+                                        "style": "labelled",
+                                        "order": "address_first",
+                                        "address": false,
+                                        "phone": false,
+                                        "whatsapp": false,
+                                        "gap": 10,
+                                        "item_space": 13,
+                                        "text_size": 13,
+                                        "text_color": "#999",
+                                        "text_line_height": 150,
+                                        "label_size": 10,
+                                        "label_color": "#bbb",
+                                        "label_space": 1,
+                                        "icon_box": 32,
+                                        "icon_font": 13,
+                                        "icon_bg": "#fff",
+                                        "icon_border": "#e8e8e8"
+                                    }
+                                },
+                                "button": {
+                                    "type": "footer-button",
+                                    "settings": {
+                                        "label": "t:content.footer.shop_now",
+                                        "icon": "bag-shopping",
+                                        "style": "primary",
+                                        "bg": "var(--primary,#2563eb)",
+                                        "color": "#fff",
+                                        "height": 40,
+                                        "padding_x": 18,
+                                        "size": 13,
+                                        "space_top": 18,
+                                        "hover_bg": "",
+                                        "hover_opacity": 90
+                                    }
+                                }
+                            },
+                            "block_order": [
+                                "contact",
+                                "button"
+                            ]
+                        }
+                    },
+                    "block_order": [
+                        "categories",
+                        "links",
+                        "contact",
+                        "reach"
+                    ]
+                },
+                "bottom": {
+                    "type": "footer-row",
+                    "settings": {
+                        "band": "bottom",
+                        "layout": "bar",
+                        "bg": "#f0efe9",
+                        "padding_top": 16,
+                        "padding_bottom": 16,
+                        "gap": 12
+                    },
+                    "blocks": {
+                        "copyright": {
+                            "type": "footer-copyright",
+                            "settings": {
+                                "format": "period",
+                                "size": 12.5,
+                                "color": "#686868"
+                            }
+                        },
+                        "links": {
+                            "type": "footer-links",
+                            "settings": {
+                                "source": "pages",
+                                "pages": "about_shop_contact",
+                                "layout": "inline",
+                                "inline_color": "#686868"
+                            }
+                        }
+                    },
+                    "block_order": [
+                        "copyright",
+                        "links"
+                    ]
+                },
+                "policies": {
+                    "type": "footer-row",
+                    "settings": {
+                        "band": "policies",
+                        "layout": "stack",
+                        "padding_bottom": 16
+                    },
+                    "blocks": {
+                        "policies": {
+                            "type": "footer-policies"
+                        }
+                    },
+                    "block_order": [
+                        "policies"
+                    ]
+                }
+            },
+            "block_order": [
+                "hero",
+                "cols",
+                "bottom",
+                "policies"
+            ]
+        }
+    },
+    "order": [
+        "footer"
+    ]
+}

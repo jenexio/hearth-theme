@@ -1,0 +1,18 @@
+{%- comment -%}
+  A tile of the section's own (G2, « store_items »): data only, it prints nothing. The categories
+  section lists it with the store's visible categories (Catalogue → Categories) in the order the
+  seller set; « jx_item » maps its settings onto a collection's fields (title, image, url,
+  description), so the « category-card » block draws it like any category.
+{%- endcomment -%}
+{% schema %}
+{
+  "name": "t:items.names.category",
+  "jx_item": { "of": "collections", "fields": { "title": "title", "image": "image", "url": "link", "description": "text" } },
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:items.labels.image" },
+    { "type": "text", "id": "title", "label": "t:items.labels.title", "default": "" },
+    { "type": "textarea", "id": "text", "label": "t:items.labels.text", "default": "" },
+    { "type": "url", "id": "link", "label": "t:items.labels.link" }
+  ]
+}
+{% endschema %}

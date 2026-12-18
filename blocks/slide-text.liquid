@@ -1,0 +1,69 @@
+{%- comment -%}
+  A slide's text (the slide's own; with no slide yet, the section's « Text » or its words).
+  Its size grows with the window between a smallest and a largest size. Zone « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign class = 'sub'
+  if section.settings.layout == 'slides'
+    assign class = 'cap-sub'
+  endif
+  assign fluid = b.size_fluid | divided_by: 10.0
+  assign lh = b.line_height | divided_by: 100.0
+  assign style = '--x-min:' | append: b.size_min | append: 'px;--x-fluid:' | append: fluid | append: 'vw;--x-max:' | append: b.size_max | append: 'px;--x-lh:' | append: lh | append: ';--x-mb:' | append: b.space_below | append: 'px'
+  if b.color != blank
+    assign style = style | append: ';--x-color:' | append: b.color
+  endif
+  if b.max_width > 0
+    assign style = style | append: ';--x-maxw:' | append: b.max_width | append: 'px'
+  else
+    assign style = style | append: ';--x-maxw:none'
+  endif
+  case b.shadow
+    when 'soft'
+      assign style = style | append: ';--x-shadow:0 1px 16px rgba(0,0,0,.3)'
+    when 'medium'
+      assign style = style | append: ';--x-shadow:0 2px 20px rgba(0,0,0,.5)'
+  endcase
+  if b.size_mobile > 0
+    assign style = style | append: ';--ty-m:' | append: b.size_mobile | append: 'px'
+  endif
+  if b.weight != blank
+    assign style = style | append: ';font-weight:' | append: b.weight
+  endif
+-%}
+{%- if show -%}
+  <p class="{{ class }}" style="{{ style }}"{% if b.size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>
+    {%- if closest.slide -%}
+      {{ closest.slide.text }}
+    {%- elsif section.settings.subheading != blank -%}
+      {{ section.settings.subheading }}
+    {%- else -%}
+      {{ 'slideshow.discover_latest' | t }}
+    {%- endif -%}
+  </p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.text",
+  "settings": [
+    { "type": "range", "id": "size_min", "label": "t:slideshow.labels.size_min", "min": 10, "max": 40, "step": 1, "unit": "px", "default": 15 },
+    { "type": "range", "id": "size_fluid", "label": "t:slideshow.labels.size_fluid", "info": "t:slideshow.info.size_fluid", "min": 5, "max": 60, "step": 1, "default": 16 },
+    { "type": "range", "id": "size_max", "label": "t:slideshow.labels.size_max", "min": 10, "max": 48, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "size_mobile", "label": "t:slideshow.labels.t_size_mobile", "info": "t:slideshow.info.zero_own", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "weight", "label": "t:slideshow.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:slideshow.options.own" }, { "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }] },
+    { "type": "range", "id": "line_height", "label": "t:slideshow.labels.line_height", "min": 100, "max": 250, "step": 1, "unit": "%", "default": 165 },
+    { "type": "color", "id": "color", "label": "t:slideshow.labels.text_color", "default": "rgba(255,255,255,.82)" },
+    { "type": "range", "id": "space_below", "label": "t:slideshow.labels.space_below", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 30 },
+    { "type": "range", "id": "max_width", "label": "t:slideshow.labels.max_width", "info": "t:slideshow.info.zero_none", "min": 0, "max": 1200, "step": 10, "unit": "px", "default": 560 },
+    { "type": "select", "id": "shadow", "label": "t:slideshow.labels.shadow", "default": "soft",
+      "options": [{ "value": "none", "label": "t:slideshow.options.none" }, { "value": "soft", "label": "t:slideshow.options.soft" }, { "value": "medium", "label": "t:slideshow.options.medium" }] }
+  ]
+}
+{% endschema %}

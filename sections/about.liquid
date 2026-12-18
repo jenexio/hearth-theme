@@ -1,0 +1,309 @@
+{%- comment -%}
+  « About the store » of the Default theme: ONE section built from blocks.
+
+  The words and pictures are the store's own (Settings → Store: the « about » text, the cover
+  picture, the year the store opened, the number of its categories) or the seller's texts
+  in the blocks. The six about styles the Default theme had (about_v1 … about_v6 Twig files)
+  are the six PRESETS of the schema below; their words are in locales/*.json
+  (« content.about.* »). In any text « [store] » is replaced by the store's name.
+
+  Three arrangements (« layout »):
+    split   the copy beside a picture column (.grid › .copy + .media), or the copy alone in
+            its column when no block draws a picture (v1, v2, v5)
+    center  every block one under the other (v3, v6)
+    cover   the store's picture behind the section, the copy in a glass card (v4)
+
+  Where a block is drawn (its « zone »): « copy » (the text column, or the whole section),
+  « media » (the picture column of « split »), « bg » (behind the section). Each block file
+  knows its own zone; this file draws every zone of its arrangement.
+
+  Look = the theme (this file, blocks/about-*.liquid, assets/section-about.css). No
+  behaviour (the old styles had no script). « Design » (the platform's padding, background,
+  colour scheme…) goes on <section> itself, as on the old styles (« "jx_design": "root" »).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign layout = s.layout
+
+  comment
+    « split »: the picture column only when a block draws there (the copy is alone otherwise).
+  endcomment
+  assign has_media = false
+  if layout == 'split'
+    for b in section.blocks
+      if b.disabled
+        continue
+      endif
+      if b.type == 'about-image' and b.settings.look != 'background'
+        assign has_media = true
+      elsif b.type == 'about-badge'
+        assign has_media = true
+      elsif b.type == 'about-signature' and b.settings.look == 'card'
+        assign has_media = true
+      endif
+    endfor
+  endif
+
+  comment
+    The custom properties the stylesheet reads (each setting of the section).
+  endcomment
+  assign c1 = s.col_first | divided_by: 100.0
+  assign c2 = s.col_second | divided_by: 100.0
+  assign style = '--ab-pad:' | append: s.padding | append: 'px;--ab-max:' | append: s.max_width | append: 'px'
+  if s.bg != blank
+    assign style = style | append: ';--ab-bg:' | append: s.bg
+  endif
+  if s.color != blank
+    assign style = style | append: ';--ab-color:' | append: s.color
+  endif
+  case layout
+    when 'split'
+      assign style = style | append: ';--ab-c1:' | append: c1 | append: 'fr;--ab-c2:' | append: c2 | append: 'fr'
+      assign style = style | append: ';--ab-gap:' | append: s.gap | append: 'px;--ab-gap-m:' | append: s.gap_mobile | append: 'px;--ab-align:' | append: s.align
+      if s.copy_max_width > 0
+        assign style = style | append: ';--ab-copy-max:' | append: s.copy_max_width | append: 'px'
+      endif
+      assign style = style | append: ';--ab-media-h:' | append: s.media_max_height | append: 'px'
+      if s.media_max_width > 0
+        assign style = style | append: ';--ab-media-w:' | append: s.media_max_width | append: 'px'
+      endif
+    when 'cover'
+      assign style = style | append: ';--ab-min:' | append: s.min_height | append: 'px;--ab-cover-pad:' | append: s.cover_padding | append: 'px'
+  endcase
+
+  comment
+    The space above and below (none, small, medium, large: the lengths the old styles had).
+  endcomment
+  assign gaps = 'none:0px,small:24px,medium:48px,large:80px' | split: ','
+  for gap in gaps
+    assign pair = gap | split: ':'
+    if s.spacing_top == pair[0]
+      assign style = style | append: ';--ab-mt:' | append: pair[1]
+    endif
+    if s.spacing_bottom == pair[0]
+      assign style = style | append: ';--ab-mb:' | append: pair[1]
+    endif
+  endfor
+-%}
+{{ 'section-about.css' | asset_url | stylesheet_tag }}
+<section class="ab" dir="{{ request.dir }}" data-layout="{{ layout }}"
+  {%- if s.backdrop != 'none' %} data-backdrop="{{ s.backdrop }}"{% endif %}
+  {%- if s.lines %} data-lines{% endif %}
+  {%- if s.center_text %} data-center{% endif %}
+  {%- if layout == 'split' and s.phone_media_first %} data-phone-media{% endif %}
+  {%- if layout == 'split' and s.sticky_copy %} data-sticky{% endif %}
+  {%- if layout == 'split' and s.media_max_width > 0 %} data-media-narrow{% endif %}
+  style="{{ style }}"{{ section.jx_attributes }}>
+  {%- content_for 'blocks', zone: 'bg' -%}
+  <div class="container">
+  {%- case layout -%}
+  {%- when 'split' -%}
+    <div class="grid">
+      {%- if has_media and s.media_first -%}
+        <div class="media">{%- content_for 'blocks', zone: 'media' -%}</div>
+      {%- endif -%}
+      <div class="copy">{%- content_for 'blocks', zone: 'copy' -%}</div>
+      {%- if has_media and s.media_first == false -%}
+        <div class="media">{%- content_for 'blocks', zone: 'media' -%}</div>
+      {%- endif -%}
+    </div>
+  {%- when 'cover' -%}
+    <div class="card">{%- content_for 'blocks', zone: 'copy' -%}</div>
+  {%- else -%}
+    {%- content_for 'blocks', zone: 'copy' -%}
+  {%- endcase -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "t:about.names.about",
+  "jx_category": "story",
+  "jx_design": "root",
+  "max_blocks": 16,
+  "blocks": [
+    { "type": "about-eyebrow" }, { "type": "about-heading" }, { "type": "about-subheading" }, { "type": "about-text" },
+    { "type": "about-button" }, { "type": "about-group" }, { "type": "about-stats" }, { "type": "about-image" },
+    { "type": "about-badge" }, { "type": "about-signature" }
+  ],
+  "settings": [
+    { "type": "paragraph", "content": "t:about.info.store_words" },
+    { "type": "header", "content": "t:about.headers.layout" },
+    { "type": "select", "id": "layout", "label": "t:about.labels.layout", "default": "split",
+      "options": [{ "value": "split", "label": "t:about.options.split" }, { "value": "center", "label": "t:about.options.center" }, { "value": "cover", "label": "t:about.options.cover" }] },
+    { "type": "range", "id": "max_width", "label": "t:about.labels.max_width", "min": 120, "max": 1800, "step": 20, "unit": "px", "default": 1320, "jx_follows": "page_width" },
+    { "type": "checkbox", "id": "center_text", "label": "t:about.labels.center_text", "default": false },
+    { "type": "checkbox", "id": "media_first", "label": "t:about.labels.media_first", "info": "t:about.info.split_only", "default": false },
+    { "type": "checkbox", "id": "phone_media_first", "label": "t:about.labels.phone_media_first", "info": "t:about.info.split_only", "default": true },
+    { "type": "range", "id": "col_first", "label": "t:about.labels.col_first", "info": "t:about.info.col_share", "min": 50, "max": 200, "step": 5, "default": 100 },
+    { "type": "range", "id": "col_second", "label": "t:about.labels.col_second", "info": "t:about.info.col_share", "min": 50, "max": 200, "step": 5, "default": 100 },
+    { "type": "range", "id": "gap", "label": "t:about.labels.gap", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 64 },
+    { "type": "range", "id": "gap_mobile", "label": "t:about.labels.gap_mobile", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 48 },
+    { "type": "select", "id": "align", "label": "t:about.labels.align", "default": "center",
+      "options": [{ "value": "center", "label": "t:about.options.middle" }, { "value": "start", "label": "t:about.options.top" }] },
+    { "type": "checkbox", "id": "sticky_copy", "label": "t:about.labels.sticky_copy", "default": false },
+    { "type": "range", "id": "copy_max_width", "label": "t:about.labels.copy_max_width", "info": "t:about.info.zero_none", "min": 0, "max": 1200, "step": 10, "unit": "px", "default": 560 },
+    { "type": "range", "id": "media_max_width", "label": "t:about.labels.media_max_width", "info": "t:about.info.zero_none", "min": 0, "max": 1200, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "media_max_height", "label": "t:about.labels.media_max_height", "min": 200, "max": 1200, "step": 10, "unit": "px", "default": 580 },
+    { "type": "range", "id": "min_height", "label": "t:about.labels.min_height", "info": "t:about.info.cover_only", "min": 300, "max": 1000, "step": 10, "unit": "px", "default": 560 },
+    { "type": "range", "id": "cover_padding", "label": "t:about.labels.cover_padding", "info": "t:about.info.cover_only", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 96 },
+
+    { "type": "header", "content": "t:about.headers.surface" },
+    { "type": "color_background", "id": "bg", "label": "t:about.labels.background", "default": "#fafbfd" },
+    { "type": "color", "id": "color", "label": "t:about.labels.text_color", "default": "#0a0e1a" },
+    { "type": "select", "id": "backdrop", "label": "t:about.labels.backdrop", "default": "none",
+      "options": [{ "value": "none", "label": "t:about.options.none" }, { "value": "story", "label": "t:about.options.story" }, { "value": "glow_end", "label": "t:about.options.glow_end" }, { "value": "glow_top", "label": "t:about.options.glow_top" }] },
+    { "type": "checkbox", "id": "lines", "label": "t:about.labels.lines", "default": false },
+    { "type": "range", "id": "padding", "label": "t:about.labels.padding", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 80 },
+    { "type": "select", "id": "spacing_top", "label": "t:about.labels.spacing_top", "default": "default",
+      "options": [{ "value": "default", "label": "t:about.options.default" }, { "value": "none", "label": "t:about.options.none" }, { "value": "small", "label": "t:about.options.small" }, { "value": "medium", "label": "t:about.options.medium" }, { "value": "large", "label": "t:about.options.large" }] },
+    { "type": "select", "id": "spacing_bottom", "label": "t:about.labels.spacing_bottom", "default": "default",
+      "options": [{ "value": "default", "label": "t:about.options.default" }, { "value": "none", "label": "t:about.options.none" }, { "value": "small", "label": "t:about.options.small" }, { "value": "medium", "label": "t:about.options.medium" }, { "value": "large", "label": "t:about.options.large" }] }
+  ],
+  "presets": [
+    {
+      "name": "t:presets.about_v1",
+      "settings": { "layout": "split", "phone_media_first": true },
+      "blocks": {
+        "eyebrow": { "type": "about-eyebrow", "settings": { "look": "chip", "text": "t:content.about.about_us" } },
+        "heading": { "type": "about-heading", "settings": { "before": "t:content.about.welcome_to", "accent": "[store]", "after": "", "accent_look": "gradient" } },
+        "text": { "type": "about-text", "settings": { "look": "lead", "limit": 360 } },
+        "button": { "type": "about-button", "settings": { "look": "solid", "label": "t:content.about.read_our_story", "link": "about", "icon": "arrow", "glow": true, "nudge": true } },
+        "stats": {
+          "type": "about-stats",
+          "settings": { "look": "strip" },
+          "blocks": { "categories": { "type": "about-stat", "settings": { "source": "categories", "label": "t:content.about.categories" } } },
+          "block_order": ["categories"]
+        },
+        "image": { "type": "about-image", "settings": { "look": "frame" } },
+        "badge": { "type": "about-badge", "settings": { "label": "t:content.about.since" } }
+      },
+      "block_order": ["eyebrow", "heading", "text", "button", "stats", "image", "badge"]
+    },
+    {
+      "name": "t:presets.about_v2",
+      "settings": {
+        "layout": "split", "media_first": true, "phone_media_first": false, "max_width": 1240, "col_first": 85, "col_second": 100,
+        "gap": 80, "gap_mobile": 56, "copy_max_width": 0, "media_max_width": 480, "media_max_height": 620,
+        "bg": "#06080f", "color": "#fff", "backdrop": "story", "padding": 100
+      },
+      "blocks": {
+        "image": { "type": "about-image", "settings": { "look": "frame_dark", "zoom": 107, "zoom_ms": 1400 } },
+        "signature": { "type": "about-signature", "settings": { "look": "card", "text": "t:content.about.crafted_with_care_dot" } },
+        "eyebrow": { "type": "about-eyebrow", "settings": { "look": "line", "text": "t:content.about.our_story" } },
+        "heading": { "type": "about-heading", "settings": { "before": "t:content.about.more_than", "accent": "t:content.about.a_brand", "after": "", "accent_look": "italic", "font": "serif", "size_min": 32, "size_fluid": 50, "size_max": 56, "weight": "400", "letter_spacing": -15, "space_below": 26, "color": "#fff" } },
+        "text": { "type": "about-text", "settings": { "look": "story", "limit": 420, "line_height": 175, "color": "rgba(255,255,255,.7)", "space_below": 32, "max_width": 520 } },
+        "meta": {
+          "type": "about-stats",
+          "settings": { "look": "meta" },
+          "blocks": {
+            "categories": { "type": "about-stat", "settings": { "source": "categories", "label": "t:content.about.categories" } },
+            "promise": { "type": "about-stat", "settings": { "source": "own", "label": "t:content.about.promise", "value": "t:content.about.quality_first" } }
+          },
+          "block_order": ["categories", "promise"]
+        },
+        "button": { "type": "about-button", "settings": { "look": "link", "label": "t:content.about.read_full_story", "link": "about", "icon": "arrow", "size": 13, "gap": 12, "hover_gap": 16, "letter_spacing": 140, "color": "#fff", "line_color": "#fff" } }
+      },
+      "block_order": ["image", "signature", "eyebrow", "heading", "text", "meta", "button"]
+    },
+    {
+      "name": "t:presets.about_v3",
+      "settings": { "layout": "center", "center_text": true, "max_width": 1100, "bg": "#fff", "color": "#0a0e1a", "backdrop": "glow_end", "padding": 80 },
+      "blocks": {
+        "eyebrow": { "type": "about-eyebrow", "settings": { "look": "chip", "text": "t:content.about.about_store" } },
+        "heading": { "type": "about-heading", "settings": { "before": "t:content.about.built_on_trust", "accent": "t:content.about.driven_by_quality", "after": "", "accent_look": "gradient", "size_min": 30, "size_fluid": 48, "size_max": 52, "space_below": 20, "max_width": 760, "center": true } },
+        "text": { "type": "about-text", "settings": { "look": "lead", "limit": 320, "line_height": 175, "space_below": 40, "max_width": 640, "center": true } },
+        "button": { "type": "about-button", "settings": { "look": "solid", "label": "t:content.about.learn_more", "link": "about", "icon": "arrow", "padding_y": 14, "padding_x": 26, "space_below": 60 } },
+        "stats": {
+          "type": "about-stats",
+          "settings": { "look": "tiles" },
+          "blocks": { "categories": { "type": "about-stat", "settings": { "source": "categories", "label": "t:content.about.categories", "icon": "shop" } } },
+          "block_order": ["categories"]
+        },
+        "image": { "type": "about-image", "settings": { "look": "strip", "tag": "[store]" } }
+      },
+      "block_order": ["eyebrow", "heading", "text", "button", "stats", "image"]
+    },
+    {
+      "name": "t:presets.about_v4",
+      "settings": { "layout": "cover", "bg": "#06080f", "color": "#fff", "padding": 0, "min_height": 560, "cover_padding": 96 },
+      "blocks": {
+        "image": { "type": "about-image", "settings": { "look": "background", "zoom": 112 } },
+        "eyebrow": { "type": "about-eyebrow", "settings": { "look": "glass", "text": "t:content.about.our_story" } },
+        "heading": { "type": "about-heading", "settings": { "before": "t:content.about.welcome_to", "accent": "[store]", "after": "", "accent_look": "light", "size_min": 30, "size_fluid": 46, "size_max": 48, "space_below": 20 } },
+        "text": { "type": "about-text", "settings": { "look": "lead", "limit": 280, "size": 15.5, "color": "rgba(255,255,255,.78)", "space_below": 30 } },
+        "buttons": {
+          "type": "about-group",
+          "settings": { "look": "row", "gap": 12, "space_below": 32 },
+          "blocks": {
+            "button": { "type": "about-button", "settings": { "look": "gradient", "label": "t:content.about.read_more", "link": "about", "icon": "arrow", "padding_y": 14, "padding_x": 24 } },
+            "shop": { "type": "about-button", "settings": { "look": "glass", "label": "t:content.about.visit_the_shop", "link": "shop", "icon": "bag", "padding_y": 14, "padding_x": 22, "weight": "600" } }
+          },
+          "block_order": ["button", "shop"]
+        },
+        "meta": {
+          "type": "about-stats",
+          "settings": { "look": "meta_icons" },
+          "blocks": {
+            "payment": { "type": "about-stat", "settings": { "source": "own", "value": "t:content.about.secure", "label": "t:content.about.payment", "icon": "shield" } },
+            "returns": { "type": "about-stat", "settings": { "source": "own", "value": "t:content.about.easy", "label": "t:content.about.returns", "icon": "returns" } }
+          },
+          "block_order": ["payment", "returns"]
+        }
+      },
+      "block_order": ["image", "eyebrow", "heading", "text", "buttons", "meta"]
+    },
+    {
+      "name": "t:presets.about_v5",
+      "settings": {
+        "layout": "split", "phone_media_first": false, "col_first": 100, "col_second": 110, "gap": 72, "gap_mobile": 48, "align": "start",
+        "sticky_copy": true, "copy_max_width": 0, "bg": "#fafbfd", "color": "#0a0e1a", "backdrop": "glow_top", "padding": 88
+      },
+      "blocks": {
+        "eyebrow": { "type": "about-eyebrow", "settings": { "look": "plain", "text": "t:content.about.about_store" } },
+        "heading": { "type": "about-heading", "settings": { "before": "t:content.about.built_for", "accent": "t:content.about.people_like_you", "after": "", "accent_look": "primary", "size_min": 28, "size_fluid": 44, "size_max": 46, "space_below": 22, "max_width": 480 } },
+        "text": { "type": "about-text", "settings": { "look": "lead", "limit": 280, "size": 15.5, "line_height": 175, "space_below": 28, "max_width": 460 } },
+        "buttons": {
+          "type": "about-group",
+          "settings": { "look": "row", "gap": 12, "space_below": 24 },
+          "blocks": {
+            "button": { "type": "about-button", "settings": { "look": "solid", "label": "t:content.about.read_more", "link": "about", "icon": "arrow", "padding_y": 13, "padding_x": 22 } },
+            "contact": { "type": "about-button", "settings": { "look": "outline", "label": "t:content.about.contact_us", "link": "contact", "icon": "envelope", "padding_y": 13, "padding_x": 20, "gap": 8, "weight": "600" } }
+          },
+          "block_order": ["button", "contact"]
+        },
+        "signature": { "type": "about-signature", "settings": { "look": "signed", "text": "t:content.about.crafted_with_care" } }
+      },
+      "block_order": ["eyebrow", "heading", "text", "buttons", "signature"]
+    },
+    {
+      "name": "t:presets.about_v6",
+      "settings": { "layout": "center", "max_width": 1100, "bg": "#fbfaf6", "color": "#0a0e1a", "lines": true, "padding": 96 },
+      "blocks": {
+        "head": {
+          "type": "about-group",
+          "settings": { "look": "head", "space_below": 48 },
+          "blocks": {
+            "eyebrow": { "type": "about-eyebrow", "settings": { "look": "kicker", "text": "t:content.about.chapter_one" } },
+            "heading": { "type": "about-heading", "settings": { "before": "t:content.about.the", "accent": "t:content.about.story", "after": "t:content.about.behind_it", "accent_look": "italic", "font": "serif", "size_min": 40, "size_fluid": 70, "size_max": 80, "weight": "400", "line_height": 95, "space_below": 0, "color": "#0a0e1a" } },
+            "subheading": { "type": "about-subheading", "settings": { "text": "t:content.about.a_few_words" } }
+          },
+          "block_order": ["eyebrow", "heading", "subheading"]
+        },
+        "text": { "type": "about-text", "settings": { "look": "dropcap", "limit": 1200, "font": "serif", "size": 17, "line_height": 175, "color": "rgba(15,23,42,.78)", "space_below": 0, "max_width": 880, "center": true } },
+        "image": { "type": "about-image", "settings": { "look": "inset", "caption_title": "t:content.about.featured", "caption_text": "t:content.about.a_glimpse" } },
+        "footer": {
+          "type": "about-group",
+          "settings": { "look": "footer", "space_below": 0 },
+          "blocks": {
+            "button": { "type": "about-button", "settings": { "look": "link", "label": "t:content.about.continue_reading", "link": "about", "icon": "arrow", "size": 13, "gap": 14, "hover_gap": 18, "letter_spacing": 160, "color": "#0a0e1a", "line_color": "#0a0e1a" } },
+            "signature": { "type": "about-signature", "settings": { "look": "sig", "text": "t:content.about.yours" } }
+          },
+          "block_order": ["button", "signature"]
+        }
+      },
+      "block_order": ["head", "text", "image", "footer"]
+    }
+  ]
+}
+{% endschema %}

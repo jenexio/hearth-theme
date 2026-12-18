@@ -1,0 +1,22 @@
+{%- comment -%}
+  The cart: a round bag button, or a text link (« Cart » with the bag). The cart page
+  is the platform's. « Show the count » adds the number of items (a bubble on the bag).
+{%- endcomment -%}
+{%- if block.settings.style == 'text' -%}
+  <a href="{{ routes.cart_url }}"{{ block.jx_attributes }}><i class="fa-solid fa-bag-shopping"></i> {{ 'header.cart' | t }}</a>
+{%- else -%}
+  <a href="{{ routes.cart_url }}" class="icon-btn" aria-label="{{ 'header.cart' | t }}"{{ block.jx_attributes }}><i class="fa-solid fa-bag-shopping"></i>
+    {%- if block.settings.show_count and cart.item_count > 0 %}<span class="hdr-count">{{ cart.item_count }}</span>{% endif -%}
+  </a>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.header_cart",
+  "settings": [
+    { "type": "select", "id": "style", "label": "t:labels.style", "default": "icon",
+      "options": [{ "value": "icon", "label": "t:options.icon" }, { "value": "text", "label": "t:options.text" }] },
+    { "type": "checkbox", "id": "show_count", "label": "t:labels.show_count", "default": false }
+  ]
+}
+{% endschema %}

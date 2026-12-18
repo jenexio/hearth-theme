@@ -1,0 +1,83 @@
+{%- comment -%}
+  The title: words, then words in the accent (« Welcome to <em>Dar Lfakia</em> », « The <em>story</em>
+  behind it »), then words after. The accent: a gradient of the main colour (gradient), italic in
+  the main colour (italic), the main colour (primary), or on a dark picture a white title with the
+  accent from the main colour to white (light). Its size grows with the screen from « smallest »
+  to « largest » (« fluid » = a share of the screen's width). « [store] » is the store's name.
+  Zone « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign before = b.before | replace: '[store]', shop.name
+  assign accent = b.accent | replace: '[store]', shop.name
+  assign after = b.after | replace: '[store]', shop.name
+  assign fluid = b.size_fluid | divided_by: 10.0
+  assign lh = b.line_height | divided_by: 100.0
+  assign ls = b.letter_spacing | divided_by: 1000.0
+  assign style = '--h-size:clamp(' | append: b.size_min | append: 'px,' | append: fluid | append: 'vw,' | append: b.size_max | append: 'px)'
+  assign style = style | append: ';--h-weight:' | append: b.weight | append: ';--h-lh:' | append: lh | append: ';--h-ls:' | append: ls | append: 'em;--h-mb:' | append: b.space_below | append: 'px'
+  if b.max_width > 0
+    assign style = style | append: ';--h-max:' | append: b.max_width | append: 'px'
+  endif
+  if b.color != blank
+    assign style = style | append: ';--h-color:' | append: b.color
+  endif
+-%}
+{%- liquid
+  assign has_words = false
+  if before != blank or accent != blank or after != blank
+    assign has_words = true
+  endif
+-%}
+{%- if show and has_words -%}
+  {%- capture ty %}{% render 'about-type', b: b %}{% endcapture -%}
+  <h2 class="title" data-accent="{{ b.accent_look }}"{% if b.font == 'serif' %} data-font="serif"{% endif %}{% if b.center %} data-center{% endif %}{% if b.t_size_mobile > 0 %} data-ty-m{% endif %} style="{{ style }};{{ ty }}"{{ block.jx_attributes }}>
+    {{- before -}}
+    {%- if accent != blank %}{% if before != blank %}{{ ' ' }}{% endif %}<em>{{ accent }}</em>{% endif -%}
+    {%- if after != blank %} {{ after }}{% endif -%}
+  </h2>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.heading",
+  "settings": [
+    { "type": "paragraph", "content": "t:about.info.heading" },
+    { "type": "text", "id": "before", "label": "t:about.labels.before", "default": "t:content.about.welcome_to" },
+    { "type": "text", "id": "accent", "label": "t:about.labels.accent", "info": "t:about.info.store_name", "default": "[store]" },
+    { "type": "text", "id": "after", "label": "t:about.labels.after", "default": "" },
+    { "type": "select", "id": "accent_look", "label": "t:about.labels.accent_look", "default": "gradient",
+      "options": [{ "value": "gradient", "label": "t:about.options.gradient" }, { "value": "italic", "label": "t:about.options.italic" }, { "value": "primary", "label": "t:about.options.primary" }, { "value": "light", "label": "t:about.options.light" }] },
+    { "type": "select", "id": "font", "label": "t:about.labels.font", "default": "theme",
+      "options": [{ "value": "theme", "label": "t:about.options.theme_font" }, { "value": "serif", "label": "t:about.options.serif" }] },
+    { "type": "range", "id": "size_min", "label": "t:about.labels.size_min", "min": 12, "max": 80, "step": 1, "unit": "px", "default": 28 },
+    { "type": "range", "id": "size_fluid", "label": "t:about.labels.size_fluid", "info": "t:about.info.size_fluid", "min": 10, "max": 120, "step": 1, "default": 44 },
+    { "type": "range", "id": "size_max", "label": "t:about.labels.size_max", "min": 16, "max": 120, "step": 1, "unit": "px", "default": 44 },
+    { "type": "select", "id": "weight", "label": "t:about.labels.weight", "default": "800",
+      "options": [{ "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "range", "id": "line_height", "label": "t:about.labels.line_height", "min": 80, "max": 200, "step": 5, "unit": "%", "default": 105 },
+    { "type": "range", "id": "letter_spacing", "label": "t:about.labels.letter_spacing", "info": "t:about.info.per_mille", "min": -50, "max": 50, "step": 1, "default": -25 },
+    { "type": "range", "id": "space_below", "label": "t:about.labels.space_below", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "max_width", "label": "t:about.labels.max_width", "info": "t:about.info.zero_none", "min": 0, "max": 1200, "step": 10, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "center", "label": "t:about.labels.center_box", "default": false },
+    { "type": "color", "id": "color", "label": "t:about.labels.text_color", "default": "" },
+    { "type": "header", "content": "t:about.headers.typography" },
+    { "type": "range", "id": "t_size", "label": "t:about.labels.t_size", "info": "t:about.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "t_size_mobile", "label": "t:about.labels.t_size_mobile", "info": "t:about.info.zero_same", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:about.labels.t_weight", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "t_color", "label": "t:about.labels.t_color", "default": "" },
+    { "type": "range", "id": "t_line_height", "label": "t:about.labels.t_line_height", "info": "t:about.info.zero_own", "min": 0, "max": 300, "step": 5, "unit": "%", "default": 0 },
+    { "type": "range", "id": "t_letter_spacing", "label": "t:about.labels.t_letter_spacing", "info": "t:about.info.zero_own", "min": -5, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_transform", "label": "t:about.labels.t_transform", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "none", "label": "t:about.options.transform_none" }, { "value": "uppercase", "label": "t:about.options.uppercase" }, { "value": "lowercase", "label": "t:about.options.lowercase" }, { "value": "capitalize", "label": "t:about.options.capitalize" }] },
+    { "type": "checkbox", "id": "t_italic", "label": "t:about.labels.t_italic", "default": false },
+    { "type": "select", "id": "t_align", "label": "t:about.labels.t_align", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "start", "label": "t:about.options.start" }, { "value": "center", "label": "t:about.options.middle" }, { "value": "end", "label": "t:about.options.end" }, { "value": "justify", "label": "t:about.options.justify" }] }
+  ]
+}
+{% endschema %}

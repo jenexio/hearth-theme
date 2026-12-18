@@ -1,0 +1,61 @@
+{%- comment -%}
+  The store's social networks (Settings → Store: Facebook, Instagram, YouTube, TikTok),
+  one round or square button each, in the order of the networks inside it
+  (blocks/footer-social-link.liquid: drag them to change the order). A network the
+  store has no address for is not shown; nothing at all when it has none.
+  « Icons »: the current brand icons, or the classic ones (Facebook in a circle).
+  .socials / .social are the old footers' class names.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign any = false
+  for item in block.blocks
+    if item.disabled == false and shop.social[item.settings.network] != blank
+      assign any = true
+    endif
+  endfor
+  capture style
+    echo '--s-size:' | append: b.size | append: 'px;--s-radius:' | append: b.radius | append: 'px;--s-bg:' | append: b.bg | append: ';--s-color:' | append: b.color | append: ';--s-font:' | append: b.font | append: 'px;--s-gap:' | append: b.gap | append: 'px;'
+    if b.border != blank
+      echo '--s-border:1px solid ' | append: b.border | append: ';'
+    endif
+    if b.space_top > 0
+      echo '--s-mt:' | append: b.space_top | append: 'px;'
+    endif
+    if b.center
+      echo '--s-justify:center;'
+    endif
+    echo '--s-hover-bg:' | append: b.hover_bg | append: ';--s-hover-color:' | append: b.hover_color | append: ';'
+    if b.lift
+      echo '--s-lift:translateY(-2px);'
+    endif
+  endcapture
+-%}
+{%- if any -%}
+  <ul class="ftr-social socials social" aria-label="{{ 'footer.follow_us' | t }}" style="{{ style | strip }}"{{ block.jx_attributes }}>
+    {%- content_for 'blocks', closest.social_icons: b.icons -%}
+  </ul>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.footer_social",
+  "blocks": [{ "type": "footer-social-link" }],
+  "settings": [
+    { "type": "select", "id": "icons", "label": "t:footer.labels.icons", "default": "brand",
+      "options": [{ "value": "brand", "label": "t:footer.options.icons_current" }, { "value": "classic", "label": "t:footer.options.icons_classic" }] },
+    { "type": "range", "id": "size", "label": "t:labels.icon_size", "min": 24, "max": 56, "step": 1, "unit": "px", "default": 38 },
+    { "type": "range", "id": "font", "label": "t:labels.icon_font", "min": 10, "max": 24, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "radius", "label": "t:labels.radius", "min": 0, "max": 999, "step": 1, "unit": "px", "default": 999 },
+    { "type": "color", "id": "bg", "label": "t:labels.background", "default": "rgba(255,255,255,.05)" },
+    { "type": "color", "id": "color", "label": "t:labels.icon_color", "default": "#fff" },
+    { "type": "color", "id": "border", "label": "t:footer.labels.border_line", "default": "rgba(255,255,255,.08)" },
+    { "type": "range", "id": "gap", "label": "t:labels.gap", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 8 },
+    { "type": "range", "id": "space_top", "label": "t:footer.labels.space_above", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "center", "label": "t:footer.labels.centered", "default": false },
+    { "type": "color", "id": "hover_bg", "label": "t:labels.hover_background", "default": "var(--primary,#2563eb)" },
+    { "type": "color", "id": "hover_color", "label": "t:labels.hover_color", "default": "#fff" },
+    { "type": "checkbox", "id": "lift", "label": "t:footer.labels.lift_on_hover", "default": true }
+  ]
+}
+{% endschema %}

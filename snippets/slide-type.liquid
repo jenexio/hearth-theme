@@ -1,0 +1,10 @@
+{%- comment -%}
+  The seller's typography of a slideshow block (its « Typography » settings, what the old
+  section's « Typography » panel set for that text): declarations for the block's style=""
+  (b = the block's settings). « Size on a phone » is the custom property --ty-m, applied by the
+  stylesheet under 750 px when the block also prints data-ty-m. Nothing set: nothing printed.
+{%- endcomment -%}
+{%- if b.t_size > 0 %}font-size:{{ b.t_size }}px;{% endif -%}
+{%- if b.t_size_mobile > 0 %}--ty-m:{{ b.t_size_mobile }}px;{% endif -%}
+{%- if b.t_weight != blank %}font-weight:{{ b.t_weight }};{% endif -%}
+{%- if b.t_color != blank %}color:{{ b.t_color }};{% endif -%}

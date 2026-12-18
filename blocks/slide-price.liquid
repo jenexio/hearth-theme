@@ -1,0 +1,57 @@
+{%- comment -%}
+  The price of a slide's product (« Starting at 120,00 DH »), a link to the product; only when
+  the section shows prices and the slide opens a product that has one. Its look: a glass pill
+  next to the buttons (pill), a line under the buttons (foot), a card leaning out of the
+  picture panel (quote), a label pinned to the front card (tag), a glass card in a corner of the
+  picture (card). « pill » and « foot » are drawn in the text (zone « copy »); the others on the
+  picture (zone « media »).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign slide = closest.slide
+  assign here = 'media'
+  if b.look == 'pill' or b.look == 'foot'
+    assign here = 'copy'
+  endif
+  assign show = false
+  if section.settings.show_price and slide.product and slide.product.price > 0
+    assign show = true
+  endif
+  if zone != blank and zone != here
+    assign show = false
+  endif
+-%}
+{%- if show -%}
+  {%- capture ty %}{% render 'slide-type', b: b %}{% endcapture -%}
+  {%- capture attrs %}{% if ty != blank %} style="{{ ty }}"{% endif %}{% if b.t_size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}{% endcapture -%}
+  {%- assign price = slide.product.price | money -%}
+  {%- assign label = 'slideshow.starting_at' | t -%}
+  {%- case b.look -%}
+    {%- when 'quote' -%}
+      <a href="{{ slide.url }}" class="quote-card"{{ attrs }}><div class="ql">{{ label }}</div><div class="qv">{{ price }}</div></a>
+    {%- when 'foot' -%}
+      <div class="cap-foot"{{ attrs }}><span>{{ label }}</span><b>{{ price }}</b></div>
+    {%- when 'tag' -%}
+      <a href="{{ slide.url }}" class="pricetag"{{ attrs }}><span class="dot"></span><span>{{ price }}</span></a>
+    {%- when 'card' -%}
+      <a href="{{ slide.url }}" class="info"{{ attrs }}><span class="icn"><i class="fa-solid fa-bolt"></i></span><span><span class="lbl">{{ label }}</span><span class="val">{{ price }}</span></span></a>
+    {%- else -%}
+      <a href="{{ slide.url }}" class="price"{{ attrs }}>{{ label }} <b>{{ price }}</b></a>
+  {%- endcase -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.price",
+  "settings": [
+    { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "pill",
+      "options": [{ "value": "pill", "label": "t:slideshow.options.price_pill" }, { "value": "foot", "label": "t:slideshow.options.price_foot" }, { "value": "quote", "label": "t:slideshow.options.price_quote" }, { "value": "tag", "label": "t:slideshow.options.price_tag" }, { "value": "card", "label": "t:slideshow.options.price_card" }] },
+    { "type": "header", "content": "t:slideshow.headers.typography" },
+    { "type": "range", "id": "t_size", "label": "t:slideshow.labels.t_size", "info": "t:slideshow.info.zero_own", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "t_size_mobile", "label": "t:slideshow.labels.t_size_mobile", "info": "t:slideshow.info.zero_same", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:slideshow.labels.weight", "default": "",
+      "options": [{ "value": "", "label": "t:slideshow.options.own" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }] },
+    { "type": "color", "id": "t_color", "label": "t:slideshow.labels.text_color", "default": "" }
+  ]
+}
+{% endschema %}

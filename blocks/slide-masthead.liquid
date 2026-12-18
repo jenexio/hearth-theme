@@ -1,0 +1,40 @@
+{%- comment -%}
+  A magazine's masthead above the slideshow: the store's name, « Edition N°01 » (the shown
+  slide's number) and this month (« novembre 2026 », in the page's language).
+  Zone « top » (the « magazine » arrangement).
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign slides = shop.slides
+  assign show = true
+  if zone != blank and zone != 'top'
+    assign show = false
+  endif
+  assign month = 'now' | date: '%-m'
+  assign month_key = 'slideshow.month_' | append: month
+-%}
+{%- if show -%}
+  <div class="top-strip"{{ block.jx_attributes }}>
+    <span class="brand">{{ shop.name }}</span>
+    <span class="meta">
+      <span>{{ 'slideshow.edition' | t }} {% if slides.size == 0 %}<b>N°01</b>{% endif -%}
+        {%- for slide in slides -%}
+          <b data-jx-slide="{{ forloop.index0 }}" data-swap{% if forloop.first %} data-active{% endif %}>N°{% render 'slide-number', n: forloop.index %}</b>
+        {%- endfor -%}
+      </span>
+      {%- if b.show_date -%}
+        <span>·</span>
+        <span>{{ month_key | t }} {{ 'now' | date: '%Y' }}</span>
+      {%- endif -%}
+    </span>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:slideshow.names.masthead",
+  "settings": [
+    { "type": "checkbox", "id": "show_date", "label": "t:slideshow.labels.show_date", "default": true }
+  ]
+}
+{% endschema %}

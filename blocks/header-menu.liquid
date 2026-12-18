@@ -1,0 +1,78 @@
+{%- comment -%}
+  The header's menu (the header's « Menu » setting: Online store → Navigation; the
+  default « Main menu » holds Home, Shop, About, Contact). « Part » shows only some of
+  its links, so a menu can sit on both sides of a centred logo (first half / second
+  half) or around the categories (the first link / the rest). « Inline » makes its
+  links items of the row itself; « boxed links » wraps each in a full-height box.
+  A link with links under it opens a small panel on hover or keyboard focus.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign links = section.settings.menu.links
+  assign total = links.size
+  assign half = total | plus: 1 | divided_by: 2
+  assign from = 0
+  assign count = total
+  case b.part
+    when 'first_half'
+      assign count = half
+    when 'second_half'
+      assign from = half
+    when 'first'
+      assign count = 1
+    when 'rest'
+      assign from = 1
+  endcase
+  if b.label == 'secondary'
+    assign label = 'header.secondary' | t
+  else
+    assign label = 'header.primary' | t
+  endif
+-%}
+<nav class="nav" data-hover="{{ b.hover }}"
+  {%- if b.layout == 'inline' %} data-inline{% endif %}
+  {%- if b.grow %} data-grow{% endif %}
+  {%- if b.icons %} data-icons{% endif %} aria-label="{{ label }}" style="--n-gap:{{ b.gap }}px;--n-justify:{{ b.justify }}{% if b.align_center %};--n-align:center{% endif %}"{{ block.jx_attributes }}>
+  {%- for link in links offset: from limit: count -%}
+    {%- capture icon -%}{%- if b.icons -%}<i class="fa-solid {% render 'header-link-icon', type: link.type %}"></i> {% endif -%}{%- endcapture -%}
+    {%- if link.links.size > 0 and b.icons == false -%}
+      <div class="{% if b.item_box %}nav-item {% endif %}jx-menu-dd">
+        <a href="{{ link.url }}" aria-haspopup="true"{% if link.current %} aria-current="page"{% endif %}>{{ icon }}{{ link.title }}<i class="fa-solid fa-chevron-down jx-menu-chev" aria-hidden="true"></i></a>
+        <div class="jx-menu-panel">
+          {%- for child in link.links -%}<a href="{{ child.url }}">{{ child.title }}</a>{%- endfor -%}
+        </div>
+      </div>
+    {%- elsif b.item_box -%}
+      <div class="nav-item"><a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ icon }}{{ link.title }}</a></div>
+    {%- else -%}
+      <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ icon }}{{ link.title }}</a>
+      {%- comment -%} A row of links with icons scrolls sideways: the links under a link follow it (a panel would be cut). {%- endcomment -%}
+      {%- for child in link.links -%}
+        <a href="{{ child.url }}">{%- if b.icons -%}<i class="fa-solid {% render 'header-link-icon', type: child.type %}"></i> {% endif -%}{{ child.title }}</a>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+</nav>
+
+{% schema %}
+{
+  "name": "t:names.header_menu",
+  "settings": [
+    { "type": "select", "id": "part", "label": "t:labels.menu_part", "default": "all",
+      "options": [{ "value": "all", "label": "t:options.every_link" }, { "value": "first_half", "label": "t:options.first_half" }, { "value": "second_half", "label": "t:options.second_half" }, { "value": "first", "label": "t:options.first_link" }, { "value": "rest", "label": "t:options.after_first_link" }] },
+    { "type": "select", "id": "layout", "label": "t:labels.layout", "default": "box",
+      "options": [{ "value": "box", "label": "t:options.own_box" }, { "value": "inline", "label": "t:options.inline_in_row" }] },
+    { "type": "checkbox", "id": "grow", "label": "t:labels.take_free_space", "default": false },
+    { "type": "select", "id": "justify", "label": "t:labels.alignment", "default": "center",
+      "options": [{ "value": "flex-start", "label": "t:options.start" }, { "value": "center", "label": "t:options.center" }, { "value": "flex-end", "label": "t:options.end" }] },
+    { "type": "checkbox", "id": "align_center", "label": "t:labels.center_vertically", "default": false },
+    { "type": "range", "id": "gap", "label": "t:labels.gap", "min": 0, "max": 64, "step": 1, "unit": "px", "default": 32 },
+    { "type": "select", "id": "hover", "label": "t:labels.hover", "default": "line",
+      "options": [{ "value": "line", "label": "t:options.underline" }, { "value": "fill", "label": "t:options.background" }, { "value": "grow", "label": "t:options.growing_line" }] },
+    { "type": "checkbox", "id": "icons", "label": "t:labels.link_icons", "default": false },
+    { "type": "checkbox", "id": "item_box", "label": "t:labels.boxed_links", "default": false },
+    { "type": "select", "id": "label", "label": "t:labels.menu_name", "default": "primary",
+      "options": [{ "value": "primary", "label": "t:options.main_navigation" }, { "value": "secondary", "label": "t:options.second_navigation" }] }
+  ]
+}
+{% endschema %}

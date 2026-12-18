@@ -1,0 +1,38 @@
+{%- comment -%}
+  A line under the title, in italic serif (« A few words on who we are… », the magazine style).
+  « [store] » is the store's name. Zone « copy ».
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign show = true
+  if zone != blank and zone != 'copy'
+    assign show = false
+  endif
+  assign words = b.text | replace: '[store]', shop.name
+-%}
+{%- if show and words != blank -%}
+  {%- capture ty %}{% render 'about-type', b: b %}{% endcapture -%}
+  <p class="sub-kicker"{% if ty != blank %} style="{{ ty }}"{% endif %}{% if b.t_size_mobile > 0 %} data-ty-m{% endif %}{{ block.jx_attributes }}>{{ words }}</p>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.subheading",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:about.labels.words", "info": "t:about.info.store_name", "default": "t:content.about.a_few_words" },
+    { "type": "header", "content": "t:about.headers.typography" },
+    { "type": "range", "id": "t_size", "label": "t:about.labels.t_size", "info": "t:about.info.zero_own", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "t_size_mobile", "label": "t:about.labels.t_size_mobile", "info": "t:about.info.zero_same", "min": 0, "max": 120, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_weight", "label": "t:about.labels.t_weight", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "300", "label": "300" }, { "value": "400", "label": "400" }, { "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }, { "value": "800", "label": "800" }, { "value": "900", "label": "900" }] },
+    { "type": "color", "id": "t_color", "label": "t:about.labels.t_color", "default": "" },
+    { "type": "range", "id": "t_line_height", "label": "t:about.labels.t_line_height", "info": "t:about.info.zero_own", "min": 0, "max": 300, "step": 5, "unit": "%", "default": 0 },
+    { "type": "range", "id": "t_letter_spacing", "label": "t:about.labels.t_letter_spacing", "info": "t:about.info.zero_own", "min": -5, "max": 30, "step": 1, "unit": "px", "default": 0 },
+    { "type": "select", "id": "t_transform", "label": "t:about.labels.t_transform", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "none", "label": "t:about.options.transform_none" }, { "value": "uppercase", "label": "t:about.options.uppercase" }, { "value": "lowercase", "label": "t:about.options.lowercase" }, { "value": "capitalize", "label": "t:about.options.capitalize" }] },
+    { "type": "checkbox", "id": "t_italic", "label": "t:about.labels.t_italic", "default": false },
+    { "type": "select", "id": "t_align", "label": "t:about.labels.t_align", "default": "",
+      "options": [{ "value": "", "label": "t:about.options.own" }, { "value": "start", "label": "t:about.options.start" }, { "value": "center", "label": "t:about.options.middle" }, { "value": "end", "label": "t:about.options.end" }, { "value": "justify", "label": "t:about.options.justify" }] }
+  ]
+}
+{% endschema %}

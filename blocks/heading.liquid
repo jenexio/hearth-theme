@@ -1,0 +1,36 @@
+{%- comment -%}
+  A heading (G2: in the shared library): a block of the theme for any
+  section that takes the theme's blocks (« image-with-text », « group »…). Its level, size, weight,
+  alignment and colour.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign tag = b.tag | default: 'h2'
+  assign style = '--bh-size:' | append: b.size | append: 'px;--bh-weight:' | append: b.weight | append: ';--bh-align:' | append: b.alignment
+  if b.color != blank
+    assign style = style | append: ';--bh-color:' | append: b.color
+  endif
+-%}
+{%- case tag -%}
+  {%- when 'h1' -%}<h1 class="jx-b-heading" style="{{ style }}"{{ block.jx_attributes }}>{{ b.text }}</h1>
+  {%- when 'h3' -%}<h3 class="jx-b-heading" style="{{ style }}"{{ block.jx_attributes }}>{{ b.text }}</h3>
+  {%- when 'p' -%}<p class="jx-b-heading" style="{{ style }}"{{ block.jx_attributes }}>{{ b.text }}</p>
+  {%- else -%}<h2 class="jx-b-heading" style="{{ style }}"{{ block.jx_attributes }}>{{ b.text }}</h2>
+{%- endcase -%}
+
+{% schema %}
+{
+  "name": "t:base.names.heading",
+  "settings": [
+    { "type": "text", "id": "text", "label": "t:base.labels.text", "default": "t:content.base.heading" },
+    { "type": "select", "id": "tag", "label": "t:base.labels.level", "default": "h2",
+      "options": [{ "value": "h1", "label": "t:base.options.h1" }, { "value": "h2", "label": "t:base.options.h2" }, { "value": "h3", "label": "t:base.options.h3" }, { "value": "p", "label": "t:base.options.paragraph" }] },
+    { "type": "range", "id": "size", "label": "t:base.labels.text_size", "min": 14, "max": 72, "step": 1, "unit": "px", "default": 32 },
+    { "type": "select", "id": "weight", "label": "t:base.labels.weight", "default": "700",
+      "options": [{ "value": "400", "label": "t:base.options.regular" }, { "value": "600", "label": "t:base.options.semi_bold" }, { "value": "700", "label": "t:base.options.bold" }, { "value": "800", "label": "t:base.options.extra_bold" }] },
+    { "type": "text_alignment", "id": "alignment", "label": "t:base.labels.alignment", "default": "center" },
+    { "type": "color", "id": "color", "label": "t:base.labels.text_color" }
+  ],
+  "presets": [{ "name": "t:base.names.heading" }]
+}
+{% endschema %}

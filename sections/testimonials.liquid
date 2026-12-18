@@ -1,0 +1,313 @@
+{%- comment -%}
+  The testimonials of the Default theme: ONE section built from blocks.
+
+  The reviews are the store's own (Marketing → Testimonials: shop.testimonials, the published ones
+  in their order: a name, a picture, a text, a rating). A static block « testimonial-card » draws
+  each of them; the other blocks are the head (the small line above the title, the title, the line
+  under it), « N+ reviews », the counter « 01 / 07 », the arrows and the strip of avatars. The six
+  testimonials styles the Default theme had (testimonials_v1 … v6 Twig files) are the six PRESETS
+  of the schema below; their words are in locales/*.json (« content.testimonials.* »).
+
+  Six arrangements (« layout »):
+    grid       cards in columns (1, then 2 from 760 px, then 3 from 1024 px: v1)
+    spotlight  one big quote at a time, a strip of avatars and arrows to switch (v2)
+    editorial  a big picture of the customer next to a serif quote, one at a time (v3)
+    masonry    cards in staggered columns (1, 2 from 640 px, 3 from 1024 px: v4)
+    carousel   one row of cards that scrolls sideways, with arrows (v5)
+    marquee    two rows that scroll on their own, in opposite directions (v6: CSS only)
+  « spotlight » and « editorial » draw every review in full, its parts marked data-jx-slide="<n>";
+  the reviews not shown are hidden by the stylesheet (data-swap).
+
+  Look = the theme (this file, blocks/testimonial-*.liquid, assets/section-testimonials.css).
+  Behaviour = the platform (assets_v1/js/jx-theme-platform.js): data-jx-slideshow (spotlight,
+  editorial: the shown review data-active, arrows, avatars, autoplay paused under the mouse and off
+  for a visitor who asks for less motion), data-jx-scroll (the carousel's arrows).
+
+  « Design » (the platform's padding, background, colour scheme…) goes on <section> itself, as on
+  the old styles (« "jx_design": "root" »).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign all = section.settings.items
+  assign total = all.size
+  assign count = total
+  if s.limit > 0 and count > s.limit
+    assign count = s.limit
+  endif
+  assign last = count | minus: 1
+  assign layout = s.layout
+  assign one_at_a_time = false
+  if layout == 'spotlight' or layout == 'editorial'
+    assign one_at_a_time = true
+  endif
+
+  assign style = '--tm-pt:' | append: s.padding_top | append: 'px;--tm-pb:' | append: s.padding_bottom | append: 'px;--tm-head-mb:' | append: s.head_space | append: 'px;--tm-maxw:' | append: s.width | append: 'px'
+  assign style = style | append: ';--tm-cols-t:' | append: s.columns_tablet | append: ';--tm-cols:' | append: s.columns_desktop
+  assign style = style | append: ';--tm-gap-m:' | append: s.gap_mobile | append: 'px;--tm-gap-t:' | append: s.gap_tablet | append: 'px;--tm-gap:' | append: s.gap_desktop | append: 'px'
+  if layout == 'carousel' or layout == 'marquee'
+    assign style = style | append: ';--tm-item:' | append: s.item_width | append: 'px'
+  endif
+  if layout == 'marquee'
+    assign style = style | append: ';--tm-speed:' | append: s.speed | append: 's'
+  endif
+  if one_at_a_time
+    assign style = style | append: ';--tm-fade:' | append: s.fade_ms | append: 'ms'
+  endif
+  if s.bg != blank
+    assign style = style | append: ';--tm-bg:' | append: s.bg
+  endif
+  if s.color != blank
+    assign style = style | append: ';--tm-color:' | append: s.color
+  endif
+
+  comment
+    The space above and below (none, small, medium, large: the lengths the old styles had).
+  endcomment
+  assign gaps = 'none:0px,small:24px,medium:48px,large:80px' | split: ','
+  for gap in gaps
+    assign pair = gap | split: ':'
+    if s.spacing_top == pair[0]
+      assign style = style | append: ';--tm-mt:' | append: pair[1]
+    endif
+    if s.spacing_bottom == pair[0]
+      assign style = style | append: ';--tm-mb:' | append: pair[1]
+    endif
+  endfor
+-%}
+{%- if count > 0 -%}
+{{ 'section-testimonials.css' | asset_url | stylesheet_tag }}
+<section class="tm" data-tm dir="{{ request.dir }}" data-layout="{{ layout }}" data-head="{{ s.head }}"
+  {%- if s.backdrop != 'plain' %} data-backdrop="{{ s.backdrop }}"{% endif %}
+  {%- if s.clip %} data-clip{% endif %}
+  {%- if s.lines %} data-lines{% endif %}
+  {%- if s.fade_edges and layout == 'carousel' %} data-fade-edges{% endif %}
+  {%- if one_at_a_time %} data-jx-slideshow data-jx-index="0"{% if s.autoplay and count > 1 %} data-jx-autoplay="{{ s.autoplay_ms }}"{% endif %} aria-roledescription="carousel"{% endif %}
+  {%- if layout == 'carousel' %} data-jx-scroll{% endif %} style="{{ style }}"
+  {{- section.jx_attributes }}>
+  <div class="container">
+    {%- case s.head -%}
+    {%- when 'split' -%}
+      <div class="head">
+        <div class="head-text">{%- content_for 'blocks', zone: 'head' -%}</div>
+        {%- content_for 'blocks', zone: 'actions', closest.count: count -%}
+      </div>
+    {%- when 'row' -%}
+      <div class="row-top">
+        <div class="head">{%- content_for 'blocks', zone: 'head' -%}</div>
+        {%- content_for 'blocks', zone: 'actions', closest.count: count -%}
+      </div>
+    {%- else -%}
+      <div class="head">
+        {%- content_for 'blocks', zone: 'head' -%}
+        {%- content_for 'blocks', zone: 'actions', closest.count: count -%}
+      </div>
+    {%- endcase -%}
+    {%- content_for 'blocks', zone: 'below_head', closest.count: count -%}
+
+    {%- case layout -%}
+    {%- when 'spotlight' -%}
+      <div class="stage">
+        {%- for i in (0..last) -%}
+          <div data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}{{ all[i].attributes }}>
+            {%- content_for 'block', type: 'testimonial-card', id: 'card', closest.testimonial: all[i], closest.index: i -%}
+          </div>
+        {%- endfor -%}
+      </div>
+      {%- if count > 1 -%}{%- content_for 'blocks', zone: 'controls', closest.count: count -%}{%- endif -%}
+    {%- when 'editorial' -%}
+      <div class="stage">
+        {%- for i in (0..last) -%}
+          <div data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}>
+            {%- content_for 'block', type: 'testimonial-card', id: 'card', closest.testimonial: all[i], closest.index: i, part: 'media' -%}
+          </div>
+        {%- endfor -%}
+        <div class="copy">
+          {%- for i in (0..last) -%}
+            <div data-jx-slide="{{ i }}" data-swap{% if i == 0 %} data-active{% endif %}>
+              {%- content_for 'block', type: 'testimonial-card', id: 'card', closest.testimonial: all[i], closest.index: i, part: 'copy' -%}
+            </div>
+          {%- endfor -%}
+          {%- if count > 1 -%}{%- content_for 'blocks', zone: 'controls', closest.count: count -%}{%- endif -%}
+        </div>
+      </div>
+    {%- when 'carousel' -%}
+      <div class="scroller-wrap">
+        <div class="scroller" data-jx-scroll-track>
+          {%- for i in (0..last) -%}
+            {%- content_for 'block', type: 'testimonial-card', id: 'card', closest.testimonial: all[i], closest.index: i -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- when 'masonry' -%}
+      <div class="masonry">
+        {%- for i in (0..last) -%}
+          {%- content_for 'block', type: 'testimonial-card', id: 'card', closest.testimonial: all[i], closest.index: i -%}
+        {%- endfor -%}
+      </div>
+    {%- when 'marquee' -%}
+    {%- else -%}
+      <div class="grid">
+        {%- for i in (0..last) -%}
+          {%- content_for 'block', type: 'testimonial-card', id: 'card', closest.testimonial: all[i], closest.index: i -%}
+        {%- endfor -%}
+      </div>
+    {%- endcase -%}
+  </div>
+  {%- if layout == 'marquee' -%}
+    {%- comment -%}
+      Two rows: the 1st, 3rd, 5th… reviews, and the 2nd, 4th… (the first row again when there is
+      only one review). Each row is drawn twice in a row (the copy hidden from screen readers), so
+      the loop never shows a gap.
+    {%- endcomment -%}
+    {%- assign second = 1 -%}
+    {%- if count < 2 %}{% assign second = 0 %}{% endif -%}
+    {%- for start in (0..second) -%}
+      {%- assign row = start -%}
+      {%- if count < 2 %}{% assign row = 0 %}{% endif -%}
+      <div class="marquee{% if start == 1 %} reverse{% endif %}">
+        <div class="marquee-track">
+          {%- for copy in (0..1) -%}
+            {%- for i in (0..last) -%}
+              {%- assign odd = i | modulo: 2 -%}
+              {%- if odd == row -%}
+                {%- content_for 'block', type: 'testimonial-card', id: 'card', closest.testimonial: all[i], closest.index: i, copy: copy -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  {%- endif -%}
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:testimonials.names.testimonials",
+  "jx_design": "root",
+  "max_blocks": 32,
+  "jx_category": "trust",
+  "blocks": [
+    { "type": "testimonial-card", "limit": 1 }, { "type": "testimonial-eyebrow" }, { "type": "testimonial-heading" }, { "type": "testimonial-text" },
+    { "type": "testimonial-stats" }, { "type": "testimonial-counter" }, { "type": "testimonial-arrows" }, { "type": "testimonial-thumbs" },
+    { "type": "testimonial-item" }
+  ],
+  "settings": [
+    { "type": "header", "content": "t:testimonials.headers.reviews" },
+    { "type": "paragraph", "content": "t:testimonials.info.reviews" },
+    { "type": "store_items", "id": "items", "source": "testimonials", "item_block": "testimonial-item", "label": "t:testimonials.labels.items", "info": "t:testimonials.info.items" },
+    { "type": "select", "id": "layout", "label": "t:testimonials.labels.layout", "default": "grid",
+      "options": [{ "value": "grid", "label": "t:testimonials.options.grid" }, { "value": "spotlight", "label": "t:testimonials.options.spotlight" }, { "value": "editorial", "label": "t:testimonials.options.editorial" }, { "value": "masonry", "label": "t:testimonials.options.masonry" }, { "value": "carousel", "label": "t:testimonials.options.carousel" }, { "value": "marquee", "label": "t:testimonials.options.marquee" }] },
+    { "type": "range", "id": "limit", "label": "t:testimonials.labels.limit", "info": "t:testimonials.info.zero_all", "min": 0, "max": 12, "step": 1, "default": 6 },
+    { "type": "checkbox", "id": "show_rating", "label": "t:testimonials.labels.show_rating", "default": true },
+    { "type": "checkbox", "id": "autoplay", "label": "t:testimonials.labels.autoplay", "info": "t:testimonials.info.one_at_a_time", "default": true },
+    { "type": "range", "id": "autoplay_ms", "label": "t:testimonials.labels.autoplay_ms", "min": 3000, "max": 15000, "step": 500, "unit": "ms", "default": 7000 },
+    { "type": "range", "id": "fade_ms", "label": "t:testimonials.labels.fade_ms", "info": "t:testimonials.info.one_at_a_time", "min": 0, "max": 1500, "step": 50, "unit": "ms", "default": 400 },
+
+    { "type": "header", "content": "t:testimonials.headers.columns" },
+    { "type": "range", "id": "columns_tablet", "label": "t:testimonials.labels.columns_tablet", "info": "t:testimonials.info.grid_masonry", "min": 1, "max": 3, "step": 1, "default": 2 },
+    { "type": "range", "id": "columns_desktop", "label": "t:testimonials.labels.columns_desktop", "info": "t:testimonials.info.grid_masonry", "min": 1, "max": 5, "step": 1, "default": 3 },
+    { "type": "range", "id": "gap_mobile", "label": "t:testimonials.labels.gap_mobile", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 20 },
+    { "type": "range", "id": "gap_tablet", "label": "t:testimonials.labels.gap_tablet", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "gap_desktop", "label": "t:testimonials.labels.gap_desktop", "min": 0, "max": 48, "step": 1, "unit": "px", "default": 28 },
+    { "type": "range", "id": "item_width", "label": "t:testimonials.labels.item_width", "info": "t:testimonials.info.rows_only", "min": 200, "max": 520, "step": 10, "unit": "px", "default": 360 },
+    { "type": "range", "id": "speed", "label": "t:testimonials.labels.speed", "info": "t:testimonials.info.marquee_only", "min": 10, "max": 120, "step": 1, "unit": "s", "default": 36 },
+    { "type": "checkbox", "id": "fade_edges", "label": "t:testimonials.labels.fade_edges", "info": "t:testimonials.info.carousel_only", "default": false },
+
+    { "type": "header", "content": "t:testimonials.headers.surface" },
+    { "type": "select", "id": "head", "label": "t:testimonials.labels.head", "default": "center",
+      "options": [{ "value": "center", "label": "t:testimonials.options.center" }, { "value": "split", "label": "t:testimonials.options.split" }, { "value": "row", "label": "t:testimonials.options.row" }] },
+    { "type": "range", "id": "head_space", "label": "t:testimonials.labels.head_space", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 48 },
+    { "type": "range", "id": "width", "label": "t:testimonials.labels.width", "min": 600, "max": 1600, "step": 10, "unit": "px", "default": 1320, "jx_follows": "page_width" },
+    { "type": "color_background", "id": "bg", "label": "t:testimonials.labels.background", "default": "" },
+    { "type": "select", "id": "backdrop", "label": "t:testimonials.labels.backdrop", "default": "plain",
+      "options": [{ "value": "plain", "label": "t:testimonials.options.plain" }, { "value": "mesh", "label": "t:testimonials.options.mesh" }, { "value": "mesh_soft", "label": "t:testimonials.options.mesh_soft" }, { "value": "glow", "label": "t:testimonials.options.glow" }] },
+    { "type": "color", "id": "color", "label": "t:testimonials.labels.text_color", "default": "" },
+    { "type": "checkbox", "id": "clip", "label": "t:testimonials.labels.clip", "default": false },
+    { "type": "checkbox", "id": "lines", "label": "t:testimonials.labels.lines", "default": false },
+    { "type": "range", "id": "padding_top", "label": "t:testimonials.labels.padding_top", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "t:testimonials.labels.padding_bottom", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 80 },
+    { "type": "select", "id": "spacing_top", "label": "t:testimonials.labels.spacing_top", "default": "default",
+      "options": [{ "value": "default", "label": "t:testimonials.options.default" }, { "value": "none", "label": "t:testimonials.options.none" }, { "value": "small", "label": "t:testimonials.options.small" }, { "value": "medium", "label": "t:testimonials.options.medium" }, { "value": "large", "label": "t:testimonials.options.large" }] },
+    { "type": "select", "id": "spacing_bottom", "label": "t:testimonials.labels.spacing_bottom", "default": "default",
+      "options": [{ "value": "default", "label": "t:testimonials.options.default" }, { "value": "none", "label": "t:testimonials.options.none" }, { "value": "small", "label": "t:testimonials.options.small" }, { "value": "medium", "label": "t:testimonials.options.medium" }, { "value": "large", "label": "t:testimonials.options.large" }] }
+  ],
+  "presets": [
+    {
+      "name": "t:presets.testimonials_v1",
+      "settings": { "layout": "grid", "limit": 6, "head": "center", "head_space": 48, "bg": "#fafbfd", "color": "#0a0e1a", "padding_top": 80, "padding_bottom": 80,
+        "columns_tablet": 2, "columns_desktop": 3, "gap_mobile": 20, "gap_tablet": 24, "gap_desktop": 28 },
+      "blocks": {
+        "eyebrow": { "type": "testimonial-eyebrow", "settings": { "text": "t:content.testimonials.reviews", "space_below": 10 } },
+        "heading": { "type": "testimonial-heading", "settings": { "text": "t:content.testimonials.what_people_say", "size_min": 28, "size_fluid": 40, "size_max": 40, "letter_spacing": -20, "space_below": 10 } },
+        "text": { "type": "testimonial-text", "settings": { "text": "t:content.testimonials.real_stories", "max_width": 540 } },
+        "card": { "type": "testimonial-card", "static": true, "settings": { "look": "card", "qmark": true } }
+      },
+      "block_order": ["eyebrow", "heading", "text"]
+    },
+    {
+      "name": "t:presets.testimonials_v2",
+      "settings": { "layout": "spotlight", "limit": 8, "autoplay": true, "autoplay_ms": 7000, "fade_ms": 400, "head": "center", "head_space": 40, "width": 1100,
+        "bg": "#0a0e1a", "backdrop": "mesh", "color": "#fff", "clip": true, "padding_top": 96, "padding_bottom": 100 },
+      "blocks": {
+        "eyebrow": { "type": "testimonial-eyebrow", "settings": { "look": "glass", "text": "t:content.testimonials.reviews", "space_below": 12 } },
+        "heading": { "type": "testimonial-heading", "settings": { "text": "t:content.testimonials.loved_by_community", "size_min": 28, "size_fluid": 40, "size_max": 42, "letter_spacing": -25, "space_below": 0, "fill": "fade" } },
+        "thumbs": { "type": "testimonial-thumbs" },
+        "arrows": { "type": "testimonial-arrows", "settings": { "look": "glass", "icon": 14 } },
+        "card": { "type": "testimonial-card", "static": true, "settings": { "look": "card", "qmark": true } }
+      },
+      "block_order": ["eyebrow", "heading", "thumbs", "arrows"]
+    },
+    {
+      "name": "t:presets.testimonials_v3",
+      "settings": { "layout": "editorial", "limit": 8, "autoplay": true, "autoplay_ms": 7500, "fade_ms": 500, "head": "row", "head_space": 36, "width": 1240,
+        "bg": "#fbfaf6", "backdrop": "glow", "color": "#0a0e1a", "clip": true, "padding_top": 96, "padding_bottom": 96 },
+      "blocks": {
+        "eyebrow": { "type": "testimonial-eyebrow", "settings": { "text": "t:content.testimonials.customer_stories", "space_below": 6 } },
+        "heading": { "type": "testimonial-heading", "settings": { "text": "t:content.testimonials.in_their", "accent": "t:content.testimonials.own_words", "font": "serif", "weight": "400", "size_min": 28, "size_fluid": 38, "size_max": 40, "letter_spacing": -10, "space_below": 0, "color": "#0a0e1a" } },
+        "counter": { "type": "testimonial-counter" },
+        "arrows": { "type": "testimonial-arrows", "settings": { "look": "outline", "icon": 13 } },
+        "card": { "type": "testimonial-card", "static": true, "settings": { "look": "card", "qmark": true } }
+      },
+      "block_order": ["eyebrow", "heading", "counter", "arrows"]
+    },
+    {
+      "name": "t:presets.testimonials_v4",
+      "settings": { "layout": "masonry", "limit": 9, "head": "center", "head_space": 48, "bg": "#fff", "color": "#0a0e1a", "padding_top": 80, "padding_bottom": 80,
+        "columns_tablet": 2, "columns_desktop": 3, "gap_desktop": 22 },
+      "blocks": {
+        "eyebrow": { "type": "testimonial-eyebrow", "settings": { "text": "t:content.testimonials.happy_customers", "space_below": 10 } },
+        "heading": { "type": "testimonial-heading", "settings": { "text": "t:content.testimonials.kind_words", "size_min": 28, "size_fluid": 40, "size_max": 42, "letter_spacing": -20, "space_below": 8 } },
+        "text": { "type": "testimonial-text", "settings": { "text": "t:content.testimonials.real_reviews_grateful", "max_width": 520 } },
+        "card": { "type": "testimonial-card", "static": true, "settings": { "look": "pastel", "qmark": false, "palette": true, "big_quotes": true, "sticker": true } }
+      },
+      "block_order": ["eyebrow", "heading", "text"]
+    },
+    {
+      "name": "t:presets.testimonials_v5",
+      "settings": { "layout": "carousel", "limit": 0, "head": "split", "head_space": 32, "bg": "#06080f", "backdrop": "mesh_soft", "color": "#fff", "clip": true,
+        "padding_top": 80, "padding_bottom": 80, "gap_desktop": 20, "item_width": 360, "fade_edges": true },
+      "blocks": {
+        "eyebrow": { "type": "testimonial-eyebrow", "settings": { "text": "t:content.testimonials.customer_reviews", "space_below": 6 } },
+        "heading": { "type": "testimonial-heading", "settings": { "text": "t:content.testimonials.loved_by_thousands", "size_min": 28, "size_fluid": 40, "size_max": 40, "letter_spacing": -25, "space_below": 0, "fill": "fade" } },
+        "arrows": { "type": "testimonial-arrows", "settings": { "look": "glass", "icon": 13, "step": 380 } },
+        "card": { "type": "testimonial-card", "static": true, "settings": { "look": "glass", "qmark": true } }
+      },
+      "block_order": ["eyebrow", "heading", "arrows"]
+    },
+    {
+      "name": "t:presets.testimonials_v6",
+      "settings": { "layout": "marquee", "limit": 0, "head": "center", "head_space": 44, "bg": "#fbfcfe", "color": "#0a0e1a", "clip": true, "lines": true,
+        "padding_top": 72, "padding_bottom": 88, "gap_desktop": 18, "item_width": 320, "speed": 36 },
+      "blocks": {
+        "eyebrow": { "type": "testimonial-eyebrow", "settings": { "text": "t:content.testimonials.real_reviews", "space_below": 10 } },
+        "heading": { "type": "testimonial-heading", "settings": { "text": "t:content.testimonials.customers_say_best", "size_min": 28, "size_fluid": 40, "size_max": 42, "letter_spacing": -25, "space_below": 8 } },
+        "text": { "type": "testimonial-text", "settings": { "text": "t:content.testimonials.genuine_feedback", "max_width": 520 } },
+        "stats": { "type": "testimonial-stats", "settings": { "label": "t:content.testimonials.reviews" } },
+        "card": { "type": "testimonial-card", "static": true, "settings": { "look": "tile", "qmark": false } }
+      },
+      "block_order": ["eyebrow", "heading", "text", "stats"]
+    }
+  ]
+}
+{% endschema %}

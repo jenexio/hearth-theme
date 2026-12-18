@@ -1,0 +1,15 @@
+{%- comment -%}
+  The seller's typography of an about block (what the old section's « Typography » panel set
+  for that text: « heading_font_size », « text_text_color »…): declarations for the block's
+  style="" (b = the block's settings). « Size on a phone » is the custom property --ty-m, applied
+  by the stylesheet under 750 px when the block also prints data-ty-m. Nothing set: nothing printed.
+{%- endcomment -%}
+{%- if b.t_size > 0 %}font-size:{{ b.t_size }}px;{% endif -%}
+{%- if b.t_size_mobile > 0 %}--ty-m:{{ b.t_size_mobile }}px;{% endif -%}
+{%- if b.t_weight != blank %}font-weight:{{ b.t_weight }};{% endif -%}
+{%- if b.t_color != blank %}color:{{ b.t_color }};{% endif -%}
+{%- if b.t_line_height > 0 %}line-height:{{ b.t_line_height | divided_by: 100.0 }};{% endif -%}
+{%- if b.t_letter_spacing != 0 and b.t_letter_spacing != blank %}letter-spacing:{{ b.t_letter_spacing }}px;{% endif -%}
+{%- if b.t_transform != blank %}text-transform:{{ b.t_transform }};{% endif -%}
+{%- if b.t_italic %}font-style:italic;{% endif -%}
+{%- if b.t_align != blank %}text-align:{{ b.t_align }};{% endif -%}

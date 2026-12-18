@@ -1,0 +1,18 @@
+{%- comment -%}
+  A review of the section's own (G2, « store_items »): data only, it prints nothing. The
+  testimonials section lists it with the store's published reviews (Marketing → Testimonials) in
+  the order the seller set; « jx_item » maps its settings onto a review's fields (name, avatar,
+  text, rating), so the « testimonial-card » block draws it like any review.
+{%- endcomment -%}
+{% schema %}
+{
+  "name": "t:items.names.testimonial",
+  "jx_item": { "of": "testimonials", "fields": { "name": "name", "avatar": "avatar", "text": "text", "rating": "rating" } },
+  "settings": [
+    { "type": "text", "id": "name", "label": "t:items.labels.name", "default": "" },
+    { "type": "image_picker", "id": "avatar", "label": "t:items.labels.avatar" },
+    { "type": "textarea", "id": "text", "label": "t:items.labels.review", "default": "" },
+    { "type": "range", "id": "rating", "label": "t:items.labels.rating", "min": 1, "max": 5, "step": 1, "default": 5 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,16 @@
+{%- comment -%}
+  The store's visible categories for the header, as « title|address » entries separated by
+  « ;; » (the caller splits them), in the shop's own order (Catalogue → Categories).
+  « collections » holds « all » first, then each visible category in that order. A « | »
+  in a name is written « / » so the entry splits right.
+{%- endcomment -%}
+{%- liquid
+  assign entries = ''
+  for pair in collections
+    if pair[0] != 'all'
+      assign entry = pair[1].title | replace: '|', '/' | append: '|' | append: pair[1].url
+      assign entries = entries | append: entry | append: ';;'
+    endif
+  endfor
+  echo entries | remove_last: ';;'
+-%}

@@ -1,0 +1,70 @@
+{%- comment -%}
+  The boxes of a page's own content (« Pages as blocks » of the Twig Default theme): each block
+  of a main section has a ZONE, a path of boxes (« bar/head/info » = inside the bar, its header,
+  its info column). Consecutive blocks of one zone share its boxes, so the default order draws the
+  page as it always was and another order its natural rearrangement (the old main_blocks() runs).
+
+  Called between two blocks (and once at the end, to: ''): closes the boxes of « from » that « to »
+  does not share (the deepest first), then opens the boxes of « to » that are not open yet.
+  Given: page (collection / about / contact / page / cart / search), from, to (zone paths, '' = none).
+  A zone with no box (the shop's grid, the contact form's column…) prints nothing.
+{%- endcomment -%}
+{%- liquid
+  assign a = from | split: '/'
+  assign b = to | split: '/'
+  assign common = 0
+  for i in (0..5)
+    if a[i] == blank or b[i] == blank or a[i] != b[i]
+      break
+    endif
+    assign common = common | plus: 1
+  endfor
+  assign last_a = a.size | minus: 1
+  assign last_b = b.size | minus: 1
+-%}
+{%- if last_a >= common -%}
+  {%- for i in (common..last_a) reversed -%}
+    {%- assign zone = page | append: ':' | append: a[i] -%}
+    {%- case zone -%}
+      {%- when 'collection:bar' -%}</div>
+      {%- when 'collection:head' -%}</header>
+      {%- when 'collection:info' -%}</div>
+      {%- when 'about:about' -%}</div>
+      {%- when 'about:copy' -%}</div>
+      {%- when 'contact:hero' -%}</div></section>
+      {%- when 'contact:wrap' -%}</div>
+      {%- when 'contact:grid' -%}</div>
+      {%- when 'contact:aside' -%}</aside>
+      {%- when 'contact:card' -%}</div>
+      {%- when 'contact:list' -%}</ul>
+      {%- when 'page:article' -%}</article>
+      {%- when 'cart:grid' -%}</div>
+      {%- when 'cart:items' -%}</div>
+      {%- when 'cart:summary' -%}</aside>
+      {%- when 'search:bar' -%}</div>
+    {%- endcase -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if last_b >= common -%}
+  {%- for i in (common..last_b) -%}
+    {%- assign zone = page | append: ':' | append: b[i] -%}
+    {%- case zone -%}
+      {%- when 'collection:bar' -%}<div class="t-container" style="padding-block: var(--space-6) var(--space-4)">
+      {%- when 'collection:head' -%}<header class="t-mb-6 t-flex t-justify-between t-items-center" style="flex-wrap:wrap;gap:var(--space-3)">
+      {%- when 'collection:info' -%}<div>
+      {%- when 'about:about' -%}<div class="t-about">
+      {%- when 'about:copy' -%}<div class="t-about__copy">
+      {%- when 'contact:hero' -%}<section class="t-contact-hero"><div class="t-container t-contact-hero__inner">
+      {%- when 'contact:wrap' -%}<div class="t-contact-wrap">
+      {%- when 'contact:grid' -%}<div class="t-contact-grid">
+      {%- when 'contact:aside' -%}<aside class="t-contact-aside">
+      {%- when 'contact:card' -%}<div class="t-contact-info">
+      {%- when 'contact:list' -%}<ul class="t-contact-list">
+      {%- when 'page:article' -%}<article class="t-cpage">
+      {%- when 'cart:grid' -%}<div class="t-cart">
+      {%- when 'cart:items' -%}<div>
+      {%- when 'cart:summary' -%}<aside class="t-cart__summary">
+      {%- when 'search:bar' -%}<div class="t-container" style="padding-block: var(--space-6) var(--space-4)">
+    {%- endcase -%}
+  {%- endfor -%}
+{%- endif -%}

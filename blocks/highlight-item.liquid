@@ -1,0 +1,16 @@
+{%- comment -%}
+  A highlight of the section's own (G2, « store_items »): data only, it prints nothing. The
+  highlights section lists it with the store's highlights of that page in the order the seller
+  set; « jx_item » maps its settings onto a highlight's fields (icon, title).
+{%- endcomment -%}
+{% schema %}
+{
+  "name": "t:items.names.highlight",
+  "jx_item": { "of": "highlights", "fields": { "icon": "icon", "title": "title" } },
+  "settings": [
+    { "type": "select", "id": "icon", "label": "t:items.labels.icon", "default": "fa-circle-check",
+      "options": [{ "value": "fa-circle-check", "label": "t:items.options.check" }, { "value": "fa-truck-fast", "label": "t:items.options.truck" }, { "value": "fa-shield-halved", "label": "t:items.options.shield" }, { "value": "fa-rotate-left", "label": "t:items.options.returns" }, { "value": "fa-headset", "label": "t:items.options.support" }, { "value": "fa-gift", "label": "t:items.options.gift" }, { "value": "fa-leaf", "label": "t:items.options.leaf" }, { "value": "fa-star", "label": "t:items.options.star" }] },
+    { "type": "text", "id": "title", "label": "t:items.labels.title", "default": "" }
+  ]
+}
+{% endschema %}

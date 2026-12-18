@@ -1,0 +1,190 @@
+{%- comment -%}
+  The product page of the Default theme (the Twig page public/pages/product.html.twig, its
+  stylesheet assets/section-main-product.css = public/assets/css/product-page.css): breadcrumb,
+  gallery (thumbnails, the picture viewer), the information column, the description and video tabs.
+
+  The information column is this section's blocks, in the seller's order (stage 4.3): title, short
+  description, price, options, buy buttons, WhatsApp, trust badges, technical sheet, tags; and any
+  number of « Texte » (text) and « Champ personnalisé » (metafield) blocks the seller adds. A hidden
+  one is « disabled »; the title, price, options and buy buttons are always there, one of each
+  (« "jx_required": true, "limit": 1 »: a lock in « Personnaliser », never hidden nor removed, drawn
+  even when the JSON says hidden): they hold the page's <h1>, its price and the buying form's fields.
+
+  The whole gallery + column sits in the platform's product form ({% form 'product' %}: its action,
+  its CSRF token, its quantity field name and « Buy now »'s own token are the platform's), so the
+  blocks' fields (options, quantity) belong to it; the blocks get « form ».
+  Behaviour = the platform (jx-theme-platform.js): data-jx-gallery (thumbnails), data-jx-lightbox
+  (the picture viewer), data-jx-qty-minus / -plus, data-jx-price (the chosen option's price),
+  data-jx-option-value, data-jx-buy-now, data-jx-tabs. The server checks everything again (price,
+  options, stock, quantity).
+  A product may pick an alternate template (product.<suffix>): the same section, its own blocks.
+{%- endcomment -%}
+{{ 'section-main-product.css' | asset_url | stylesheet_tag }}
+{%- assign images = product.images -%}
+{%- comment -%} The chosen option's photo first (« Variants »), as the gallery shows it once chosen. {%- endcomment -%}
+{%- assign first_image = product.selected_or_first_available_variant.featured_image | default: images.first -%}
+    <div class="pdp"{{ section.jx_attributes }}>
+        <div class="pdp__container">
+
+            <nav class="pdp__breadcrumb" aria-label="breadcrumb">
+                <a href="{{ routes.root_url }}">{{ 'main.home' | t }}</a>
+{%- if product.collection %}
+                    <span class="pdp__breadcrumb-sep">/</span>
+                    <span>{{ product.collection.title }}</span>
+{%- endif %}
+                <span class="pdp__breadcrumb-sep">/</span>
+                <span class="pdp__breadcrumb-current">{{ product.title }}</span>
+            </nav>
+
+{%- form 'product', product, id: 'pdp-form', class: 'shop-form' %}
+
+            <div class="pdp__grid">
+
+                <div class="pdp__gallery" data-jx-gallery>
+{%- if images.size > 0 %}
+                        <div class="pdp__gallery-main" id="pdp-main-img-wrap" data-jx-lightbox-open="pdp-lightbox">
+                            <img id="pdp-main-img" src="{{ first_image.src }}" alt="{{ product.title }}" data-jx-gallery-main>
+                            <button type="button" class="pdp__gallery-zoom" aria-label="{{ 'main.zoom' | t }}">
+                                <i class="fa fa-expand"></i>
+                            </button>
+                        </div>
+{%- if images.size > 1 %}
+                            <div class="pdp__thumbs">
+{%- for image in images %}
+                                    <div class="pdp__thumb" data-jx-gallery-thumb data-jx-src="{{ image.src }}"{% if image.src == first_image.src %} aria-current="true"{% endif %}>
+                                        <img src="{{ image.src }}" alt="{{ product.title }}">
+                                    </div>
+{%- endfor %}
+                            </div>
+{%- endif %}
+{%- else %}
+                        <div class="pdp__gallery-main">
+                            <img src="{{ 'product-empty.png' | asset_url }}" alt="{{ product.title }}">
+                        </div>
+{%- endif %}
+                </div>
+
+                <div class="pdp__info">
+{%- for b in section.blocks -%}
+  {%- if b.disabled -%}{%- continue -%}{%- endif -%}
+  {%- content_for 'block', type: b.type, id: b.id, form: form -%}
+{%- endfor %}
+                </div>
+            </div>
+
+{%- endform %}
+
+{%- assign video = product.video %}
+            <div class="pdp__tabs" data-jx-tabs>
+                <div class="pdp__tabs-nav" role="tablist">
+                    <button type="button" class="pdp__tabs-btn" data-jx-tab="desc" data-active aria-selected="true" role="tab">
+                        <i class="fa fa-align-left"></i> {{ 'main.description' | t }}
+                    </button>
+{%- if video %}
+                        <button type="button" class="pdp__tabs-btn" data-jx-tab="video" aria-selected="false" role="tab">
+                            <i class="fa fa-play-circle"></i> {{ 'main.video' | t }}
+                        </button>
+{%- endif %}
+                </div>
+
+                <div class="pdp__tab-panel" data-jx-tab-panel="desc" data-active>
+                    {{ product.description }}
+                </div>
+{%- if video %}
+                    <div class="pdp__tab-panel" data-jx-tab-panel="video">
+{%- if video.youtube_id %}
+                            <div class="pdp__video">
+                                <iframe src="https://www.youtube.com/embed/{{ video.youtube_id }}"
+                                        title="YouTube video player"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        referrerpolicy="strict-origin-when-cross-origin"
+                                        allowfullscreen></iframe>
+                            </div>
+{%- elsif video.vimeo_id %}
+                            <div class="pdp__video">
+                                <iframe src="https://player.vimeo.com/video/{{ video.vimeo_id }}"
+                                        title="Vimeo video player"
+                                        allow="autoplay; fullscreen; picture-in-picture"
+                                        allowfullscreen></iframe>
+                            </div>
+{%- else %}
+                            <div class="pdp__video-fallback">
+                                <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer" class="pdp__cta pdp__cta--inline">
+                                    <i class="fa fa-external-link-alt"></i> {{ 'main.watch_video' | t }}
+                                </a>
+                            </div>
+{%- endif %}
+                    </div>
+{%- endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <div class="pdp__lightbox" id="pdp-lightbox" role="dialog" aria-label="{{ 'main.image_preview' | t }}" data-jx-lightbox>
+        <button type="button" class="pdp__lightbox-close" aria-label="{{ 'main.close' | t }}">
+            <i class="fa fa-times"></i>
+        </button>
+        <img id="pdp-lightbox-img" src="{{ images.first.src }}" alt="" data-jx-lightbox-img>
+    </div>
+
+{% schema %}
+{
+  "name": "t:main.names.main_product",
+  "jx_category": "page",
+  "max_blocks": 24,
+  "blocks": [
+    {
+      "type": "product-title",
+      "jx_required": true,
+      "limit": 1
+    },
+    {
+      "type": "product-short-description"
+    },
+    {
+      "type": "product-price",
+      "jx_required": true,
+      "limit": 1
+    },
+    {
+      "type": "product-variants",
+      "jx_required": true,
+      "limit": 1
+    },
+    {
+      "type": "product-buy-buttons",
+      "jx_required": true,
+      "limit": 1
+    },
+    {
+      "type": "product-whatsapp"
+    },
+    {
+      "type": "product-trust-badges"
+    },
+    {
+      "type": "product-tech-sheet"
+    },
+    {
+      "type": "product-tags"
+    },
+    {
+      "type": "text"
+    },
+    {
+      "type": "metafield"
+    },
+    {
+      "type": "@extension",
+      "except": ["jx-trust-badges"]
+    }
+  ],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:main.info.product_required"
+    }
+  ]
+}
+{% endschema %}

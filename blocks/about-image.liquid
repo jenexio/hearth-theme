@@ -1,0 +1,99 @@
+{%- comment -%}
+  The store's picture (Settings → Store: its cover, else its logo). Its look: a light frame with
+  two shapes behind it (frame), a dark frame with two corners of the main colour (frame_dark), a
+  wide band with the store's name on it (strip), a wide picture with a caption (inset), or the
+  picture behind the whole section (background). Its shape (« ratio »): « auto » shows the store's
+  cover — a wide banner — whole, never cut, and the logo in the look's own shape (4:5 frame, 21:9
+  band / inset); or the whole picture, 4:5, square, 4:3 or 21:9 (cut to fill). Zone: « bg » for the background; else « media »
+  (the picture column) in a « split » section, « copy » in the others. A frame is drawn even
+  without a picture (its colour shows); a band or an inset only with one.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  assign own_zone = 'copy'
+  if b.look == 'background'
+    assign own_zone = 'bg'
+  elsif section.settings.layout == 'split'
+    assign own_zone = 'media'
+  endif
+  assign show = true
+  if zone != blank and zone != own_zone
+    assign show = false
+  endif
+  if b.source == 'logo'
+    assign picture = shop.logo
+  else
+    assign picture = shop.cover | default: shop.logo
+  endif
+  assign ratio = b.ratio | default: 'auto'
+  if ratio == 'auto'
+    if b.source != 'logo' and shop.cover
+      assign ratio = 'natural'
+    elsif b.look == 'strip' or b.look == 'inset'
+      assign ratio = 'wide'
+    else
+      assign ratio = 'portrait'
+    endif
+  endif
+  assign zoom = b.zoom | divided_by: 100.0
+  assign ms = b.zoom_ms | divided_by: 1000.0
+-%}
+{%- if show -%}
+  {%- case b.look -%}
+    {%- when 'background' -%}
+      <div class="bg" aria-hidden="true" style="--img-zoom:{{ zoom }}"{{ block.jx_attributes }}>
+        {%- if picture %}<img src="{{ picture.src }}" loading="lazy" decoding="async" alt="">{% endif -%}
+      </div>
+    {%- when 'strip' -%}
+      {%- if picture -%}
+        <div class="strip" data-ratio="{{ ratio }}"{{ block.jx_attributes }}>
+          <img src="{{ picture.src }}" loading="lazy" decoding="async" alt="{{ shop.name }}">
+          <span class="tag"><i class="fa-solid fa-star"></i> {{ b.tag | replace: '[store]', shop.name }}</span>
+        </div>
+      {%- endif -%}
+    {%- when 'inset' -%}
+      {%- if picture -%}
+        <figure class="inset" data-ratio="{{ ratio }}"{{ block.jx_attributes }}>
+          <img src="{{ picture.src }}" loading="lazy" decoding="async" alt="{{ shop.name }}">
+          <figcaption class="cap"{% if b.caption_color != blank or b.caption_size > 0 %} style="{% if b.caption_color != blank %}color:{{ b.caption_color }};{% endif %}{% if b.caption_size > 0 %}font-size:{{ b.caption_size }}px;{% endif %}"{% endif %}>
+            {{ b.caption_title | replace: '[store]', shop.name }}
+            <span>{{ b.caption_text | replace: '[store]', shop.name }}</span>
+          </figcaption>
+        </figure>
+      {%- endif -%}
+    {%- else -%}
+      {%- if b.decor -%}
+        {%- if b.look == 'frame_dark' -%}
+          <span class="corner tl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+        {%- else -%}
+          <div class="shape a" aria-hidden="true"></div><div class="shape b" aria-hidden="true"></div>
+        {%- endif -%}
+      {%- endif -%}
+      <div class="frame" data-ratio="{{ ratio }}"{% if b.look == 'frame_dark' %} data-look="dark"{% endif %} style="--img-zoom:{{ zoom }};--img-ms:{{ ms }}s"{{ block.jx_attributes }}>
+        {%- if picture %}<img src="{{ picture.src }}" loading="lazy" decoding="async" alt="{{ shop.name }}">{% endif -%}
+      </div>
+  {%- endcase -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:about.names.image",
+  "settings": [
+    { "type": "paragraph", "content": "t:about.info.image" },
+    { "type": "select", "id": "look", "label": "t:about.labels.look", "default": "frame",
+      "options": [{ "value": "frame", "label": "t:about.options.frame" }, { "value": "frame_dark", "label": "t:about.options.frame_dark" }, { "value": "strip", "label": "t:about.options.strip_image" }, { "value": "inset", "label": "t:about.options.inset" }, { "value": "background", "label": "t:about.options.background" }] },
+    { "type": "select", "id": "source", "label": "t:about.labels.source_image", "default": "cover",
+      "options": [{ "value": "cover", "label": "t:about.options.cover_image" }, { "value": "logo", "label": "t:about.options.logo" }] },
+    { "type": "select", "id": "ratio", "label": "t:about.labels.image_shape", "info": "t:about.info.image_shape", "default": "auto",
+      "options": [{ "value": "auto", "label": "t:about.options.shape_auto" }, { "value": "natural", "label": "t:about.options.shape_natural" }, { "value": "portrait", "label": "t:base.options.portrait" }, { "value": "square", "label": "t:base.options.square" }, { "value": "landscape", "label": "t:base.options.landscape" }, { "value": "wide", "label": "t:about.options.shape_wide" }] },
+    { "type": "checkbox", "id": "decor", "label": "t:about.labels.decor", "info": "t:about.info.frames_only", "default": true },
+    { "type": "range", "id": "zoom", "label": "t:about.labels.zoom", "min": 100, "max": 130, "step": 1, "unit": "%", "default": 106 },
+    { "type": "range", "id": "zoom_ms", "label": "t:about.labels.zoom_ms", "info": "t:about.info.frames_only", "min": 0, "max": 3000, "step": 100, "unit": "ms", "default": 1200 },
+    { "type": "text", "id": "tag", "label": "t:about.labels.tag", "info": "t:about.info.strip_only", "default": "[store]" },
+    { "type": "text", "id": "caption_title", "label": "t:about.labels.caption_title", "info": "t:about.info.inset_only", "default": "t:content.about.featured" },
+    { "type": "text", "id": "caption_text", "label": "t:about.labels.caption_text", "info": "t:about.info.inset_only", "default": "t:content.about.a_glimpse" },
+    { "type": "color", "id": "caption_color", "label": "t:about.labels.caption_color", "info": "t:about.info.inset_only", "default": "" },
+    { "type": "range", "id": "caption_size", "label": "t:about.labels.caption_size", "info": "t:about.info.zero_own", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 }
+  ]
+}
+{% endschema %}

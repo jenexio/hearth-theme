@@ -1,0 +1,80 @@
+{%- comment -%}
+  A button of the footer (« Browse products », « Contact us », « Shop now »): its words,
+  an icon, where it leads (a link set here, else the shop or the contact page), its
+  colours and size. « Class name » keeps the old footers' names (.cta-btn.solid,
+  .cta-btn.outline, .shop-btn) for a seller's own CSS.
+{%- endcomment -%}
+{%- liquid
+  assign b = block.settings
+  if b.link != blank
+    assign url = b.link
+  elsif b.goes_to == 'contact'
+    assign url = routes.contact_url
+  else
+    assign url = routes.collections_url
+  endif
+  case b.style
+    when 'solid'
+      assign legacy = 'cta-btn solid'
+    when 'outline'
+      assign legacy = 'cta-btn outline'
+    when 'primary'
+      assign legacy = 'shop-btn'
+    else
+      assign legacy = ''
+  endcase
+  capture style
+    echo '--b-bg:' | append: b.bg | append: ';--b-color:' | append: b.color | append: ';'
+    if b.border != blank
+      echo '--b-border:' | append: b.border_width | append: 'px solid ' | append: b.border | append: ';'
+    endif
+    echo '--b-h:' | append: b.height | append: 'px;--b-px:' | append: b.padding_x | append: 'px;--b-radius:' | append: b.radius | append: 'px;'
+    echo '--b-size:' | append: b.size | append: 'px;--b-weight:' | append: b.weight | append: ';'
+    if b.space_top > 0
+      echo '--b-mt:' | append: b.space_top | append: 'px;'
+    endif
+    if b.hover_bg != blank
+      echo '--b-hover-bg:' | append: b.hover_bg | append: ';'
+    endif
+    if b.hover_opacity < 100
+      assign o = b.hover_opacity | divided_by: 100.0
+      echo '--b-hover-opacity:' | append: o | append: ';'
+    endif
+  endcapture
+-%}
+<a href="{{ url }}" class="ftr-btn{% if legacy != blank %} {{ legacy }}{% endif %}" style="{{ style | strip }}"{{ block.jx_attributes }}>
+  {%- if b.icon != 'none' %}<i class="fa-solid fa-{{ b.icon }}"></i> {% endif -%}
+  {{ b.label }}
+</a>
+
+{% schema %}
+{
+  "name": "t:names.footer_button",
+  "settings": [
+    { "type": "text", "id": "label", "label": "t:labels.button_label", "default": "t:content.footer.browse_products" },
+    { "type": "url", "id": "link", "label": "t:labels.link" },
+    { "type": "select", "id": "goes_to", "label": "t:footer.labels.without_link", "default": "shop",
+      "options": [{ "value": "shop", "label": "t:footer.options.the_shop" }, { "value": "contact", "label": "t:footer.options.the_contact_page" }] },
+    { "type": "select", "id": "icon", "label": "t:footer.labels.icon", "default": "th-large",
+      "options": [{ "value": "none", "label": "t:options.none" }, { "value": "th-large", "label": "t:footer.options.icon_grid" }, { "value": "envelope", "label": "t:footer.options.icon_envelope" },
+                  { "value": "paper-plane", "label": "t:footer.options.icon_paper_plane" }, { "value": "bag-shopping", "label": "t:footer.options.icon_bag" }] },
+    { "type": "select", "id": "style", "label": "t:footer.labels.class_name", "default": "solid",
+      "options": [{ "value": "solid", "label": "cta-btn solid" }, { "value": "outline", "label": "cta-btn outline" }, { "value": "primary", "label": "shop-btn" }, { "value": "plain", "label": "t:options.none" }] },
+    { "type": "header", "content": "t:headers.colors" },
+    { "type": "color", "id": "bg", "label": "t:labels.background", "default": "#fff" },
+    { "type": "color", "id": "color", "label": "t:labels.text_color", "default": "var(--primary,#2563eb)" },
+    { "type": "color", "id": "border", "label": "t:footer.labels.border_line", "default": "" },
+    { "type": "range", "id": "border_width", "label": "t:footer.labels.border_width", "min": 0.5, "max": 4, "step": 0.5, "unit": "px", "default": 1.5 },
+    { "type": "color", "id": "hover_bg", "label": "t:labels.hover_background", "default": "rgba(255,255,255,.9)" },
+    { "type": "range", "id": "hover_opacity", "label": "t:footer.labels.hover_opacity", "min": 50, "max": 100, "step": 1, "unit": "%", "default": 100 },
+    { "type": "header", "content": "t:headers.size" },
+    { "type": "range", "id": "height", "label": "t:labels.height", "min": 28, "max": 64, "step": 1, "unit": "px", "default": 44 },
+    { "type": "range", "id": "padding_x", "label": "t:labels.padding_x", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 22 },
+    { "type": "range", "id": "radius", "label": "t:labels.radius", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "size", "label": "t:labels.text_size", "min": 10, "max": 40, "step": 0.5, "unit": "px", "default": 13.5 },
+    { "type": "select", "id": "weight", "label": "t:labels.text_weight", "default": "600",
+      "options": [{ "value": "500", "label": "500" }, { "value": "600", "label": "600" }, { "value": "700", "label": "700" }] },
+    { "type": "range", "id": "space_top", "label": "t:footer.labels.space_above", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 0 }
+  ]
+}
+{% endschema %}
