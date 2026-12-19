@@ -1,11 +1,10 @@
 {%- comment -%}
-  The theme's head (both layouts: layout/theme.liquid, the store's pages, and layout/landing.liquid,
-  the landing pages): its colours as CSS custom properties (the names every section reads:
-  --primary, --primary-rgb, --canvas, --text, --page-bg…), its stylesheets, the look settings of
-  « Paramètres du thème » and its colour schemes. One file, so a landing page and a store page
-  look the same.
-  Params: header_footer — false on a landing page (no store header and footer: their stylesheets
-  are not loaded); true by default.
+  The theme's head (layout/theme.liquid, the store's pages): its colours as CSS custom properties
+  (the names every section reads: --primary, --primary-rgb, --canvas, --text, --page-bg…), its
+  stylesheets, the look settings of « Paramètres du thème » and its colour schemes. Landing pages
+  have their own theme (resources/themes/library/landing), with its own copy of this snippet.
+  Params: header_footer — false for a page without the store's header and footer (their
+  stylesheets are not loaded); true by default.
 {%- endcomment -%}
 {%- liquid
   assign primary = settings.primary_color | default: '#2563eb'

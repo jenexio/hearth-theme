@@ -225,7 +225,7 @@
 .pc .actions .ic:hover{background:#0a0e1a;color:#fff}
 .pc .actions .ic.main{
     flex:1;width:auto;border-radius:var(--pc-btn-r,4px);
-    background:var(--pc-btn-bg,rgba(var(--primary-rgb,37,99,235),1));color:var(--pc-btn-color,#fff);
+    background:var(--pc-btn-bg,rgba(var(--primary-rgb,37,99,235),1));color:var(--pc-btn-color,var(--on-primary,#fff));
     font-size:var(--pc-btn-size,12px);font-weight:var(--pc-btn-weight,700);letter-spacing:.04em;text-transform:uppercase;
     gap:6px;
 }
@@ -302,7 +302,7 @@
     text-decoration:none;cursor:pointer;
     transition:background .2s,transform .2s;
 }
-.pc[data-button="solid"] .cta:hover{background:var(--pc-btn-hover,rgba(var(--primary-rgb,37,99,235),1));transform:translateY(-1px)}
+.pc[data-button="solid"] .cta:hover{background:var(--pc-btn-hover,rgba(var(--primary-rgb,37,99,235),1));color:var(--pc-btn-color,var(--on-primary,#fff));transform:translateY(-1px)}
 .pc[data-button="solid"] .cta i{transition:transform .2s}
 .pc[data-button="solid"] .cta:hover i{transform:translateX(3px)}
 .pc[data-button="solid"][dir="rtl"] .cta:hover i{transform:translateX(-3px)}
@@ -338,7 +338,7 @@
     text-decoration:none;cursor:pointer;flex:0 0 auto;
     transition:transform .25s,background .25s;
 }
-.pc[data-button="round"] .cta:hover{background:var(--pc-btn-hover,rgba(var(--primary-rgb,37,99,235),1));transform:rotate(45deg) scale(1.08)}
+.pc[data-button="round"] .cta:hover{background:var(--pc-btn-hover,rgba(var(--primary-rgb,37,99,235),1));color:var(--pc-btn-color,var(--on-primary,#fff));transform:rotate(45deg) scale(1.08)}
 .pc[data-button="round"] .cta.disabled{background:rgba(15,23,42,.18);color:rgba(15,23,42,.55);pointer-events:none}
 
 .pc[data-button="compact"] .cta{
@@ -350,7 +350,7 @@
     transition:background .2s,transform .2s;
     flex:0 0 auto;
 }
-.pc[data-button="compact"] .cta:hover{background:var(--pc-btn-hover,rgba(var(--primary-rgb,37,99,235),1));transform:translateY(-1px)}
+.pc[data-button="compact"] .cta:hover{background:var(--pc-btn-hover,rgba(var(--primary-rgb,37,99,235),1));color:var(--pc-btn-color,var(--on-primary,#fff));transform:translateY(-1px)}
 .pc[data-button="compact"] .cta.disabled{background:rgba(15,23,42,.15);color:rgba(15,23,42,.55);pointer-events:none}
 
  
