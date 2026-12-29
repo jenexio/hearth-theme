@@ -1,7 +1,7 @@
 {%- comment -%} The store's phone and e-mail (Settings → Store), shown from 768 px. {%- endcomment -%}
 <div class="top-left"{{ block.jx_attributes }}>
-  {%- if block.settings.phone and shop.phone != blank %}<span><i class="fa-solid fa-phone"></i> {{ shop.phone }}</span>{% endif -%}
-  {%- if block.settings.email and shop.email != blank %}<span><i class="fa-solid fa-envelope"></i> {{ shop.email }}</span>{% endif -%}
+  {%- if block.settings.phone and shop.phone != blank %}<span><i class="fa-solid fa-phone"></i> <bdi dir="ltr">{{ shop.phone }}</bdi></span>{% endif -%}
+  {%- if block.settings.email and shop.email != blank %}<span><i class="fa-solid fa-envelope"></i> <bdi dir="ltr">{{ shop.email }}</bdi></span>{% endif -%}
 </div>
 
 {% schema %}

@@ -114,6 +114,13 @@
     {%- liquid
       assign value = ''
       assign show = false
+      comment
+        A number and an e-mail read from left to right on an Arabic page too; an address as it is written.
+      endcomment
+      assign dir = ' dir="ltr"'
+      if kind == 'address'
+        assign dir = ''
+      endif
       case kind
         when 'address'
           assign value = shop.address.address1
@@ -141,18 +148,18 @@
       {%- case b.style -%}
         {%- when 'links' -%}
           {%- if kind == 'email' -%}
-            <a href="mailto:{{ value }}"><i class="{{ icon }}"></i><span>{{ value }}</span></a>
+            <a href="mailto:{{ value }}"><i class="{{ icon }}"></i><span><bdi{{ dir }}>{{ value }}</bdi></span></a>
           {%- elsif kind == 'phone' or kind == 'whatsapp' -%}
-            <a href="tel:{{ value }}"><i class="{{ icon }}"></i><span>{{ value }}</span></a>
+            <a href="tel:{{ value }}"><i class="{{ icon }}"></i><span><bdi{{ dir }}>{{ value }}</bdi></span></a>
           {%- else -%}
-            <span><i class="{{ icon }}"></i><span>{{ value }}</span></span>
+            <span><i class="{{ icon }}"></i><span><bdi{{ dir }}>{{ value }}</bdi></span></span>
           {%- endif -%}
         {%- when 'labelled' -%}
-          <div class="ci contact-item"><div class="icon"><i class="{{ icon }}"></i></div><div class="txt"><strong>{{ label }}</strong><span>{{ value }}</span></div></div>
+          <div class="ci contact-item"><div class="icon"><i class="{{ icon }}"></i></div><div class="txt"><strong>{{ label }}</strong><span><bdi{{ dir }}>{{ value }}</bdi></span></div></div>
         {%- when 'plain' -%}
-          <div class="ci cr"><i class="{{ icon }}"></i><span>{{ value }}</span></div>
+          <div class="ci cr"><i class="{{ icon }}"></i><span><bdi{{ dir }}>{{ value }}</bdi></span></div>
         {%- else -%}
-          <span><i class="{{ icon }}"></i>{{ value }}</span>
+          <span><i class="{{ icon }}"></i><bdi{{ dir }}>{{ value }}</bdi></span>
       {%- endcase -%}
     {%- endif -%}
   {%- endfor -%}

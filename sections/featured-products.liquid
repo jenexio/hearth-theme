@@ -1,7 +1,6 @@
 {%- comment -%}
   Product cards of the Default theme: ONE section for the home page's product grid, its copies
-  and the « Featured collection » (the old Twig files sections/product-cards/cards_v1 … v6, the
-  copy _copy/product_grid and featured_collection_v1, which all drew these cards).
+  and the « Featured collection ».
 
   What it shows: the products of a collection (none chosen: every product of the store, in the
   shop's order), either a page of them with the page links under the cards (the home grid:
@@ -13,7 +12,7 @@
   SETTINGS (layout, body, badges, name, price, button…) are section settings, so two sections of
   one page can show two card looks, as the old copies could (a copy had its own card style). The
   shop page's grid (main-collection, phase 7) takes the same card setting ids and the same snippet.
-  The six card styles of the Twig theme are the six PRESETS of the schema below (cards_v1 … v6);
+  The six card styles are the six PRESETS of the schema below (cards_v1 … v6);
   their words are in locales/*.json (« content.cards.* »).
 
   Look = the theme (this file, the snippet, assets/section-cards.css): every value the old styles
@@ -95,6 +94,7 @@
       </div>
     {%- endif -%}
     {{- cards -}}
+    {%- for b in section.blocks -%}{%- content_for 'block', type: b.type, id: b.id -%}{%- endfor -%}
   </div>
   {%- if band %}</div>{% endif -%}
 </section>
@@ -111,6 +111,7 @@
   "jx_category": "products",
   "jx_design": "root",
   "disabled_on": {"groups": ["header", "footer"]},
+  "blocks": [{ "type": "@extension" }, { "type": "@own" }],
   "settings": [
 
     {"type": "header", "content": "t:cards.headers.products"},

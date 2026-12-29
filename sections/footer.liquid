@@ -6,8 +6,8 @@
   and in them the logo or the store's name, its description, its contact details, its
   social networks, lists of links (a menu, the categories, the customer's account,
   the main pages), the payment methods, the copyright line, a call to action with its
-  buttons. The six footer styles the Default theme had (footer_v1 … footer_v6 Twig
-  files) are the six PRESETS of the schema below: a starting arrangement of rows,
+  buttons. The six footer styles (footer_v1 … footer_v6)
+  are the six PRESETS of the schema below: a starting arrangement of rows,
   items and settings that the seller then changes freely. Their words are in
   locales/*.json (« content.footer.* »).
 
@@ -75,8 +75,8 @@
   "tag": "div",
   "class": "ftr-section",
   "jx_design": "root",
-  "max_blocks": 6,
-  "blocks": [{ "type": "footer-row" }],
+  "max_blocks": 12,
+  "blocks": [{ "type": "footer-row" }, { "type": "@extension" }, { "type": "@own" }],
   "settings": [
     { "type": "header", "content": "t:headers.surface" },
     { "type": "color", "id": "bg", "label": "t:labels.background", "default": "#0a0e1a" },
@@ -200,7 +200,7 @@
               "settings": { "width": 1.5 },
               "blocks": {
                 "logo": { "type": "footer-logo", "settings": { "link": true, "height": 44, "max_width": 150, "name_size": 18, "name_color": "#111" } },
-                "text": { "type": "footer-text", "settings": { "size": 13.5, "color": "#888", "line_height": 175, "space": 22, "max_width": 0 } },
+                "text": { "type": "footer-text", "settings": { "size": 13.5, "color": "#757575", "line_height": 175, "space": 22, "max_width": 0 } },
                 "social": {
                   "type": "footer-social",
                   "settings": { "size": 34, "radius": 6, "bg": "#f5f5f5", "color": "#888", "border": "", "font": 13, "lift": false },
@@ -234,7 +234,7 @@
           "type": "footer-row",
           "settings": { "band": "bottom", "layout": "bar", "bg": "#f9f9f9", "border_top": "#f0f0f0", "padding_top": 16, "padding_bottom": 16, "gap": 12 },
           "blocks": {
-            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12.5, "color": "#aaa" } },
+            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12.5, "color": "#707070" } },
             "links": { "type": "footer-links", "settings": { "source": "pages", "pages": "about_shop_contact", "layout": "inline", "inline_gap": 18 } }
           },
           "block_order": ["copyright", "links"]
@@ -352,7 +352,7 @@
           "type": "footer-row",
           "settings": { "band": "cta", "layout": "bar", "bg": "var(--primary,#2563eb)", "padding_top": 48, "padding_bottom": 48, "gap": 24, "center_phone": true },
           "blocks": {
-            "heading": { "type": "footer-heading", "settings": { "heading": "t:content.footer.ready_to_shop", "text": "t:content.footer.discover" } },
+            "heading": { "type": "footer-heading", "settings": { "text_color": "#ffffff", "heading": "t:content.footer.ready_to_shop", "text": "t:content.footer.discover" } },
             "actions": {
               "type": "footer-group",
               "blocks": {
@@ -374,7 +374,7 @@
               "settings": { "width": 1.4 },
               "blocks": {
                 "logo": { "type": "footer-logo", "settings": { "link": true, "height": 44, "max_width": 150, "name_line_height": 12, "name_space": 16 } },
-                "text": { "type": "footer-text", "settings": { "limit": 0, "color": "rgba(255,255,255,.38)", "space": 20, "max_width": 0 } },
+                "text": { "type": "footer-text", "settings": { "limit": 0, "color": "#808080", "space": 20, "max_width": 0 } },
                 "social": {
                   "type": "footer-social",
                   "settings": { "size": 34, "radius": 6, "bg": "rgba(255,255,255,.07)", "color": "rgba(255,255,255,.5)", "border": "", "font": 13, "icons": "classic", "lift": false },
@@ -404,7 +404,7 @@
             "contact": {
               "type": "footer-column",
               "settings": { "title": "t:content.footer.contact" },
-              "blocks": { "contact": { "type": "footer-contact", "settings": { "style": "plain", "order": "address_first", "whatsapp": true, "icons": "classic" } } },
+              "blocks": { "contact": { "type": "footer-contact", "settings": { "color": "#808080", "style": "plain", "order": "address_first", "whatsapp": true, "icons": "classic" } } },
               "block_order": ["contact"]
             }
           },
@@ -414,8 +414,8 @@
           "type": "footer-row",
           "settings": { "band": "bottom", "layout": "bar", "bg": "#0a0a0a", "border_top": "rgba(255,255,255,.05)", "padding_top": 14, "padding_bottom": 14, "gap": 12 },
           "blocks": {
-            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12, "color": "rgba(255,255,255,.2)" } },
-            "links": { "type": "footer-links", "settings": { "source": "pages", "pages": "about_contact", "layout": "inline", "inline_size": 12, "inline_color": "rgba(255,255,255,.2)", "inline_hover": "rgba(255,255,255,.7)" } }
+            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12, "color": "#7e7e7e" } },
+            "links": { "type": "footer-links", "settings": { "source": "pages", "pages": "about_contact", "layout": "inline", "inline_size": 12, "inline_color": "#7e7e7e", "inline_hover": "rgba(255,255,255,.7)" } }
           },
           "block_order": ["copyright", "links"]
         },
@@ -441,7 +441,7 @@
           "settings": { "band": "hero", "layout": "stack", "align": "center", "border_bottom": "#e8e8e8", "padding_top": 56, "padding_bottom": 40 },
           "blocks": {
             "logo": { "type": "footer-logo", "settings": { "link": true, "height": 52, "max_width": 170, "space": 14, "center": true, "name_size": 24, "name_color": "#1a1a1a", "name_spacing": -1, "name_space": 14 } },
-            "text": { "type": "footer-text", "settings": { "limit": 240, "size": 14, "color": "#aaa", "line_height": 175, "max_width": 480, "center": true, "space": 20 } },
+            "text": { "type": "footer-text", "settings": { "limit": 240, "size": 14, "color": "#707070", "line_height": 175, "max_width": 480, "center": true, "space": 20 } },
             "social": {
               "type": "footer-social",
               "settings": { "size": 36, "radius": 6, "bg": "#fff", "color": "#bbb", "border": "#e0e0e0", "font": 13, "center": true, "lift": false },
@@ -477,8 +477,8 @@
               "settings": { "title": "t:content.footer.contact" },
               "blocks": { "contact": { "type": "footer-contact", "settings": {
                 "style": "labelled", "order": "address_first", "email": false, "whatsapp": true, "gap": 10, "item_space": 13,
-                "text_size": 13, "text_color": "#999", "text_line_height": 150,
-                "label_size": 10, "label_color": "#bbb", "label_space": 1,
+                "text_size": 13, "text_color": "#6e6e6e", "text_line_height": 150,
+                "label_size": 10, "label_color": "#707070", "label_space": 1,
                 "icon_box": 32, "icon_font": 13, "icon_bg": "#fff", "icon_border": "#e8e8e8" } } },
               "block_order": ["contact"]
             },
@@ -488,8 +488,8 @@
               "blocks": {
                 "contact": { "type": "footer-contact", "settings": {
                   "style": "labelled", "order": "address_first", "address": false, "phone": false, "whatsapp": false, "gap": 10, "item_space": 13,
-                  "text_size": 13, "text_color": "#999", "text_line_height": 150,
-                  "label_size": 10, "label_color": "#bbb", "label_space": 1,
+                  "text_size": 13, "text_color": "#6e6e6e", "text_line_height": 150,
+                  "label_size": 10, "label_color": "#707070", "label_space": 1,
                   "icon_box": 32, "icon_font": 13, "icon_bg": "#fff", "icon_border": "#e8e8e8" } },
                 "button": { "type": "footer-button", "settings": { "label": "t:content.footer.shop_now", "icon": "bag-shopping", "style": "primary",
                   "bg": "var(--primary,#2563eb)", "color": "#fff", "height": 40, "padding_x": 18, "size": 13, "space_top": 18, "hover_bg": "", "hover_opacity": 90 } }
@@ -503,8 +503,8 @@
           "type": "footer-row",
           "settings": { "band": "bottom", "layout": "bar", "bg": "#f0efe9", "padding_top": 16, "padding_bottom": 16, "gap": 12 },
           "blocks": {
-            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12.5, "color": "#bbb" } },
-            "links": { "type": "footer-links", "settings": { "source": "pages", "pages": "about_shop_contact", "layout": "inline", "inline_color": "#ccc" } }
+            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12.5, "color": "#696969" } },
+            "links": { "type": "footer-links", "settings": { "source": "pages", "pages": "about_shop_contact", "layout": "inline", "inline_color": "#6a6a6a" } }
           },
           "block_order": ["copyright", "links"]
         },
@@ -529,7 +529,7 @@
           "type": "footer-row",
           "settings": { "band": "strip", "layout": "bar", "bg": "var(--primary,#2563eb)", "padding_top": 32, "padding_bottom": 32, "gap": 20, "center_phone": true },
           "blocks": {
-            "heading": { "type": "footer-heading", "settings": { "heading": "t:content.footer.have_question", "text": "t:content.footer.love_to_hear", "tag": "h3", "size": 19, "space": 4, "text_size": 13 } },
+            "heading": { "type": "footer-heading", "settings": { "text_color": "#ffffff", "heading": "t:content.footer.have_question", "text": "t:content.footer.love_to_hear", "tag": "h3", "size": 19, "space": 4, "text_size": 13 } },
             "button": { "type": "footer-button", "settings": { "label": "t:content.footer.contact_us", "goes_to": "contact", "icon": "paper-plane", "style": "plain",
               "height": 42, "size": 13, "weight": "700", "hover_bg": "", "hover_opacity": 90 } }
           },
@@ -544,7 +544,7 @@
               "settings": { "width": 1.3 },
               "blocks": {
                 "logo": { "type": "footer-logo", "settings": { "link": true, "height": 42, "max_width": 150, "space": 14, "name_color": "#111", "name_line_height": 12, "name_space": 14 } },
-                "text": { "type": "footer-text", "settings": { "limit": 0, "size": 13.5, "color": "#bbb", "space": 18, "max_width": 0 } },
+                "text": { "type": "footer-text", "settings": { "limit": 0, "size": 13.5, "color": "#747474", "space": 18, "max_width": 0 } },
                 "social": {
                   "type": "footer-social",
                   "settings": { "size": 34, "radius": 6, "bg": "#f5f5f5", "color": "#bbb", "border": "", "font": 13, "gap": 7, "icons": "classic", "lift": false },
@@ -575,7 +575,7 @@
               "type": "footer-column",
               "settings": { "title": "t:content.footer.info" },
               "blocks": { "contact": { "type": "footer-contact", "settings": { "style": "plain", "order": "address_first", "whatsapp": true, "icons": "classic",
-                "gap": 9, "item_space": 11, "color": "#aaa", "icon_font": 13, "icon_center": true } } },
+                "gap": 9, "item_space": 11, "color": "#747474", "icon_font": 13, "icon_center": true } } },
               "block_order": ["contact"]
             }
           },
@@ -585,8 +585,8 @@
           "type": "footer-row",
           "settings": { "band": "bar", "layout": "bar", "bg": "#fafafa", "padding_top": 14, "padding_bottom": 14, "gap": 12 },
           "blocks": {
-            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12, "color": "#ccc" } },
-            "links": { "type": "footer-links", "settings": { "source": "pages", "pages": "about_shop_contact", "layout": "inline", "inline_size": 12, "inline_color": "#ccc" } }
+            "copyright": { "type": "footer-copyright", "settings": { "format": "period", "size": 12, "color": "#6e6e6e" } },
+            "links": { "type": "footer-links", "settings": { "source": "pages", "pages": "about_shop_contact", "layout": "inline", "inline_size": 12, "inline_color": "#6e6e6e" } }
           },
           "block_order": ["copyright", "links"]
         },

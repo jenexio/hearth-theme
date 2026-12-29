@@ -12,7 +12,8 @@
   <div class="cg-inner">
     {%- if s.title != blank %}<h2 class="cg-title">{{ s.title }}</h2>{% endif -%}
     <div class="cg-grid">
-      {%- for block in section.blocks -%}
+      {%- assign items = section.blocks | where: 'type', 'card' -%}
+      {%- for block in items -%}
         <article class="cg-card{% unless block.settings.image %} cg-card--text{% endunless %}"{{ block.jx_attributes }}>
           {%- if block.settings.image -%}<div class="cg-media"><img src="{{ block.settings.image.src }}" alt="{{ block.settings.title }}" loading="lazy"></div>{%- endif -%}
           {%- if block.settings.title != blank %}<h3 class="cg-card-title">{{ block.settings.title }}</h3>{% endif -%}
@@ -21,6 +22,7 @@
         </article>
       {%- endfor -%}
     </div>
+    {%- for b in section.blocks -%}{%- unless b.type == 'card' -%}{%- content_for 'block', type: b.type, id: b.id -%}{%- endunless -%}{%- endfor -%}
   </div>
 </section>
 
@@ -54,7 +56,8 @@
         { "type": "text", "id": "link_label", "label": "t:base.labels.link_label", "default": "" },
         { "type": "url", "id": "link", "label": "t:base.labels.link" }
       ]
-    }
+    },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "presets": [
     { "name": "t:presets.cards_bordered", "blocks": [{ "type": "card" }, { "type": "card" }, { "type": "card" }] },

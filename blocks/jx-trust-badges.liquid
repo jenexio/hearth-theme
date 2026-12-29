@@ -21,7 +21,7 @@
 {%- liquid
   assign s = block.settings
   assign show = true
-  if zone != blank and zone != 'copy'
+  if zone != blank and zone != 'copy' and zone != 'head'
     assign show = false
   endif
 

@@ -8,7 +8,7 @@
   controls around them: a small line above the title, the title, the text, buttons, the price,
   a counter, a progress line, dots, arrows, thumbnails, and for the « magazine » arrangement a
   masthead, a badge and a big number. The six slideshow styles the Default theme had
-  (slider_v1 … slider_v6 Twig files) are the six PRESETS of the schema below; their words are
+  (slider_v1 … slider_v6) are the six PRESETS of the schema below; their words are
   in locales/*.json (« content.slideshow.* »).
 
   Four arrangements (« layout »), each the shape of old styles:
@@ -38,6 +38,12 @@
   assign slides = section.settings.items
   assign count = slides.size
   assign last = count | minus: 1 | at_least: 0
+  assign tagged = false
+  for part in section.blocks
+    if part.type == 'slide-price' and part.settings.look == 'tag'
+      assign tagged = true
+    endif
+  endfor
   assign layout = s.layout
   assign effect = 'fade'
   if layout == 'slides' and s.effect == 'slide'
@@ -57,6 +63,8 @@
     else
       assign fallback = shop.logo
     endif
+  else
+    assign fallback = shop.cover
   endif
 
   comment
@@ -203,7 +211,7 @@
             <div class="card-info">
               <span class="ttl">{{ slide.title }}</span>
               {%- if s.show_price and slide.product and slide.product.price > 0 -%}
-                <span class="badge">{{ slide.product.price | money }}</span>
+                {%- unless tagged %}<span class="badge">{{ slide.product.price | money }}</span>{% endunless -%}
               {%- else -%}
                 <span class="badge">{{ 'slideshow.shop' | t }}</span>
               {%- endif -%}
@@ -257,7 +265,8 @@
     { "type": "slide-eyebrow" }, { "type": "slide-heading" }, { "type": "slide-text" }, { "type": "slide-buttons" },
     { "type": "slide-price" }, { "type": "slide-counter" }, { "type": "slide-progress" }, { "type": "slide-dots" },
     { "type": "slide-arrows" }, { "type": "slide-thumbs" }, { "type": "slide-masthead" }, { "type": "slide-badge" },
-    { "type": "slide-number" }, { "type": "slide-item" }, { "type": "@extension" }
+    { "type": "slide-number" }, { "type": "slide-item" }, { "type": "@extension" },
+    { "type": "@own" }
   ],
   "settings": [
     { "type": "header", "content": "t:slideshow.headers.slides" },

@@ -246,9 +246,9 @@
 }
 .t-account__menu-item a:hover,
 .t-account__menu-item button:hover { background: var(--ink-050); color: var(--ink-900); }
-.t-account__menu-item.is-active a { background: var(--primary-soft); color: var(--primary); font-weight: var(--fw-600); }
+.t-account__menu-item.is-active a { background: var(--primary-soft); color: var(--primary-ink, var(--primary)); font-weight: var(--fw-600); }
 .t-account__menu-item i { width: 18px; text-align: center; color: var(--ink-400); }
-.t-account__menu-item.is-active i { color: var(--primary); }
+.t-account__menu-item.is-active i { color: var(--primary-ink, var(--primary)); }
 .t-account__menu-item--logout {
     margin-block-start: 8px; padding-block-start: 8px;
     border-block-start: 1px solid var(--ink-050);
@@ -587,7 +587,7 @@
     width: 40px; height: 40px;
     border-radius: var(--r-md);
     background: var(--primary-soft);
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
     display: inline-flex; align-items: center; justify-content: center;
     font-size: var(--fz-14);
 }

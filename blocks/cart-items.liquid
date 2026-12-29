@@ -1,5 +1,5 @@
 {%- comment -%}
-  The cart's lines (the Twig cart's rows): picture, name, options, unit price, quantity with − / +,
+  The cart's lines: picture, name, options, unit price, quantity with − / +,
   line total and « Remove ». The quantity fields are the platform's cart form's
   (item.quantity_name, inside {% form 'cart' %} of sections/main-cart.liquid); the platform script
   (data-jx-cart-*) sends the form 0.3 s after a change and when a line is removed, as before. The
@@ -50,9 +50,9 @@
                     <span class="t-badge">× 1</span>
                 {%- else %}
                     <div class="t-qty">
-                        <button type="button" data-qty-act="dec" data-jx-qty-minus aria-label="−">−</button>
+                        <button type="button" class="t-qty__btn" data-qty-act="dec" data-jx-qty-minus aria-label="−">−</button>
                         <input type="number" name="{{ item.quantity_name }}" required min="1" max="{{ item.quantity_max }}" step="1" class="form-control" placeholder="{{ 'main.quantity' | t }}" aria-label="{{ 'main.quantity' | t }}" value="{{ item.quantity_value }}">
-                        <button type="button" data-qty-act="inc" data-jx-qty-plus aria-label="+">+</button>
+                        <button type="button" class="t-qty__btn" data-qty-act="inc" data-jx-qty-plus aria-label="+">+</button>
                     </div>
                 {%- endif %}
 

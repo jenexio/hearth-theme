@@ -49,7 +49,7 @@
                     </div>
 {%- endif %}
                     <div style="display:grid;grid-template-columns:1fr;gap:var(--space-3)">
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--space-3)">
                                             <div class="t-field">
                     <label class="t-field__label" for="contact_name">
                 {{ 'main.full_name' | t }}<span class="t-req">*</span>            </label>
@@ -63,11 +63,11 @@
 {%- if block.settings.errors_at != 'top' %}<p class="t-field__error" data-jx-error-for="email" role="alert" hidden></p>{% endif %}
                     </div>
                         </div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:var(--space-3)">
                                             <div class="t-field">
                     <label class="t-field__label" for="contact_phone">
                 {{ 'main.phone_number' | t }}            </label>
-                <input type="text" id="contact_phone" name="{{ form.fields.phone }}" value="{{ form.phone }}" class="t-input" placeholder="+212 6 00 00 00 00" aria-invalid="{% if form.errors contains 'phone' %}true{% else %}false{% endif %}" autocomplete="tel">
+                <input type="text" id="contact_phone" name="{{ form.fields.phone }}" value="{{ form.phone }}" class="t-input" dir="ltr" placeholder="+212 6 00 00 00 00" aria-invalid="{% if form.errors contains 'phone' %}true{% else %}false{% endif %}" autocomplete="tel">
 {%- if block.settings.errors_at != 'top' %}<p class="t-field__error" data-jx-error-for="phone" role="alert" hidden></p>{% endif %}
                     </div>
                                             <div class="t-field">

@@ -1,5 +1,5 @@
 {%- comment -%}
-  The cart page (the Twig page public/pages/cart.html.twig, now a template: templates/cart.json): its
+  The cart page (its template: templates/cart.json): its
   content as blocks in the seller's order (a « main-cart » section): the breadcrumb, the title, the
   lines, « Continue shopping », and the summary (its title, a free delivery message, the total,
   « Checkout », « Order via WhatsApp », the digital note, trust badges, texts of the seller's). Blocks
@@ -146,7 +146,8 @@
     {
       "type": "@extension",
       "except": ["jx-trust-badges"]
-    }
+    },
+    { "type": "@own" }
   ],
   "settings": [
     {

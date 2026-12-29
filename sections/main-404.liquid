@@ -1,7 +1,6 @@
 {%- comment -%}
-  The page a visitor gets for an address of the store that leads nowhere (status 404): what the
-  platform's store error page drew (templates/bundles/TwigBundle/Exception/store/_error.html.twig,
-  « 404 »), now inside the theme's page (its header and footer): the card with its badge, « Error
+  The page a visitor gets for an address of the store that leads nowhere (status 404): « 404 »,
+  inside the theme's page (its header and footer): the card with its badge, « Error
   404 », the title, the line, « Continue shopping » (the home page) and « Go back » (data-jx-back:
   the platform goes back to the page before, else to the shop). Its colours are the theme's (the
   main colour for the badge, the code and the button).
@@ -24,6 +23,7 @@
                 <a class="btn btn-primary" href="{{ routes.root_url }}">{{ 'main.continue_shopping' | t }}</a>
                 <a class="btn btn-ghost" href="{{ routes.all_products_collection_url }}" data-jx-back>{{ 'main.go_back' | t }}</a>
             </div>
+            {%- for b in section.blocks -%}{%- content_for 'block', type: b.type, id: b.id -%}{%- endfor -%}
         </div>
     </div>
 </div>
@@ -32,6 +32,7 @@
 {
   "name": "t:main.names.main_404",
   "jx_category": "page",
+  "blocks": [{ "type": "@extension" }, { "type": "@own" }],
   "settings": [
     {
       "type": "text",

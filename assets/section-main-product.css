@@ -5,8 +5,8 @@
     --pdp-surface-2:    color-mix(in srgb, var(--text, #0f172a) 8%, var(--page-bg, #ffffff));
     --pdp-border:       color-mix(in srgb, var(--text, #0f172a) 9%, transparent);
     --pdp-border-2:     color-mix(in srgb, var(--text, #0f172a) 18%, transparent);
-    --pdp-text-muted:   color-mix(in srgb, var(--text, #0f172a) 66%, var(--page-bg, #ffffff));
-    --pdp-text-light:   color-mix(in srgb, var(--text, #0f172a) 45%, var(--page-bg, #ffffff));
+    --pdp-text-muted:   color-mix(in srgb, var(--text, #0f172a) 72%, var(--page-bg, #ffffff));
+    --pdp-text-light:   color-mix(in srgb, var(--text, #0f172a) 58%, var(--page-bg, #ffffff));
     --pdp-accent:       #16a34a;
     --pdp-danger:       #dc2626;
     --pdp-warning:      #ea580c;
@@ -127,7 +127,7 @@
     border-bottom: 1px solid var(--pdp-border);
 }
 .pdp__price         { font-size: 32px; font-weight: 700; color: var(--pdp-text); line-height: 1; }
-.pdp__price-compare { font-size: 18px; color: var(--pdp-text-light); text-decoration: line-through; }
+.pdp__price-compare { font-size: 18px; color: var(--pdp-text-muted, var(--pdp-text-light)); text-decoration: line-through; }
 .pdp__price-discount {
     background: var(--pdp-danger); color: #fff;
     padding: 4px 10px; border-radius: 6px;
@@ -141,14 +141,14 @@
 }
 .pdp__availability-dot { width: 8px; height: 8px; border-radius: 50%; }
 .pdp__availability--in {
-    color: var(--pdp-accent);
+    color: color-mix(in srgb, var(--pdp-accent) 70%, var(--pdp-text));
 }
 .pdp__availability--in .pdp__availability-dot {
     background: var(--pdp-accent);
     box-shadow: 0 0 0 4px rgba(22,163,74,0.15);
 }
 .pdp__availability--low {
-    color: var(--pdp-warning);
+    color: color-mix(in srgb, var(--pdp-warning) 78%, var(--pdp-text));
 }
 .pdp__availability--low .pdp__availability-dot {
     background: var(--pdp-warning);
@@ -433,6 +433,8 @@
 }
 .pdp__tab-panel { display: none; line-height: 1.7; color: var(--pdp-text-muted); }
 .pdp__tab-panel[data-active] { display: block; }
+/* A description written in another language than the page keeps its own order of words and marks. */
+[dir="rtl"] :is(.pdp__short-desc, .pdp__tab-panel, .pdp__tab-panel :is(p, li, div, h1, h2, h3, h4)) { unicode-bidi: plaintext; }
 .pdp__tab-panel h1, .pdp__tab-panel h2, .pdp__tab-panel h3 { color: var(--pdp-text); }
 .pdp__tab-panel a { color: var(--pdp-info); }
 

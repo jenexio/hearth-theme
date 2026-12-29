@@ -4,7 +4,7 @@
   Rows (blocks/header-row.liquid: a top strip, the main bar, a navigation row…) hold
   the items: logo, menu, categories, search, language, account, cart, « My Downloads »,
   a button, a separator, the store's phone and e-mail, its first highlight, a group of
-  items. The six header styles the Default theme had (header_v1 … header_v6 Twig files)
+  items. The six header styles (header_v1 … header_v6)
   are the six PRESETS of the schema below: a starting arrangement of rows, items and
   settings that the seller then changes freely. Their words are in locales/*.json
   (« content.header.* »).
@@ -90,8 +90,8 @@
   "tag": "div",
   "class": "hdr-section",
   "jx_design": "root",
-  "max_blocks": 4,
-  "blocks": [{ "type": "header-row" }],
+  "max_blocks": 10,
+  "blocks": [{ "type": "header-row" }, { "type": "@extension" }, { "type": "@own" }],
   "settings": [
     { "type": "header", "content": "t:headers.general" },
     { "type": "link_list", "id": "menu", "label": "t:labels.menu", "default": "main-menu" },
@@ -164,7 +164,7 @@
                 "language": { "type": "header-language", "settings": { "label": "name", "border": true, "chevron": "small", "btn_size": 13, "btn_weight": "600", "btn_gap": 6, "hover_bg": "rgba(15,23,42,.04)" } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
-                "cart": { "type": "header-cart" }
+                "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "card" } }
               },
               "block_order": ["language", "account", "downloads", "cart"]
             }
@@ -206,7 +206,7 @@
                 "language": { "type": "header-language", "settings": { "label": "code", "globe": false, "chevron": "tiny", "btn_color": "rgba(255,255,255,.65)", "btn_size": 12, "btn_weight": "700", "btn_spacing": 6, "btn_upper": true, "btn_radius": 4, "hover_bg": "rgba(255,255,255,.08)", "hover_color": "#fff", "panel_min": 140, "link_px": 10 } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
-                "cart": { "type": "header-cart" }
+                "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "card" } }
               },
               "block_order": ["button", "separator", "language", "account", "downloads", "cart"]
             }
@@ -235,11 +235,10 @@
               "settings": { "gap": 6, "push": true, "links": true },
               "blocks": {
                 "language": { "type": "header-language", "settings": { "label": "code", "from": "all", "chevron": "none", "mark_active": false, "panel_min": 130, "panel_pad": 4, "panel_offset": 4, "link_py": 7, "link_px": 10, "link_size": 11.5, "link_radius": 5, "link_spacing": 2, "link_weight": "500" } },
-                "account": { "type": "header-account", "settings": { "style": "text", "register": true } },
-                "downloads": { "type": "header-downloads", "settings": { "style": "text" } },
-                "cart": { "type": "header-cart", "settings": { "style": "text" } }
+                "account": { "type": "header-account", "settings": { "style": "text", "register": true, "show": "desktop" } },
+                "downloads": { "type": "header-downloads", "settings": { "style": "text", "show": "desktop" } }
               },
-              "block_order": ["language", "account", "downloads", "cart"]
+              "block_order": ["language", "account", "downloads"]
             }
           },
           "block_order": ["contact", "links"]
@@ -254,11 +253,11 @@
             "menu-end": { "type": "header-menu", "settings": { "part": "second_half", "justify": "flex-start", "align_center": true, "gap": 32, "hover": "grow", "label": "secondary" } },
             "mobile-actions": {
               "type": "header-group",
-              "settings": { "gap": 6, "end": true, "show": "mobile" },
+              "settings": { "gap": 6, "end": true },
               "blocks": {
-                "account": { "type": "header-account", "settings": { "style": "link" } },
-                "downloads": { "type": "header-downloads" },
-                "cart": { "type": "header-cart" }
+                "account": { "type": "header-account", "settings": { "style": "link", "show": "mobile" } },
+                "downloads": { "type": "header-downloads", "settings": { "show": "mobile" } },
+                "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "editorial" } }
               },
               "block_order": ["account", "downloads", "cart"]
             }
@@ -291,7 +290,7 @@
                 "language": { "type": "header-language", "settings": { "label": "code", "chevron": "none", "mark_active": false, "btn_size": 12, "btn_weight": "700", "btn_spacing": 6, "btn_upper": true, "btn_gap": 5, "hover_bg": "rgba(15,23,42,.05)", "panel_min": 140, "link_py": 7, "link_px": 10 } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
-                "cart": { "type": "header-cart" }
+                "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "classic" } }
               },
               "block_order": ["language", "account", "downloads", "cart"]
             }
@@ -337,7 +336,7 @@
                 "language": { "type": "header-language", "settings": { "label": "code", "chevron": "none", "btn_color": "rgba(255,255,255,.7)", "btn_size": 11, "btn_weight": "700", "btn_spacing": 8, "btn_upper": true, "btn_px": 10, "btn_radius": 4, "btn_gap": 5, "hover_bg": "rgba(255,255,255,.08)", "hover_color": "#fff", "panel_min": 140, "panel_offset": 8, "panel_radius": 8, "link_py": 7, "link_px": 10 } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
-                "cart": { "type": "header-cart" }
+                "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "card" } }
               },
               "block_order": ["button", "language", "account", "downloads", "cart"]
             }
@@ -378,7 +377,7 @@
                 "language": { "type": "header-language", "settings": { "label": "code", "chevron": "none", "btn_color": "rgba(255,255,255,.7)", "btn_size": 11, "btn_weight": "700", "btn_spacing": 8, "btn_upper": true, "btn_px": 10, "btn_gap": 5, "hover_bg": "rgba(255,255,255,.08)", "hover_color": "#fff", "panel_min": 140, "panel_radius": 8, "link_py": 7, "link_px": 10 } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
-                "cart": { "type": "header-cart" }
+                "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "banner" } }
               },
               "block_order": ["language", "account", "downloads", "cart"]
             }

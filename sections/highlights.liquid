@@ -1,6 +1,6 @@
 {%- comment -%}
   The store's highlights strip (« Paiement sécurisé », « Livraison rapide »…) of the Default
-  theme: what components/_highlights_strip.html.twig drew between the home page's sections.
+  theme, between the home page's sections.
 
   The highlights are the store's own (Theme → Highlights: an icon and a title per language,
   the pages each one shows on): shop.highlights_by_location[<page>], those of the page chosen in
@@ -72,7 +72,7 @@
   "jx_design": "root",
   "max_blocks": 24,
   "jx_category": "trust",
-  "blocks": [{ "type": "highlight" }, { "type": "highlight-item" }],
+  "blocks": [{ "type": "highlight" }, { "type": "highlight-item" }, { "type": "@extension" }, { "type": "@own" }],
   "settings": [
     { "type": "paragraph", "content": "t:highlights.info.store_highlights" },
     { "type": "select", "id": "location", "label": "t:highlights.labels.location", "default": "home",

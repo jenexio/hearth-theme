@@ -11,7 +11,8 @@
   <div class="mc-inner">
     {%- if s.heading != blank %}<h2 class="mc-title">{{ s.heading }}</h2>{% endif -%}
     <div class="mc-grid">
-      {%- for block in section.blocks -%}
+      {%- assign items = section.blocks | where: 'type', 'column' -%}
+      {%- for block in items -%}
         <div class="mc-col"{{ block.jx_attributes }}>
           {%- if block.settings.image -%}
             <div class="mc-media"><img src="{{ block.settings.image.src }}" alt="{{ block.settings.title }}" loading="lazy"></div>
@@ -26,6 +27,7 @@
         </div>
       {%- endfor -%}
     </div>
+    {%- for b in section.blocks -%}{%- unless b.type == 'column' -%}{%- content_for 'block', type: b.type, id: b.id -%}{%- endunless -%}{%- endfor -%}
   </div>
 </section>
 
@@ -57,7 +59,8 @@
         { "type": "text", "id": "link_label", "label": "t:base.labels.link_label", "default": "" },
         { "type": "url", "id": "link", "label": "t:base.labels.link" }
       ]
-    }
+    },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "presets": [
     { "name": "t:presets.columns_plain", "blocks": [{ "type": "column" }, { "type": "column", "settings": { "icon": "shield-halved", "title": "t:content.base.payment_title", "text": "t:content.base.payment_text" } }, { "type": "column", "settings": { "icon": "headset", "title": "t:content.base.answer_title", "text": "t:content.base.answer_text" } }] },

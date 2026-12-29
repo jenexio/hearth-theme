@@ -56,7 +56,7 @@
 }
 .cat .title em{font-style:italic;font-family:Georgia,"Times New Roman",serif;font-weight:400;color:rgba(var(--primary-rgb,37,99,235),1);background:none;-webkit-background-clip:initial;background-clip:initial}
  
-.cat .lead{font-size:var(--l-size,15px);color:var(--l-color,color-mix(in srgb,currentColor 60%,transparent));max-width:var(--l-maxw,560px);margin:var(--l-mt,0px) var(--l-mx,auto) 0}
+.cat .lead{font-size:var(--l-size,15px);color:var(--l-color,color-mix(in srgb,currentColor 76%,transparent));max-width:var(--l-maxw,560px);margin:var(--l-mt,0px) var(--l-mx,auto) 0}
 
  
 .cat .head-cta{font-size:var(--b-size,13px);font-weight:700;color:var(--b-color,#0a0e1a);text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:10px var(--b-px,18px);border-radius:var(--b-radius,4px);background:var(--b-bg,#fff);border:1px solid var(--b-border,rgba(15,23,42,.1));transition:all .2s}
@@ -82,7 +82,10 @@
     display:flex;flex-wrap:nowrap;align-items:center;gap:var(--c-gap-m,14px);
     overflow-x:auto;overscroll-behavior-x:contain;
     scroll-snap-type:x proximity;
-    padding-block:8px;
+    /* The line runs into the page's side margins (to the edge of a phone), where its ends fade out. */
+    margin-inline:-24px;padding:8px 24px;scroll-padding-inline:24px;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);
     scrollbar-width:none;
 }
 .cat :is(.row,.scroller)::-webkit-scrollbar{display:none}
@@ -120,7 +123,7 @@
 .cat a[data-look="capsule"] .ico{
     flex-shrink:0;width:30px;height:30px;border-radius:50%;
     display:inline-flex;align-items:center;justify-content:center;
-    background:rgba(var(--primary-rgb,37,99,235),.14);color:rgba(var(--primary-rgb,37,99,235),1);
+    background:rgba(var(--primary-rgb,37,99,235),.14);color:color-mix(in srgb,rgb(var(--primary-rgb,37,99,235)) 60%,currentColor);
     font-size:var(--k-icon,13px);
     transition:background .2s,color .2s;
 }
@@ -158,6 +161,7 @@
     text-decoration:none;color:var(--k-color,inherit);
     transition:transform .25s cubic-bezier(.22,1,.36,1);
 }
+.cat :is(.row,.scroller):has(> a[data-look="chip"]){align-items:flex-start}
 .cat a[data-look="chip"]:hover{transform:translateY(-4px)}
 .cat a[data-look="chip"] .ring{
     position:relative;

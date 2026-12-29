@@ -64,7 +64,7 @@
                                 <span class="pdp__price-compare" id="compare_at_price">
                                     {{ product.compare_at_price | money }}
                                 </span>
-                                <span class="pdp__price-discount">−{{ product.discount_percent }}%</span>
+                                <span class="pdp__price-discount"><bdi dir="ltr">−{{ product.discount_percent }}%</bdi></span>
 {%- endif %}
                         </div>
 {%- if shop.currency != shop.base_currency %}

@@ -5,7 +5,7 @@
 {%- endcomment -%}
 {%- liquid
   assign b = block.settings
-  assign slides = shop.slides
+  assign slides = section.settings.items
   assign here = 'controls'
   if b.look == 'strip'
     assign here = 'below'
@@ -22,7 +22,8 @@
   <div class="{% if b.look == 'strip' %}strip{% else %}rail{% endif %}" role="tablist"{{ block.jx_attributes }}>
     {%- for slide in slides -%}
       <button type="button" class="thumb" data-jx-slide-go="{{ forloop.index0 }}"{% if forloop.first %} data-active aria-current="true"{% endif %} aria-label="{{ 'slideshow.go_to_slide' | t: n: forloop.index }}">
-        {%- if slide.image %}<img src="{{ slide.image.src }}" alt="" loading="lazy">{% endif -%}
+        {%- assign picture = slide.image | default: shop.cover -%}
+        {%- if picture %}<img src="{{ picture.src }}" alt="" loading="lazy">{% endif -%}
         {%- if b.look == 'strip' and b.numbers %}<span class="num">{% render 'slide-number', n: forloop.index %}</span>{% endif -%}
       </button>
     {%- endfor -%}

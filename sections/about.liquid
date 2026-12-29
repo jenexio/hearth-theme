@@ -3,7 +3,7 @@
 
   The words and pictures are the store's own (Settings → Store: the « about » text, the cover
   picture, the year the store opened, the number of its categories) or the seller's texts
-  in the blocks. The six about styles the Default theme had (about_v1 … about_v6 Twig files)
+  in the blocks. The six about styles (about_v1 … about_v6)
   are the six PRESETS of the schema below; their words are in locales/*.json
   (« content.about.* »). In any text « [store] » is replaced by the store's name.
 
@@ -120,11 +120,12 @@
   "name": "t:about.names.about",
   "jx_category": "story",
   "jx_design": "root",
-  "max_blocks": 16,
+  "max_blocks": 24,
   "blocks": [
     { "type": "about-eyebrow" }, { "type": "about-heading" }, { "type": "about-subheading" }, { "type": "about-text" },
     { "type": "about-button" }, { "type": "about-group" }, { "type": "about-stats" }, { "type": "about-image" },
-    { "type": "about-badge" }, { "type": "about-signature" }
+    { "type": "about-badge" }, { "type": "about-signature" },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "settings": [
     { "type": "paragraph", "content": "t:about.info.store_words" },

@@ -1,6 +1,5 @@
 {%- comment -%}
-  A page the seller wrote (Online store → Pages: « Delivery », « Size guide »…; the Twig page
-  public/pages/page.html.twig): its breadcrumb, title, a picture of this layout, its text, as blocks
+  A page the seller wrote (Online store → Pages: « Delivery », « Size guide »…): its breadcrumb, title, a picture of this layout, its text, as blocks
   in the seller's order (« Pages as blocks »); the title, picture and text share the article box when
   they follow each other (snippets/main-zones.liquid). Every custom page uses « page », or its own
   template « page.<handle> » when it has one.
@@ -22,7 +21,7 @@
 {
   "name": "t:main.names.main_page",
   "jx_category": "page",
-  "max_blocks": 8,
+  "max_blocks": 15,
   "blocks": [
     {
       "type": "main-breadcrumb"
@@ -38,7 +37,8 @@
     },
     {
       "type": "@extension"
-    }
+    },
+    { "type": "@own" }
   ],
   "settings": []
 }

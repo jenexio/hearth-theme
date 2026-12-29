@@ -13,13 +13,15 @@
     {%- if s.heading != blank %}<h2 class="fq-title">{{ s.heading }}</h2>{% endif -%}
     {%- if s.intro != blank %}<div class="fq-intro rte">{{ s.intro }}</div>{% endif -%}
     <div class="fq-list">
-      {%- for block in section.blocks -%}
+      {%- assign items = section.blocks | where: 'type', 'question' -%}
+      {%- for block in items -%}
         <details class="fq-item"{{ block.jx_attributes }}{% if forloop.first and s.open_first %} open{% endif %}>
           <summary>{{ block.settings.question }}</summary>
           <div class="fq-answer rte">{{ block.settings.answer }}</div>
         </details>
       {%- endfor -%}
     </div>
+    {%- for b in section.blocks -%}{%- unless b.type == 'question' -%}{%- content_for 'block', type: b.type, id: b.id -%}{%- endunless -%}{%- endfor -%}
   </div>
 </section>
 
@@ -47,7 +49,8 @@
         { "type": "text", "id": "question", "label": "t:base.labels.question", "default": "t:content.base.delivery_question" },
         { "type": "richtext", "id": "answer", "label": "t:base.labels.answer", "default": "t:content.base.delivery_answer" }
       ]
-    }
+    },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "presets": [
     { "name": "t:presets.faq_list", "settings": { "look": "list" }, "blocks": [{ "type": "question" }, { "type": "question", "settings": { "question": "t:content.base.cod_question", "answer": "t:content.base.cod_answer" } }, { "type": "question", "settings": { "question": "t:content.base.return_question", "answer": "t:content.base.return_answer" } }] },

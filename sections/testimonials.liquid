@@ -5,7 +5,7 @@
   in their order: a name, a picture, a text, a rating). A static block « testimonial-card » draws
   each of them; the other blocks are the head (the small line above the title, the title, the line
   under it), « N+ reviews », the counter « 01 / 07 », the arrows and the strip of avatars. The six
-  testimonials styles the Default theme had (testimonials_v1 … v6 Twig files) are the six PRESETS
+  testimonials styles (testimonials_v1 … v6) are the six PRESETS
   of the schema below; their words are in locales/*.json (« content.testimonials.* »).
 
   Six arrangements (« layout »):
@@ -58,6 +58,16 @@
   endif
   if s.color != blank
     assign style = style | append: ';--tm-color:' | append: s.color
+  endif
+  comment
+    The small line above the title, in the main colour: nearer the text when that colour does not
+    read on this section's own ground (a yellow on white).
+  endcomment
+  if s.bg contains '#'
+    assign ink_here = settings.primary_color | default: '#2563eb' | color_contrast: s.bg
+    if ink_here < 3
+      assign style = style | append: ';--tm-ink:color-mix(in srgb,var(--primary) 60%,var(--tm-color,currentColor))'
+    endif
   endif
 
   comment
@@ -156,17 +166,22 @@
   {%- if layout == 'marquee' -%}
     {%- comment -%}
       Two rows: the 1st, 3rd, 5th… reviews, and the 2nd, 4th… (the first row again when there is
-      only one review). Each row is drawn twice in a row (the copy hidden from screen readers), so
-      the loop never shows a gap.
+      only one review). Each row is drawn twice in a row (the copies hidden from screen readers), so
+      the loop never shows a gap; a row too short for a wide screen (2600 px) repeats its reviews
+      in each half (« times », and the row takes that many times longer to pass).
     {%- endcomment -%}
     {%- assign second = 1 -%}
     {%- if count < 2 %}{% assign second = 0 %}{% endif -%}
     {%- for start in (0..second) -%}
       {%- assign row = start -%}
       {%- if count < 2 %}{% assign row = 0 %}{% endif -%}
-      <div class="marquee{% if start == 1 %} reverse{% endif %}">
+      {%- assign cards = count | plus: 1 | minus: row | divided_by: 2 | at_least: 1 -%}
+      {%- assign long = s.item_width | plus: s.gap_desktop | times: cards -%}
+      {%- assign times = 2600 | divided_by: long | plus: 1 -%}
+      {%- assign copies = times | times: 2 | minus: 1 -%}
+      <div class="marquee{% if start == 1 %} reverse{% endif %}" style="--tm-times:{{ times }}">
         <div class="marquee-track">
-          {%- for copy in (0..1) -%}
+          {%- for copy in (0..copies) -%}
             {%- for i in (0..last) -%}
               {%- assign odd = i | modulo: 2 -%}
               {%- if odd == row -%}
@@ -190,7 +205,8 @@
   "blocks": [
     { "type": "testimonial-card", "limit": 1 }, { "type": "testimonial-eyebrow" }, { "type": "testimonial-heading" }, { "type": "testimonial-text" },
     { "type": "testimonial-stats" }, { "type": "testimonial-counter" }, { "type": "testimonial-arrows" }, { "type": "testimonial-thumbs" },
-    { "type": "testimonial-item" }
+    { "type": "testimonial-item" },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "settings": [
     { "type": "header", "content": "t:testimonials.headers.reviews" },

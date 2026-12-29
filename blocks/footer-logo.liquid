@@ -28,7 +28,14 @@
           White only for a file that can be transparent: a JPG in white would be a white box.
         endcomment
         assign ext = logo | image_url | downcase | split: '?' | first | split: '.' | last
+        assign white = false
         if ext == 'png' or ext == 'svg' or ext == 'webp' or ext == 'gif'
+          assign white = true
+        endif
+        comment
+          A picture with a background of its own (nothing see-through) in white would be a white square.
+        endcomment
+        if white and logo.transparent != false
           assign on_dark = 'white'
         else
           assign on_dark = 'plate'

@@ -77,27 +77,22 @@
                                     "type": "header-account",
                                     "settings": {
                                         "style": "text",
-                                        "register": true
+                                        "register": true,
+                                        "show": "desktop"
                                     }
                                 },
                                 "downloads": {
                                     "type": "header-downloads",
                                     "settings": {
-                                        "style": "text"
-                                    }
-                                },
-                                "cart": {
-                                    "type": "header-cart",
-                                    "settings": {
-                                        "style": "text"
+                                        "style": "text",
+                                        "show": "desktop"
                                     }
                                 }
                             },
                             "block_order": [
                                 "language",
                                 "account",
-                                "downloads",
-                                "cart"
+                                "downloads"
                             ]
                         }
                     },
@@ -157,21 +152,33 @@
                             "type": "header-group",
                             "settings": {
                                 "gap": 6,
-                                "end": true,
-                                "show": "mobile"
+                                "end": true
                             },
                             "blocks": {
                                 "account": {
                                     "type": "header-account",
                                     "settings": {
-                                        "style": "link"
+                                        "style": "link",
+                                        "show": "mobile"
                                     }
                                 },
                                 "downloads": {
-                                    "type": "header-downloads"
+                                    "type": "header-downloads",
+                                    "settings": {
+                                        "show": "mobile"
+                                    }
                                 },
                                 "cart": {
-                                    "type": "header-cart"
+                                    "type": "header-cart",
+                                    "settings": {
+                                        "show_count": true,
+                                        "click": "panel",
+                                        "panel_look": "card",
+                                        "panel_anim": "slide",
+                                        "panel_speed": 320,
+                                        "panel_options_look": "tags",
+                                        "panel_lines_anim": true
+                                    }
                                 }
                             },
                             "block_order": [

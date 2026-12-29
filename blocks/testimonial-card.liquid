@@ -1,7 +1,7 @@
 {%- comment -%}
   One review of the testimonials section (a static block: the section draws it once per review,
   « closest.testimonial » = that review — name, avatar, text, rating —, « closest.index » = its
-  place, from 0). In the marquee, « copy » 1 is the second, hidden-from-screen-readers copy of a row.
+  place, from 0). In the marquee, « copy » 1 and more are the copies of a row, hidden from screen readers.
 
   How a review is drawn follows the section's arrangement:
     spotlight   a big serif quote, its stars, the customer (the quote mark « “ » behind)
@@ -22,7 +22,8 @@
   assign rating = t.rating | default: 5
   assign initial = t.name | default: '?' | slice: 0 | upcase
   assign hidden = false
-  if copy == 1
+  assign again = copy | plus: 0
+  if again > 0
     assign hidden = true
   endif
 
@@ -98,7 +99,7 @@
 {%- capture avatar -%}
   <div class="avatar">{% if t.avatar %}<img src="{{ t.avatar.src }}" alt="{{ alt }}">{% else %}{{ initial }}{% endif %}</div>
 {%- endcapture -%}
-{%- capture quote -%}<p class="quote{% if big %} lg{% endif %}"{% if quote_style != '' %} style="{{ quote_style }}"{% endif %}{% if b.quote_size_mobile > 0 %} data-ty-m{% endif %}>{{ t.text }}</p>{%- endcapture -%}
+{%- capture quote -%}<p class="quote{% if big %} lg{% endif %}" dir="auto"{% if quote_style != '' %} style="{{ quote_style }}"{% endif %}{% if b.quote_size_mobile > 0 %} data-ty-m{% endif %}>{{ t.text }}</p>{%- endcapture -%}
 {%- capture name -%}<div class="name"{% if name_style != '' %} style="{{ name_style }}"{% endif %}>{{ t.name }}</div>{%- endcapture -%}
 {%- capture role -%}<div class="role"{% if role_style != '' %} style="{{ role_style }}"{% endif %}>{{ b.role }}</div>{%- endcapture -%}
 {%- if t -%}

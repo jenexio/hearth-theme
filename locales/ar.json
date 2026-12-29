@@ -124,12 +124,12 @@
       "explore": "استكشف",
       "shop_by_category": "تسوّق حسب الفئة",
       "discover": "اكتشف",
-      "collections": "مجموعات",
+      "collections": "مجموعاتنا",
       "hand_picked_taste": "فئات منتقاة يدويًا تجمع بين الذوق والجودة."
     },
     "testimonials": {
       "reviews": "المراجعات",
-      "what_people_say": "ماذا يقول الناس",
+      "what_people_say": "ماذا يقول عملاؤنا",
       "real_stories": "قصص حقيقية من عملاء حقيقيين — مباشرة من المصدر.",
       "customer": "العميل",
       "loved_by_community": "محبوب من مجتمعنا",
@@ -140,10 +140,10 @@
       "kind_words": "بعض الكلمات الطيبة 💛",
       "real_reviews_grateful": "تقييمات حقيقية من متسوّقين حقيقيين — نحن في غاية الامتنان.",
       "customer_reviews": "تقييمات العملاء",
-      "loved_by_thousands": "محبوب من الآلاف",
+      "loved_by_thousands": "محبوب من عملائنا",
       "real_reviews": "تقييمات حقيقية",
       "customers_say_best": "عملاؤنا خير من يصف",
-      "genuine_feedback": "ملاحظات صادقة من مجتمعنا — أوقف أي بطاقة لقراءتها."
+      "genuine_feedback": "آراء صادقة من عملائنا."
     },
     "about": {
       "about_us": "من نحن",
@@ -260,6 +260,14 @@
     "breadcrumb": "مسار التنقل",
     "all_products": "كل المنتجات",
     "products": "منتجات",
+    "products_count": {
+      "zero": "لا توجد منتجات",
+      "one": "منتج واحد",
+      "two": "منتجان",
+      "few": "{{ count }} منتجات",
+      "many": "{{ count }} منتجًا",
+      "other": "{{ count }} منتج"
+    },
     "tags": "الوسوم",
     "browse_all_products": "تصفّح كل المنتجات",
     "search_products": "البحث عن المنتجات…",
@@ -350,6 +358,8 @@
     "results_count": {
       "zero": "لا نتائج",
       "one": "نتيجة واحدة",
+      "two": "نتيجتان",
+      "few": "{{ count }} نتائج",
       "other": "{{ count }} نتيجة"
     },
     "pages_found": "الصفحات",

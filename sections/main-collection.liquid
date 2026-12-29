@@ -1,6 +1,5 @@
 {%- comment -%}
-  The shop, a category and the search results of the Default theme (the Twig page
-  public/pages/shop.html.twig): the shop's own content as blocks, in the seller's order
+  The shop, a category and the search results of the Default theme: the shop's own content as blocks, in the seller's order
   (« Pages as blocks »): the breadcrumb, the title, the count (and the tag the shop is filtered by),
   the search, the products, the highlights; and the « Texte » / « Champ personnalisé » blocks the
   seller adds (the category's custom fields), in the bar's container. Consecutive blocks of one zone share its box
@@ -80,7 +79,8 @@
     },
     {
       "type": "metafield"
-    }
+    },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "settings": [
     {

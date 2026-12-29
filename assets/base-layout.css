@@ -9,7 +9,7 @@
     position: relative;
     transition: background var(--dur-fast);
 }
-.t-icon-btn:hover { background: var(--ink-050); color: var(--primary); }
+.t-icon-btn:hover { background: var(--ink-050); color: var(--primary-ink, var(--primary)); }
 
  
 body.t-no-scroll { overflow: hidden; }

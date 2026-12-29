@@ -6,8 +6,8 @@
   set (the « items » setting, type store_items: section.settings.items, [key, collection] pairs as
   « collections » gives them; with no value it is « collections » itself). A static block « category-card » draws each of them; the other blocks are the
   head: the small line above the title, the title, the intro line, a « View all » link, the arrows
-  of a scrolling row. The six categories styles the Default theme had (categories_v1 … v6 Twig
-  files) are the six PRESETS of the schema below; their words are in locales/*.json
+  of a scrolling row. The six categories styles (categories_v1 … v6)
+  are the six PRESETS of the schema below; their words are in locales/*.json
   (« content.categories.* »).
 
   Two arrangements (« layout »), both ONE line (2026-11-26, owner: « a category is not a product
@@ -108,7 +108,8 @@
   "jx_category": "products",
   "blocks": [
     { "type": "category-card", "limit": 1 }, { "type": "category-eyebrow" }, { "type": "category-heading" }, { "type": "category-text" },
-    { "type": "category-link" }, { "type": "category-arrows" }, { "type": "category-item" }
+    { "type": "category-link" }, { "type": "category-arrows" }, { "type": "category-item" },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "settings": [
     { "type": "header", "content": "t:categories.headers.list" },

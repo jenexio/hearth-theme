@@ -1,5 +1,5 @@
 {%- comment -%}
-  The about page of the Default theme (the Twig page public/pages/about.html.twig): breadcrumb,
+  The about page of the Default theme: breadcrumb,
   heading, the store's story, its two buttons and its picture, as blocks in the seller's order
   (« Pages as blocks »). The story and the buttons share the text column, and with the picture the
   « about » box, when they follow each other (snippets/main-zones.liquid).
@@ -26,7 +26,7 @@
 {
   "name": "t:main.names.main_about",
   "jx_category": "page",
-  "max_blocks": 5,
+  "max_blocks": 15,
   "blocks": [
     {
       "type": "main-breadcrumb"
@@ -42,7 +42,8 @@
     },
     {
       "type": "about-page-image"
-    }
+    },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "settings": []
 }

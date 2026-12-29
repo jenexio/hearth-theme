@@ -6,7 +6,7 @@
 {%- endcomment -%}
 {%- liquid
   assign b = block.settings
-  assign slides = shop.slides
+  assign slides = section.settings.items
   assign show = true
   if zone != blank and zone != 'controls'
     assign show = false

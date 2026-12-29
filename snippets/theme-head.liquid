@@ -22,7 +22,7 @@
     principale » when set, else white while white reads on it (2.6:1 or more), else near-black —
     a yellow, lime or gold main colour gets dark text (2026-11-26 preset audit).
     The main colour AS TEXT on the page (a kicker, a price): the main colour, or a darker shade of
-    it when it does not read on a light page (3:1).
+    it when it does not read on a light page (3:1), a lighter one on a dark page.
   endcomment
   assign on_primary = settings.on_primary_color
   if on_primary == blank
@@ -33,6 +33,11 @@
     endif
   endif
   assign primary_ink = primary
+  assign ink_toward = '#000000'
+  assign page_light = page_bg | color_brightness
+  if page_light < 128
+    assign ink_toward = '#ffffff'
+  endif
   assign ink_on_page = primary | color_contrast: page_bg
   if ink_on_page < 3
     for step in (1..6)
@@ -41,7 +46,7 @@
         A darker shade: the colour mixed with black (8 %, 16 % … of black). color_darken lowers the
         lightness in points, as on that platform: a much darker colour than this mix.
       endcomment
-      assign darker = primary | color_mix: '#000000', keep
+      assign darker = primary | color_mix: ink_toward, keep
       assign ink_now = darker | color_contrast: page_bg
       if ink_now >= 3.5
         assign primary_ink = darker
@@ -52,7 +57,7 @@
   endif
   assign text = settings.text_color | default: '#0f172a'
   comment
-    A dark page colour marks the page data-page-tone="dark" (as base.html.twig did).
+    A dark page colour marks the page data-page-tone="dark".
   endcomment
   assign dark = false
   if page_bg != blank
@@ -187,6 +192,11 @@
             assign scheme_on_button = '#0b0b0f'
           endif
         endif
+        assign scheme_ink = scheme_button
+        assign scheme_reads = scheme_button | color_contrast: scheme_bg
+        if scheme_reads < 3
+          assign scheme_ink = 'color-mix(in srgb, ' | append: scheme_button | append: ' 50%, ' | append: scheme_text | append: ')'
+        endif
         assign scheme_line = colours.border
         if scheme_line == blank
           assign scheme_line = 'color-mix(in srgb, ' | append: scheme_text | append: ' 16%, ' | append: scheme_bg | append: ')'
@@ -199,7 +209,7 @@
       --ink-900: {{ scheme_heading }}; --ink-800: {{ scheme_text }}; --ink-700: color-mix(in srgb, {{ scheme_text }} 90%, {{ scheme_bg }}); --ink-600: color-mix(in srgb, {{ scheme_text }} 80%, {{ scheme_bg }});
       --ink-500: color-mix(in srgb, {{ scheme_text }} 70%, {{ scheme_bg }}); --ink-400: color-mix(in srgb, {{ scheme_text }} 58%, {{ scheme_bg }}); --ink-300: color-mix(in srgb, {{ scheme_text }} 44%, {{ scheme_bg }});
       --ink-200: {{ scheme_line }}; --ink-100: {{ scheme_line }}; --ink-050: color-mix(in srgb, {{ scheme_text }} 9%, {{ scheme_bg }}); --ink-025: color-mix(in srgb, {{ scheme_text }} 5%, {{ scheme_bg }});
-      --primary: {{ scheme_button }}; --primary-rgb: {{ scheme_rgb }}; --primary-hover: {{ scheme_hover }}; --on-primary: {{ scheme_on_button }};
+      --primary: {{ scheme_button }}; --primary-rgb: {{ scheme_rgb }}; --primary-hover: {{ scheme_hover }}; --on-primary: {{ scheme_on_button }}; --primary-ink: {{ scheme_ink }};
       background-color: {{ scheme_bg }}; color: {{ scheme_text }}; }
     {{ scheme_class }} :is(h1, h2, h3, h4, h5, h6) { color: {{ scheme_heading }}; }
     {{ scheme_class }} .t-btn{{ own_text_buttons }} { --btn-color: {{ scheme_on_button }}; }
@@ -228,7 +238,7 @@
     {%- endcase %}
     {%- case settings.button_style %}
     {%- when 'outline' %}
-    .t-btn{{ own_text_buttons }} { background: transparent; color: var(--primary); border: 2px solid currentColor; box-shadow: none; }
+    .t-btn{{ own_text_buttons }} { background: transparent; color: var(--primary-ink); border: 2px solid currentColor; box-shadow: none; }
     .t-btn{{ own_text_buttons }}:hover { background: var(--primary); color: var(--btn-color, #fff); border-color: var(--primary); }
     {%- when 'pill' %}
     .t-btn { border-radius: 999px; }

@@ -39,8 +39,10 @@
 .ftr-box{border-block-start:var(--r-box-bt,0);padding-block:var(--r-box-py,0)}
  
 .ftr-row[data-layout="bar"] .ftr-box{display:flex;align-items:center;justify-content:space-between;gap:var(--r-gap,12px);flex-wrap:wrap}
-@media(max-width:576px){.ftr-row[data-center-phone] .ftr-box{text-align:center;justify-content:center}}
- 
+@media(max-width:576px){.ftr-row[data-center-phone] :is(.ftr-box,.ftr-group){text-align:center;justify-content:center}}
+/* « Columns »: a grid; the widths come from the columns (blocks/footer-column.liquid),
+   fewer columns on smaller screens, one on a phone. Three sets of steps, those of the
+   old footers: 992 / 577 px, 1100 / 768 / 520 px, and from the phone up 640 / 1024 px. */
 .ftr-row[data-layout="grid"] .ftr-box{display:grid;grid-template-columns:var(--g-cols,1fr);gap:var(--g-gap,32px)}
 @media(max-width:1100px){.ftr-row[data-steps="1100-768-520"] .ftr-box{grid-template-columns:var(--g-cols-l,var(--g-cols-m,1fr 1fr));gap:var(--g-gap-l,var(--g-gap,32px))}}
 @media(max-width:991px){.ftr-row[data-steps="992-577"] .ftr-box{grid-template-columns:var(--g-cols-m,1fr 1fr);gap:var(--g-gap-m,var(--g-gap,32px))}}
@@ -78,7 +80,9 @@
 .ftr-links .jx-menu-sub{padding-inline-start:14px}
 .ftr-links a{color:var(--l-color,color-mix(in srgb,currentColor 80%,transparent));font-size:var(--l-size,14px);text-decoration:none;transition:color .15s}
 .ftr-links a:hover{color:var(--l-hover,#fff)}
- 
+/* A finger needs more than a line of text: the link's touch area is taller than its words, the look is the same. */
+@media(max-width:1023.98px){.ftr-links a{position:relative}.ftr-links a::after{content:"";position:absolute;inset-block:-5px;inset-inline:-6px}}
+/* The mark before each link: an arrow shown under the mouse, a small chevron, or an icon. */
 .ftr-links[data-marker="arrow"] a{display:inline-flex;align-items:center;gap:6px;transition:color .15s,padding-inline-start .15s}
 .ftr-links[data-marker="arrow"] a::before{content:"→";opacity:0;transition:opacity .15s,margin-inline-end .15s;margin-inline-end:-10px}
 .ftr[dir="rtl"] .ftr-links[data-marker="arrow"] a::before{content:"←"}
@@ -89,11 +93,11 @@
 .ftr-links[data-marker="chevron"] a:hover::before{transform:translateX(2px)}
 .ftr[dir="rtl"] .ftr-links[data-marker="chevron"] a:hover::before{transform:translateX(-2px)}
 .ftr-links[data-marker="icon"] a{display:flex;align-items:center;gap:8px}
-.ftr-links[data-marker="icon"] a i{font-size:11px;color:#ccc;transition:color .2s;width:12px}
+.ftr-links[data-marker="icon"] a i{font-size:11px;color:color-mix(in srgb,currentColor 76%,transparent);transition:color .2s;width:12px}
 .ftr-links[data-marker="icon"] a:hover i{color:var(--l-hover,var(--primary,#2563eb))}
  
 .ftr-inline{display:flex;gap:var(--il-gap,16px)}
-.ftr-inline a{font-size:var(--il-size,12.5px);color:var(--il-color,#aaa);text-decoration:none;transition:color .2s}
+.ftr-inline a{font-size:var(--il-size,12.5px);color:var(--il-color,currentColor);text-decoration:none;transition:color .2s}
 .ftr-inline a:hover{color:var(--il-hover,var(--primary,#2563eb))}
 
  
@@ -141,7 +145,7 @@
 .ftr-contact[data-style="labelled"] .txt{font-size:var(--ct-txt-size,inherit);color:var(--ct-txt-color,inherit);line-height:var(--ct-txt-lh,inherit)}
 .ftr-contact[data-style="labelled"] .txt strong{
     display:block;font-size:var(--ct-label-size,11px);font-weight:700;letter-spacing:var(--ct-label-spacing,.5px);
-    text-transform:uppercase;color:var(--ct-label-color,#aaa);margin-block-end:var(--ct-label-mb,2px);
+    text-transform:uppercase;color:var(--ct-label-color,currentColor);margin-block-end:var(--ct-label-mb,2px);
 }
 .ftr-contact[data-style="labelled"] .txt span{font-size:var(--ct-size,inherit);color:var(--ct-color,inherit);line-height:var(--ct-lh,inherit);word-break:var(--ct-break,normal)}
  
@@ -195,8 +199,8 @@
  
 .ftr-copy{font-size:var(--cp-size,inherit);color:var(--cp-color,inherit)}
 .ftr-copy[data-format="icon"]{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.ftr-copy i{color:var(--cp-icon,color-mix(in srgb,currentColor 55%,transparent))}
-.ftr-copy .sep{color:var(--cp-sep,color-mix(in srgb,currentColor 45%,transparent))}
+.ftr-copy i{color:var(--cp-icon,color-mix(in srgb,currentColor 76%,transparent))}
+.ftr-copy .sep{color:var(--cp-sep,color-mix(in srgb,currentColor 76%,transparent))}
 
  
  

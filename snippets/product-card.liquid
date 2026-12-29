@@ -129,7 +129,7 @@
 {%- endcapture -%}
 {%- capture prices -%}
   {%- if c.body == 'meta' -%}
-    <div class="meta"><span class="price">{{ product.price | money }} {% if sale %}<span class="del">{{ product.compare_at_price | money }}</span>{% endif %}</span></div>
+    <div class="meta"><span class="price"><span class="now">{{ product.price | money }}</span> {% if sale %}<span class="del">{{ product.compare_at_price | money }}</span>{% endif %}</span></div>
   {%- else -%}
     <div class="prices"><span class="price">{{ product.price | money }}</span>{% if sale %}<span class="del">{{ product.compare_at_price | money }}</span>{% endif %}</div>
   {%- endif -%}
@@ -138,10 +138,10 @@
 {%- capture category -%}{% if c.show_category and product.collection %}<div class="cat">{{ product.collection.title }}</div>{% endif %}{%- endcapture -%}
 {%- capture badges -%}
   <span class="badge {{ state }}">{{ state_words }}</span>
-  {%- if sale %}<span class="discount">−{{ product.discount_percent }}%</span>{% endif -%}
+  {%- if sale %}<span class="discount"><bdi dir="ltr">−{{ product.discount_percent }}%</bdi></span>{% endif -%}
 {%- endcapture -%}
 {%- capture picture -%}
-  {%- if product.featured_image -%}<img src="{{ product.featured_image.src }}" alt="{{ product.title }}" loading="lazy">{%- endif -%}
+  {%- if product.featured_image -%}<img src="{{ product.featured_image.src }}" alt="{{ product.title }}" loading="lazy">{%- else -%}<span class="no-pic" aria-hidden="true"><i class="fa-regular fa-image"></i></span>{%- endif -%}
 {%- endcapture -%}
 {%- capture media -%}
   <div class="media">

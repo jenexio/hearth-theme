@@ -7,6 +7,7 @@
   The classes .brand / .col / .contact-card are the old footers' names, kept so a
   seller's own CSS still matches.
 {%- endcomment -%}
+{%- capture inside -%}{%- content_for 'blocks' -%}{%- endcapture -%}
 {%- liquid
   assign b = block.settings
   assign ss = section.settings
@@ -19,24 +20,41 @@
   if b.card
     assign legacy = 'contact-card'
   endif
+  comment
+    A title over a list with nothing in it (« Categories » of a store that has none): no column.
+    « Personnaliser » keeps it, so it can be edited.
+  endcomment
+  assign words = inside | strip_html | strip
+  assign nothing = false
+  unless request.design_mode
+    if words == blank and block.blocks.size > 0
+      assign nothing = true
+      if inside contains '<img' or inside contains '<svg' or inside contains '<i ' or inside contains '<input'
+        assign nothing = false
+      endif
+    endif
+  endunless
   assign tag = ss.title_tag | default: 'h4'
   if tag != 'p'
     assign tag = 'h4'
   endif
 -%}
+{%- unless nothing -%}
 <div class="ftr-col {{ legacy }}"{% if b.card %} data-card style="--c-card-bg:{{ b.card_bg }};--c-card-border:{{ b.card_border }}"{% endif %}{{ block.jx_attributes }}>
   {%- if b.title != blank -%}
     <{{ tag }} class="ftr-title col-title col-h"{% if ss.title_mark != 'none' %} data-mark="{{ ss.title_mark }}"{% endif %}>{{ b.title }}</{{ tag }}>
   {%- endif -%}
-  {%- content_for 'blocks' -%}
+  {{- inside -}}
 </div>
+{%- endunless -%}
 
 {% schema %}
 {
   "name": "t:names.footer_column",
   "blocks": [
     { "type": "footer-logo" }, { "type": "footer-text" }, { "type": "footer-contact" }, { "type": "footer-social" },
-    { "type": "footer-links" }, { "type": "footer-button" }, { "type": "footer-payments" }, { "type": "@extension" }
+    { "type": "footer-links" }, { "type": "footer-button" }, { "type": "footer-payments" }, { "type": "@extension" },
+    { "type": "@own" }
   ],
   "settings": [
     { "type": "text", "id": "title", "label": "t:footer.labels.title", "default": "" },

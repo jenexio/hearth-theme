@@ -1,7 +1,6 @@
 <!doctype html>
 {%- comment -%}
-  The page of the Default theme (what public/layout/base.html.twig drew for the Twig
-  Default theme): the theme's head (snippets/theme-head.liquid: its colours as CSS custom
+  The page of the Default theme: the theme's head (snippets/theme-head.liquid: its colours as CSS custom
   properties, its stylesheets, its look settings and colour schemes), the header group, the
   page, the footer group.
   The platform puts its own head in {{ content_for_header }} (SEO, analytics, icons,
@@ -9,7 +8,7 @@
 {%- endcomment -%}
 {%- liquid
   comment
-    A dark page colour marks the page data-page-tone="dark" (as base.html.twig did). The colours,
+    A dark page colour marks the page data-page-tone="dark". The colours,
     stylesheets and look settings are in snippets/theme-head.liquid.
   endcomment
   assign page_bg = settings.background_color | default: '#ffffff'

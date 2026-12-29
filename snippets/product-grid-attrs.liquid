@@ -152,7 +152,18 @@
     comment
       The name, the category, the prices.
     endcomment
-    echo '--pc-body-pt:' | append: s.body_pad_top | append: 'px;--pc-body-px:' | append: s.body_pad_x | append: 'px;--pc-body-pb:' | append: s.body_pad_bottom | append: 'px;--pc-body-gap:' | append: s.body_gap | append: 'px;'
+    assign pad_top = s.body_pad_top
+    assign pad_x = s.body_pad_x
+    assign pad_bottom = s.body_pad_bottom
+    comment
+      The paddings of a bare card (4 px at the sides, none under) kept with a frame: the text would touch it.
+    endcomment
+    if s.card_border != blank and pad_x == 4 and pad_bottom == 0
+      assign pad_x = 14
+      assign pad_bottom = 14
+      assign pad_top = pad_top | at_least: 14
+    endif
+    echo '--pc-body-pt:' | append: pad_top | append: 'px;--pc-body-px:' | append: pad_x | append: 'px;--pc-body-pb:' | append: pad_bottom | append: 'px;--pc-body-gap:' | append: s.body_gap | append: 'px;'
     assign t_lh = s.title_line_height | divided_by: 100.0
     echo '--pc-t-size:' | append: s.title_size | append: 'px;--pc-t-weight:' | append: s.title_weight | append: ';--pc-t-lh:' | append: t_lh | append: ';'
     echo '--pc-t-mt:' | append: s.title_space_above | append: 'px;--pc-t-mb:' | append: s.title_space_below | append: 'px;'

@@ -8,7 +8,7 @@
   assign k = section.id | append: '-' | append: block.id
 -%}
 {%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '.t-muted', button: '' %}{%- endcapture -%}
-{{ css }}<p class="t-muted" data-mb="{{ k }}"{{ block.jx_attributes }}>{{ collection.products_count }} {{ 'main.products' | t }}</p>
+{{ css }}<p class="t-muted" data-mb="{{ k }}"{{ block.jx_attributes }}>{{ 'main.products_count' | t: count: collection.products_count }}</p>
 {%- if current_tags.size > 0 %}
                     <p class="t-muted" style="margin-top:var(--space-2)">
                         <i class="fa-solid fa-tag" aria-hidden="true"></i>

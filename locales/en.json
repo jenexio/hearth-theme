@@ -124,7 +124,7 @@
       "explore": "Explore",
       "shop_by_category": "Shop by category",
       "discover": "Discover",
-      "collections": "collections",
+      "collections": "our collections",
       "hand_picked_taste": "Hand-picked categories curated for taste and quality."
     },
     "testimonials": {
@@ -140,10 +140,10 @@
       "kind_words": "A few kind words 💛",
       "real_reviews_grateful": "Real reviews from real shoppers — we couldn't be more grateful.",
       "customer_reviews": "Customer reviews",
-      "loved_by_thousands": "Loved by thousands",
+      "loved_by_thousands": "Loved by our customers",
       "real_reviews": "Real reviews",
       "customers_say_best": "Customers say it best",
-      "genuine_feedback": "Genuine feedback from our community — pause any tile to read it."
+      "genuine_feedback": "Real feedback from our customers."
     },
     "about": {
       "about_us": "About us",
@@ -260,6 +260,10 @@
     "breadcrumb": "Breadcrumb",
     "all_products": "All products",
     "products": "products",
+    "products_count": {
+      "one": "{{ count }} product",
+      "other": "{{ count }} products"
+    },
     "tags": "Tags",
     "browse_all_products": "Browse all products",
     "search_products": "Search products…",

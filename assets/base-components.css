@@ -33,7 +33,7 @@
 
 .t-btn--outline {
     --btn-bg: transparent;
-    --btn-color: var(--primary);
+    --btn-color: var(--primary-ink, var(--primary));
 }
 .t-btn--outline:hover { background: var(--primary-soft); }
 
@@ -86,7 +86,7 @@
 
  
 .t-link {
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
     font-weight: var(--fw-600);
     text-decoration: none;
 }
@@ -206,7 +206,7 @@
 .t-badge--warning { background: var(--warning-bg); color: var(--warning-fg); }
 .t-badge--danger  { background: var(--danger-bg);  color: var(--danger-fg);  }
 .t-badge--info    { background: var(--info-bg);    color: var(--info-fg);    }
-.t-badge--primary { background: var(--primary-soft); color: var(--primary); }
+.t-badge--primary { background: var(--primary-soft); color: var(--primary-ink, var(--primary)); }
 
  
 .t-alert {
@@ -271,7 +271,7 @@
     margin-block: var(--space-4);
 }
 .t-breadcrumb a { color: var(--ink-500); color: color-mix(in srgb, var(--text, #0f172a) 62%, var(--page-bg, #fff)); }
-.t-breadcrumb a:hover { color: var(--primary); }
+.t-breadcrumb a:hover { color: var(--primary-ink, var(--primary)); }
 .t-breadcrumb__sep { color: var(--ink-300); color: color-mix(in srgb, var(--text, #0f172a) 30%, var(--page-bg, #fff)); }
 .t-breadcrumb__current { color: var(--ink-700); color: color-mix(in srgb, var(--text, #0f172a) 88%, var(--page-bg, #fff)); font-weight: var(--fw-600); }
 
@@ -359,7 +359,7 @@
     width: 36px; height: 36px;
     border-radius: var(--r-sm);
     background: var(--primary-soft);
-    color: var(--primary);
+    color: var(--primary-ink, var(--primary));
     display: inline-flex; align-items: center; justify-content: center;
     font-size: var(--fz-14);
     flex: 0 0 auto;
@@ -391,6 +391,6 @@
 .jx-metafield__value img { max-width: 100%; height: auto; border-radius: var(--r-sm); display: block; }
 .jx-metafield__value ul:has(img) { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); }
 .jx-metafield__value ul:has(img) img { width: 96px; height: 96px; object-fit: cover; }
-.jx-metafield__value a { color: var(--primary); text-decoration: underline; }
+.jx-metafield__value a { color: var(--primary-ink, var(--primary)); text-decoration: underline; }
 .metafield-rating > span { color: #f5a623; letter-spacing: .05em; }
 .jx-block-empty { padding: var(--space-3, 12px); border: 1px dashed var(--ink-200, #d1d5db); border-radius: var(--r-sm); color: var(--ink-400); font-size: var(--fz-13); }

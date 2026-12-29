@@ -1,6 +1,6 @@
 {%- comment -%}
-  The product page of the Default theme (the Twig page public/pages/product.html.twig, its
-  stylesheet assets/section-main-product.css = public/assets/css/product-page.css): breadcrumb,
+  The product page of the Default theme (its stylesheet:
+  assets/section-main-product.css): breadcrumb,
   gallery (thumbnails, the picture viewer), the information column, the description and video tabs.
 
   The information column is this section's blocks, in the seller's order (stage 4.3): title, short
@@ -178,7 +178,8 @@
     {
       "type": "@extension",
       "except": ["jx-trust-badges"]
-    }
+    },
+    { "type": "@own" }
   ],
   "settings": [
     {

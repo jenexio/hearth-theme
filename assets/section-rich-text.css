@@ -3,7 +3,7 @@
 .rt[data-align="center"] .rt-inner { text-align: center; align-items: center; }
 .rt[data-align="start"] .rt-inner { text-align: start; align-items: flex-start; }
 .rt[data-align="end"] .rt-inner { text-align: end; align-items: flex-end; }
-.rt-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); }
+.rt-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary-ink, var(--primary)); }
 .rt-title { margin: 0; font-size: var(--rt-h, 30px); line-height: 1.2; font-weight: 800; color: inherit; }
 .rt-text { font-size: 16px; line-height: 1.7; }
 .rt-text > :first-child { margin-top: 0; }

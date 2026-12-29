@@ -296,7 +296,7 @@
     max-width:1320px;margin-inline:auto;padding-inline:24px;
 }
 .sld[data-layout="magazine"] .stage{
-    display:grid;grid-template-columns:1fr;gap:48px;align-items:stretch;
+    display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:stretch;
     min-height:560px;
 }
 @media(min-width:980px){
@@ -342,18 +342,19 @@
 
  
 .sld[data-layout="stack"] .stage{
-    display:grid;grid-template-columns:1fr;gap:48px;align-items:center;
+    display:grid;grid-template-columns:minmax(0,1fr);gap:48px;align-items:center;
     min-height:540px;
 }
-@media(min-width:980px){.sld[data-layout="stack"] .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}}
+/* Side by side from a tablet up; one under the other on a phone. */
+@media(min-width:700px){.sld[data-layout="stack"] .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5.5vw,64px)}}
 .sld[data-layout="stack"] .copy{order:2;max-width:560px;position:relative}
-@media(min-width:980px){.sld[data-layout="stack"] .copy{order:1}}
+@media(min-width:700px){.sld[data-layout="stack"] .copy{order:1}}
 .sld .stack{
     position:relative;order:1;
     aspect-ratio:4/5;max-height:560px;
     perspective:1400px;
 }
-@media(min-width:980px){.sld .stack{order:2;aspect-ratio:5/6}}
+@media(min-width:700px){.sld .stack{order:2;aspect-ratio:5/6}}
 .sld .card{
     position:absolute;inset:0;border-radius:10px;overflow:hidden;
     background:#0a0e1a;
@@ -399,7 +400,7 @@
 .sld[data-layout="stack"] .ctrl{
     margin-top:32px;display:flex;align-items:center;justify-content:flex-end;gap:8px;
 }
-@media(max-width:980px){.sld[data-layout="stack"] .ctrl{justify-content:center}}
+@media(max-width:699.98px){.sld[data-layout="stack"] .ctrl{justify-content:center}}
 .sld[data-layout="stack"] .copy > *{opacity:0;transform:translateY(14px);animation:sl-up .7s cubic-bezier(.22,1,.36,1) forwards}
 .sld[data-layout="stack"] .copy > *:nth-child(1){animation-delay:.05s}
 .sld[data-layout="stack"] .copy > *:nth-child(2){animation-delay:.18s}
@@ -473,7 +474,7 @@
     display:inline-flex;align-items:center;gap:12px;
     font-family:"Inter",sans-serif;
     font-size:12.5px;letter-spacing:.04em;
-    color:color-mix(in srgb,currentColor 60%,transparent);margin-bottom:18px;
+    color:color-mix(in srgb,currentColor 76%,transparent);margin-bottom:18px;
 }
 .sld [data-look="kicker"]::before{
     content:"";display:inline-block;width:36px;height:1px;
@@ -512,7 +513,7 @@
 }
 .sld [data-accent="gradient"] em{
     font-style:normal;display:inline-block;
-    background:linear-gradient(120deg,var(--primary),#fff);
+    background:linear-gradient(120deg,var(--primary),var(--t-color,#fff)); /* ends in the title colour: readable on a light slide too */
     -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 
@@ -659,8 +660,8 @@
     display:inline-flex;align-items:center;gap:6px;
 }
 .sld .pricetag .dot{
-    width:8px;height:8px;border-radius:50%;background:var(--primary);
-    box-shadow:0 0 0 3px rgba(var(--primary-rgb,37,99,235),.25);
+    width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--primary) 60%,currentColor);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 20%,rgba(10,14,26,.1));
 }
  
 .sld .info{
@@ -686,7 +687,7 @@
 .sld .info .lbl{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);font-weight:700;line-height:1.2}
 .sld .info .val{display:block;font-size:17px;font-weight:800;line-height:1.2;margin-top:3px}
 @media(max-width:980px){
-    .sld .quote-card{position:relative;inset:auto;max-width:none;margin-block-start:32px;padding:18px 20px}
+    .sld .quote-card,.sld[dir="rtl"] .quote-card{inset-block-end:-18px;inset-inline:auto 14px;max-width:calc(100% - 28px);padding:14px 18px}
     .sld .quote-card .qv{font-size:20px}
 }
 @media(max-width:700px){.sld .info{inset-block-end:18px;inset-inline-start:18px;max-width:200px;padding:10px 14px 10px 10px}}
@@ -716,7 +717,7 @@
 .sld .top-strip{
     display:flex;align-items:center;justify-content:space-between;gap:16px;
     font-family:"Inter",sans-serif;
-    font-size:12.5px;color:color-mix(in srgb,currentColor 60%,transparent);letter-spacing:.04em;
+    font-size:12.5px;color:color-mix(in srgb,currentColor 76%,transparent);letter-spacing:.04em;
     padding-block-end:18px;margin-block-end:48px;
     border-block-end:1px solid color-mix(in srgb,currentColor 12%,transparent);
     flex-wrap:wrap;
@@ -759,7 +760,7 @@
  
 .sld .vcounter{
     position:absolute;z-index:5;
-    inset-block-start:32px;inset-inline-start:32px;
+    top:32px;right:32px;direction:ltr;
     writing-mode:vertical-rl;
     font-family:ui-monospace,Menlo,Consolas,monospace;
     font-size:13px;letter-spacing:.18em;color:rgba(255,255,255,.55);
@@ -767,10 +768,15 @@
 }
 .sld .vcounter b{color:#fff;font-weight:700;font-size:16px}
 .sld .vcounter .line{display:inline-block;width:1px;height:36px;background:rgba(255,255,255,.2)}
-@media(max-width:700px){.sld .vcounter{inset-block-start:18px;inset-inline-start:18px;font-size:11px}}
+@media(max-width:700px){
+    .sld .vcounter{top:16px;right:18px;font-size:11px;writing-mode:horizontal-tb;gap:8px}
+    .sld .vcounter .line{width:20px;height:1px}
+}
+.sld[dir="rtl"] .vcounter{right:auto;left:32px}
+@media(max-width:700px){.sld[dir="rtl"] .vcounter{left:18px}}
  
 .sld [data-look="shimmer"].counter{
-    display:inline-flex;align-items:center;gap:14px;
+    display:flex;width:fit-content;align-items:center;gap:14px;
     font-family:ui-monospace,Menlo,Consolas,monospace;
     font-size:13px;letter-spacing:.16em;color:color-mix(in srgb,currentColor 75%,transparent);
     margin-bottom:22px;
@@ -826,7 +832,7 @@
 .sld .ctrl-dots .dot{
     background:transparent;border:none;cursor:pointer;padding:0;
     font-family:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
-    font-size:13px;font-weight:500;color:color-mix(in srgb,currentColor 62%,transparent);
+    font-size:13px;font-weight:500;color:color-mix(in srgb,currentColor 76%,transparent);
     transition:color .2s;letter-spacing:.04em;
     display:inline-flex;align-items:center;gap:8px;
 }
@@ -899,6 +905,31 @@
     .sld .arrow[data-side][data-phone="700"]{width:var(--a-size-m,46px);height:var(--a-size-m,46px);font-size:var(--a-icon-m,13px)}
     .sld .arrow[data-side][data-phone="700"].prev{inset-inline-start:var(--a-inset-m,12px)}
     .sld .arrow[data-side][data-phone="700"].next{inset-inline-end:var(--a-inset-m,12px)}
+}
+/* On a phone and a tablet both arrows stand together at the bottom: on the sides they lay on the words.
+   At the end side, or at the start side when the numbers (« corner » dots) are at the end. */
+@media(max-width:900px){
+    .sld .arrow.arrow[data-side][data-side]{
+        width:var(--a-size-m,44px);height:var(--a-size-m,44px);
+        top:auto;bottom:18px;transform:none;translate:0 calc(-1 * var(--jx-edge-bottom,0px));
+    }
+    .sld .arrow.arrow[data-side][data-side].next{inset-inline:auto 16px}
+    .sld .arrow.arrow[data-side][data-side].prev{inset-inline:auto calc(24px + var(--a-size-m,44px))}
+    .sld:has(.indicator) .arrow.arrow[data-side][data-side].prev{inset-inline:16px auto}
+    .sld:has(.indicator) .arrow.arrow[data-side][data-side].next{inset-inline:calc(24px + var(--a-size-m,44px)) auto}
+    .sld .indicator{inset-block-end:28px}
+    /* The words end above what stands at the bottom of the picture. */
+    .sld:has(.arrow[data-side])[data-caption="bottom"] .caption{inset-block-end:80px}
+    .sld:has(.info.info.info)[data-caption="bottom"] .caption{inset-block-end:104px}
+    .sld:has(.arrow[data-side],.info):is([data-caption="middle"],[data-caption="center"]) .caption{padding-block:56px calc(104px + var(--jx-edge-bottom,0px));translate:none}
+    .sld:has(.arrow[data-side]) .info{max-width:min(200px,calc(100% - 150px))}
+}
+/* On a computer the price card stands at the end side when the words are at the start side. */
+@media(min-width:901px){
+    .sld:is([data-caption="bottom"],[data-caption="middle"]) .info{inset-inline:auto 32px}
+    /* Centred words stay between the two arrows (and the column of small pictures). */
+    .sld:has(.arrow[data-side])[data-caption="center"] .caption{padding-inline:104px}
+    .sld:has(.rail):has(.arrow[data-side])[data-caption="center"] .caption{padding-inline:184px}
 }
 
  
@@ -979,6 +1010,12 @@
 .sld [data-noblur]{backdrop-filter:none;-webkit-backdrop-filter:none}
 
  
-.sld .ctrl-dots,.sld .indicator,.sld .info,.sld .card-info,.sld .counter,.sld .progress[data-at="bottom"],.sld .caption,.sld .strip{
+.sld[data-layout="slides"] :is(.indicator,.info,.progress[data-at="bottom"],.caption){
     translate:0 calc(-1 * var(--jx-edge-bottom,0px));
 }
+/* With small pictures under the slideshow the edge is theirs, not the big picture's. */
+.sld:has(.strip) .viewport{--jx-edge-bottom:0px}
+.sld .strip{padding-block-end:calc(16px + var(--jx-edge-bottom,0px))}
+/* Where the parts follow one another (no picture behind the whole section), the section ends lower instead. */
+.sld[data-layout="overlay"] .hero{padding-block-end:var(--jx-edge-bottom,0px)}
+.sld:is([data-layout="magazine"],[data-layout="stack"]){border-block-end:var(--jx-edge-bottom,0px) solid transparent;background-origin:border-box}

@@ -10,7 +10,7 @@
   if zone != blank and zone != 'controls'
     assign show = false
   endif
-  if shop.slides.size == 0
+  if section.settings.items.size == 0
     assign show = false
   endif
   assign strength = b.glow_strength | divided_by: 100.0

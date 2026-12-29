@@ -1,5 +1,5 @@
 {%- comment -%}
-  The contact page of the Default theme (the Twig page public/pages/contact.html.twig): the hero
+  The contact page of the Default theme: the hero
   (small line, title, introduction), the platform's contact form, the contact card (its title and
   line, the e-mail, phone, WhatsApp and address rows, the social links), the opening hours and the
   map, as blocks in the seller's order (« Pages as blocks »). Consecutive blocks of one zone share
@@ -31,7 +31,7 @@
 {
   "name": "t:main.names.main_contact",
   "jx_category": "page",
-  "max_blocks": 12,
+  "max_blocks": 24,
   "blocks": [
     {
       "type": "contact-eyebrow"
@@ -68,7 +68,8 @@
     },
     {
       "type": "contact-map"
-    }
+    },
+    { "type": "@extension" }, { "type": "@own" }
   ],
   "settings": []
 }
