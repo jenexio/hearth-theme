@@ -61,7 +61,7 @@
     echo '--l-gap:' | append: s.link_gap | append: 'px;--l-mb:' | append: s.link_space | append: 'px'
   endcapture
 -%}
-<footer class="ftr site-footer" dir="{{ request.dir }}" role="contentinfo"
+<footer class="ftr" dir="{{ request.dir }}" role="contentinfo"
   {%- if s.glow %} data-glow{% endif %}
   {%- if s.dots %} data-dots{% endif %} style="{{ style | strip }}"{{ section.jx_attributes }}>
   {%- content_for 'blocks' -%}
@@ -433,7 +433,7 @@
       "settings": {
         "bg": "#f8f7f4", "color": "#666", "text_size": 0, "line_height": 0, "glow": false, "dots": false,
         "title_tag": "p", "title_size": 11, "title_spacing": 1.5, "title_color": "#555", "title_mark": "none",
-        "link_color": "#999", "link_size": 13.5, "link_hover": "var(--primary,#2563eb)", "link_gap": 0, "link_space": 9, "link_marker": "none"
+        "link_color": "#6b6b6b", "link_size": 13.5, "link_hover": "var(--primary,#2563eb)", "link_gap": 0, "link_space": 9, "link_marker": "none"
       },
       "blocks": {
         "hero": {
@@ -444,7 +444,7 @@
             "text": { "type": "footer-text", "settings": { "limit": 240, "size": 14, "color": "#707070", "line_height": 175, "max_width": 480, "center": true, "space": 20 } },
             "social": {
               "type": "footer-social",
-              "settings": { "size": 36, "radius": 6, "bg": "#fff", "color": "#bbb", "border": "#e0e0e0", "font": 13, "center": true, "lift": false },
+              "settings": { "size": 36, "radius": 6, "bg": "#fff", "color": "#7a7a7a", "border": "#e0e0e0", "font": 13, "center": true, "lift": false },
               "blocks": {
                 "facebook": { "type": "footer-social-link", "settings": { "network": "facebook" } },
                 "instagram": { "type": "footer-social-link", "settings": { "network": "instagram" } },
@@ -522,7 +522,7 @@
       "settings": {
         "bg": "", "color": "", "text_size": 0, "line_height": 0, "glow": false, "dots": false,
         "title_tag": "p", "title_size": 11.5, "title_spacing": 1, "title_color": "#333", "title_space": 14, "title_mark": "none",
-        "link_color": "#aaa", "link_size": 13.5, "link_hover": "var(--primary,#2563eb)", "link_gap": 0, "link_space": 9, "link_marker": "none"
+        "link_color": "#6b6b6b", "link_size": 13.5, "link_hover": "var(--primary,#2563eb)", "link_gap": 0, "link_space": 9, "link_marker": "none"
       },
       "blocks": {
         "strip": {
@@ -547,7 +547,7 @@
                 "text": { "type": "footer-text", "settings": { "limit": 0, "size": 13.5, "color": "#747474", "space": 18, "max_width": 0 } },
                 "social": {
                   "type": "footer-social",
-                  "settings": { "size": 34, "radius": 6, "bg": "#f5f5f5", "color": "#bbb", "border": "", "font": 13, "gap": 7, "icons": "classic", "lift": false },
+                  "settings": { "size": 34, "radius": 6, "bg": "#f5f5f5", "color": "#7a7a7a", "border": "", "font": 13, "gap": 7, "icons": "classic", "lift": false },
                   "blocks": {
                     "facebook": { "type": "footer-social-link", "settings": { "network": "facebook" } },
                     "instagram": { "type": "footer-social-link", "settings": { "network": "instagram" } },

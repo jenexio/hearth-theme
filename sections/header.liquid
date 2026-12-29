@@ -57,6 +57,29 @@
   if logo_m == 0
     assign logo_m = s.logo_height
   endif
+
+  comment
+    The header's text without a colour of its own is the page's. Where the header has a background of its own
+    (or its glass) of the other kind, light on a dark page or dark on a light one, that text would not read:
+    it is then dark, or light.
+  endcomment
+  assign text_color = s.color
+  if text_color == blank
+    assign surface = s.bg
+    if surface == blank and s.glass
+      assign surface = s.glass_color
+    endif
+    assign alpha = surface | color_extract: 'alpha' | times: 1
+    if alpha >= 0.5
+      assign surface_light = surface | color_brightness
+      assign page_light = settings.background_color | default: '#ffffff' | color_brightness
+      if surface_light >= 128 and page_light < 128
+        assign text_color = '#0f172a'
+      elsif surface_light < 128 and page_light >= 128
+        assign text_color = '#f8fafc'
+      endif
+    endif
+  endif
 -%}
 <header class="hdr" dir="{{ request.dir }}" data-jx-scrolled-at="8"
   {%- if s.glass %} data-glass{% endif %}
@@ -65,7 +88,7 @@
   style="--h-position:{% if s.sticky %}sticky{% else %}relative{% endif %};
   {%- if s.sticky and s.float_space > 0 %}--h-top:{{ s.float_space }}px;--h-px:{{ s.float_space }}px;{% if s.float_space_small > 0 %}--h-top-sm:{{ s.float_space_small }}px;--h-px-sm:{{ s.float_space_small }}px;{% endif %}{% elsif s.float_space > 0 %}--h-px:{{ s.float_space }}px;{% endif %}
   {%- if s.bg != blank %}--h-bg:{{ s.bg }};{% endif %}
-  {%- if s.color != blank %}--h-color:{{ s.color }};{% endif %}
+  {%- if text_color != blank %}--h-color:{{ text_color }};{% endif %}
   {%- if s.border_color != blank %}--h-border:1px solid {{ s.border_color }};{% endif %}
   --h-scrolled-shadow:{{ scrolled_shadow }};
   {%- if s.glass %}--h-glass:{{ s.glass_color }};--h-glass-scrolled:{{ s.glass_color_scrolled }};--h-blur:{{ s.glass_blur }}px;{% endif %}
@@ -162,11 +185,12 @@
               "settings": { "gap": 4, "push": true },
               "blocks": {
                 "language": { "type": "header-language", "settings": { "label": "name", "border": true, "chevron": "small", "btn_size": 13, "btn_weight": "600", "btn_gap": 6, "hover_bg": "rgba(15,23,42,.04)" } },
+                "search": { "type": "header-search", "settings": { "look": "icon" } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
                 "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "card" } }
               },
-              "block_order": ["language", "account", "downloads", "cart"]
+              "block_order": ["language", "search", "account", "downloads", "cart"]
             }
           },
           "block_order": ["menu-button", "logo", "menu", "actions"]
@@ -204,11 +228,12 @@
                 "button": { "type": "header-button", "settings": { "label": "t:content.header.shop_now" } },
                 "separator": { "type": "header-separator" },
                 "language": { "type": "header-language", "settings": { "label": "code", "globe": false, "chevron": "tiny", "btn_color": "rgba(255,255,255,.65)", "btn_size": 12, "btn_weight": "700", "btn_spacing": 6, "btn_upper": true, "btn_radius": 4, "hover_bg": "rgba(255,255,255,.08)", "hover_color": "#fff", "panel_min": 140, "link_px": 10 } },
+                "search": { "type": "header-search", "settings": { "look": "icon" } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
                 "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "card" } }
               },
-              "block_order": ["button", "separator", "language", "account", "downloads", "cart"]
+              "block_order": ["button", "separator", "language", "search", "account", "downloads", "cart"]
             }
           },
           "block_order": ["menu-button", "logo", "menu", "actions"]
@@ -245,24 +270,33 @@
         },
         "main": {
           "type": "header-row",
-          "settings": { "layout": "split", "bg": "#fbfaf6", "row_padding_y": 24, "row_padding_y_mobile": 14, "padding_x": 24, "padding_x_mobile": 16, "gap": 24 },
+          "settings": { "layout": "split", "bg": "#fbfaf6", "row_padding_y": 24, "row_padding_y_mobile": 14, "padding_x": 24, "padding_x_mobile": 16, "gap": 24, "gap_mobile": 8 },
           "blocks": {
             "menu-start": { "type": "header-menu", "settings": { "part": "first_half", "justify": "flex-end", "align_center": true, "gap": 32, "hover": "grow" } },
-            "menu-button": { "type": "header-menu-button" },
+            "start": {
+              "type": "header-group",
+              "settings": { "gap": 6, "show": "mobile" },
+              "blocks": {
+                "menu-button": { "type": "header-menu-button" },
+                "search": { "type": "header-search", "settings": { "look": "icon", "show": "mobile" } }
+              },
+              "block_order": ["menu-button", "search"]
+            },
             "logo": { "type": "header-logo", "settings": { "stacked": true, "tagline": "t:content.header.tagline", "name_size": 26, "name_size_mobile": 18, "name_spacing": 2, "name_font": "serif" } },
             "menu-end": { "type": "header-menu", "settings": { "part": "second_half", "justify": "flex-start", "align_center": true, "gap": 32, "hover": "grow", "label": "secondary" } },
             "mobile-actions": {
               "type": "header-group",
               "settings": { "gap": 6, "end": true },
               "blocks": {
+                "search": { "type": "header-search", "settings": { "look": "icon", "show": "desktop" } },
                 "account": { "type": "header-account", "settings": { "style": "link", "show": "mobile" } },
                 "downloads": { "type": "header-downloads", "settings": { "show": "mobile" } },
                 "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "editorial" } }
               },
-              "block_order": ["account", "downloads", "cart"]
+              "block_order": ["search", "account", "downloads", "cart"]
             }
           },
-          "block_order": ["menu-start", "menu-button", "logo", "menu-end", "mobile-actions"]
+          "block_order": ["menu-start", "start", "logo", "menu-end", "mobile-actions"]
         }
       },
       "block_order": ["top", "main"]
@@ -288,11 +322,12 @@
               "settings": { "gap": 4, "push": true },
               "blocks": {
                 "language": { "type": "header-language", "settings": { "label": "code", "chevron": "none", "mark_active": false, "btn_size": 12, "btn_weight": "700", "btn_spacing": 6, "btn_upper": true, "btn_gap": 5, "hover_bg": "rgba(15,23,42,.05)", "panel_min": 140, "link_py": 7, "link_px": 10 } },
+                "search-icon": { "type": "header-search", "settings": { "look": "icon", "show": "mobile" } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
                 "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "classic" } }
               },
-              "block_order": ["language", "account", "downloads", "cart"]
+              "block_order": ["language", "search-icon", "account", "downloads", "cart"]
             }
           },
           "block_order": ["menu-button", "logo", "search", "actions"]
@@ -334,11 +369,12 @@
               "blocks": {
                 "button": { "type": "header-button", "settings": { "label": "t:content.header.shop", "bg": "#fff", "color": "#0a0e1a", "padding_y": 8, "padding_x": 16, "size": 12, "gap": 6, "glow": false, "hover": "primary" } },
                 "language": { "type": "header-language", "settings": { "label": "code", "chevron": "none", "btn_color": "rgba(255,255,255,.7)", "btn_size": 11, "btn_weight": "700", "btn_spacing": 8, "btn_upper": true, "btn_px": 10, "btn_radius": 4, "btn_gap": 5, "hover_bg": "rgba(255,255,255,.08)", "hover_color": "#fff", "panel_min": 140, "panel_offset": 8, "panel_radius": 8, "link_py": 7, "link_px": 10 } },
+                "search": { "type": "header-search", "settings": { "look": "icon" } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
                 "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "card" } }
               },
-              "block_order": ["button", "language", "account", "downloads", "cart"]
+              "block_order": ["button", "language", "search", "account", "downloads", "cart"]
             }
           },
           "block_order": ["menu-button", "logo", "separator", "menu", "actions"]
@@ -375,11 +411,12 @@
               "settings": { "gap": 4, "end": true },
               "blocks": {
                 "language": { "type": "header-language", "settings": { "label": "code", "chevron": "none", "btn_color": "rgba(255,255,255,.7)", "btn_size": 11, "btn_weight": "700", "btn_spacing": 8, "btn_upper": true, "btn_px": 10, "btn_gap": 5, "hover_bg": "rgba(255,255,255,.08)", "hover_color": "#fff", "panel_min": 140, "panel_radius": 8, "link_py": 7, "link_px": 10 } },
+                "search-icon": { "type": "header-search", "settings": { "look": "icon", "show": "mobile" } },
                 "account": { "type": "header-account" },
                 "downloads": { "type": "header-downloads" },
                 "cart": { "type": "header-cart", "settings": { "click": "panel", "show_count": true, "panel_look": "banner" } }
               },
-              "block_order": ["language", "account", "downloads", "cart"]
+              "block_order": ["language", "search-icon", "account", "downloads", "cart"]
             }
           },
           "block_order": ["brand", "search", "actions"]

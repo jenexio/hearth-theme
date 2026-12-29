@@ -15,7 +15,7 @@
 
 ## Install
 
-1. Download `hearth-theme-2.2.0.zip` from the latest release.
+1. Download `hearth-theme-2.3.0.zip` from the latest release.
 2. In Jenexio, open **Online store → Themes → Add a theme** and pick the zip.
 3. Preview it, then publish.
 
@@ -27,6 +27,8 @@
 | **About** | The store's story beside its cover picture. |
 | **Categories** | The store's categories in one line. |
 | **Products** | A grid of products with sale badges. |
+| **Shop, categories, search** | « Sort by » and a price range; the new list comes in place, without a new page. |
+| **Cart** | A panel at the side of the page and a full page, with a promo code field. |
 | **Reviews** | Customer reviews. |
 
 Every colour, font and section can be changed in **Customize**. Right-to-left layout is built in for Arabic.

@@ -1,7 +1,7 @@
 {%- comment -%}
   The shop, a category and the search results of the Default theme: the shop's own content as blocks, in the seller's order
   (« Pages as blocks »): the breadcrumb, the title, the count (and the tag the shop is filtered by),
-  the search, the products, the highlights; and the « Texte » / « Champ personnalisé » blocks the
+  the search, the sort and the price range, the products, the highlights; and the « Texte » / « Champ personnalisé » blocks the
   seller adds (the category's custom fields), in the bar's container. Consecutive blocks of one zone share its box
   (snippets/main-zones.liquid): the bar's container, its header, the header's info column; so the
   default order draws the page as it always was and another order its natural rearrangement.
@@ -38,7 +38,7 @@
     {%- when 'collection-title', 'collection-count' -%}{%- assign zone = 'bar/head/info' -%}
     {%- when 'collection-search' -%}{%- assign zone = 'bar/head' -%}
     {%- when 'collection-grid' -%}{%- assign zone = 'grid' -%}
-    {%- when 'text', 'metafield' -%}{%- assign zone = 'bar' -%}
+    {%- when 'collection-sort', 'text', 'metafield' -%}{%- assign zone = 'bar' -%}
     {%- else -%}{%- assign zone = 'after' -%}
   {%- endcase -%}
   {%- render 'main-zones', page: 'collection', from: prev, to: zone -%}
@@ -65,6 +65,10 @@
     },
     {
       "type": "collection-search"
+    },
+    {
+      "type": "collection-sort",
+      "limit": 1
     },
     {
       "type": "collection-grid",
@@ -1314,7 +1318,7 @@
       "type": "color",
       "id": "del_color",
       "label": "t:cards.labels.del_color",
-      "default": "rgba(15,23,42,.4)"
+      "default": "rgba(15,23,42,.62)"
     },
     {
       "type": "color",

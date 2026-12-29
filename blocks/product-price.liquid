@@ -1,8 +1,9 @@
 {%- comment -%}
   The price (with the options chosen by default: the platform script shows the price of another
   choice), the old price struck through with « −N% » on a sale, « charged in MAD » when prices are shown
-  in another currency, and the availability line. Prices go through the money filters: shown only; the
-  cart and the checkout compute every amount again. Required.
+  in another currency, and the availability line: « Only 3 left » is said of the option (or combination)
+  shown; the platform script shows the line of another choice (data-jx-availability-for). Prices go
+  through the money filters: shown only; the cart and the checkout compute every amount again. Required.
 
   Look = the theme; its « Typography » and « Design » (and « Button ») settings: snippets/main-block-style.liquid.
 {%- endcomment -%}
@@ -73,7 +74,9 @@
                             </div>
 {%- endif %}
 {%- endif %}
-{%- if product.is_digital %}
+{%- if product.purchasable == false and product.stock == nil %}
+{%- comment -%} Not on sale now: « Temporarily unavailable » in the buying row says it. {%- endcomment -%}
+{%- elsif product.is_digital %}
                         <div data-jx-availability class="pdp__availability pdp__availability--in">
                             <span class="pdp__availability-dot"></span>
                             {{ 'main.instant_download_after' | t }}
@@ -86,15 +89,46 @@
                                 <span class="pdp__availability-meta">· {{ 'main.delivery_in' | t }} {{ product.delivery_time }}</span>
 {%- endif %}
                         </div>
-{%- elsif product.stock > 10 %}
-                            <div data-jx-availability class="pdp__availability pdp__availability--in">
-                                <span class="pdp__availability-dot"></span>{{ 'main.in_stock' | t }}
-                            </div>
 {%- elsif product.stock > 0 %}
-                            <div data-jx-availability class="pdp__availability pdp__availability--low">
+{%- liquid
+  comment
+    The small counts of its options or combinations: « 3:<variant id> 1:<variant id> », and the one shown first.
+  endcomment
+  assign few = ''
+  assign shown = 0
+  if product.options_with_values.size > 0
+    for v in product.variants
+      if v.available and v.inventory_quantity != nil and v.inventory_quantity > 0 and v.inventory_quantity <= 10
+        assign few = few | append: ' ' | append: v.inventory_quantity | append: ':' | append: v.id
+      endif
+    endfor
+    if few != ''
+      assign first = product.selected_or_first_available_variant
+      assign mark = ' ' | append: first.inventory_quantity | append: ':' | append: first.id
+      if few contains mark
+        assign shown = first.inventory_quantity
+      endif
+    endif
+  endif
+-%}
+                            <div data-jx-availability class="pdp__availability pdp__availability--{% if product.stock > 10 %}in{% else %}low{% endif %}"{% if shown > 0 %} hidden{% endif %}>
                                 <span class="pdp__availability-dot"></span>
-                                {{ 'main.only_left' | t: count: product.stock }}
+                                {% if product.stock > 10 %}{{ 'main.in_stock' | t }}{% else %}{{ 'main.only_left' | t: count: product.stock }}{% endif %}
                             </div>
+{%- if few != '' -%}
+{%- assign few = few | split: ' ' -%}
+{%- for left in (1..10) -%}
+{%- capture ids -%}
+{%- for one in few -%}{%- assign part = one | split: ':' -%}{%- assign count = part[0] | plus: 0 -%}{%- if count == left %} {{ part[1] }}{% endif -%}{%- endfor -%}
+{%- endcapture -%}
+{%- if ids != blank %}
+                            <div data-jx-availability data-jx-availability-for="{{ ids | strip }}" data-jx-left="{{ left }}" class="pdp__availability pdp__availability--low"{% unless shown == left %} hidden{% endunless %}>
+                                <span class="pdp__availability-dot"></span>
+                                {{ 'main.only_left' | t: count: left }}
+                            </div>
+{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
 {%- else %}
                             <div data-jx-availability class="pdp__availability pdp__availability--out">
                                 <span class="pdp__availability-dot"></span>{{ 'main.out_of_stock' | t }}

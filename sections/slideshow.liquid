@@ -64,6 +64,9 @@
       assign fallback = shop.logo
     endif
   else
+    comment
+      A slide with no picture of its own nor of a product shows the store's cover, never a black field.
+    endcomment
     assign fallback = shop.cover
   endif
 

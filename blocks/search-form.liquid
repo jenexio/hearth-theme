@@ -16,7 +16,7 @@
 -%}
 {{ 'section-main-search.css' | asset_url | stylesheet_tag }}
 {{ css }}<form action="{{ routes.search_url }}" method="get" role="search" class="t-search-form t-mb-6" data-mb="{{ k }}"{{ block.jx_attributes }}>
-  <input type="search" name="q" value="{{ search.terms }}" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" class="t-input" autocomplete="off">
+  <input type="search" name="q" value="{{ search.terms }}" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}" class="t-input" autocomplete="off"{% unless search.performed or request.design_mode %} autofocus{% endunless %}>
   <button type="submit" class="t-btn" aria-label="{{ 'main.search' | t }}">
     <i class="fa-solid fa-magnifying-glass"></i>{% if block.settings.show_label %} {{ 'main.search' | t }}{% endif %}
   </button>

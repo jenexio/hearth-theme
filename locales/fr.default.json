@@ -347,6 +347,10 @@
     "digital_cart_note": "Produit numérique — accès instantané après le paiement, aucune livraison requise.",
     "remove": "Supprimer",
     "free_shipping_left": "Plus que [amount] pour la livraison offerte",
+    "discount_code": "Code promo",
+    "discount_have": "J’ai un code promo",
+    "discount_apply": "Appliquer",
+    "discount_minimum": "Ce code demande une commande d’au moins ",
     "free_shipping_reached": "Livraison offerte !",
     "search_title": "Recherche",
     "results_for": "Résultats pour « [terms] »",
@@ -366,6 +370,15 @@
       "text": "<p>Écrivez votre texte ici.</p>"
     },
     "text_empty": "Texte vide : écrivez-le, ou connectez-le à un champ personnalisé.",
-    "metafield_empty": "Champ personnalisé : choisissez un champ, ou ce produit n’a pas de valeur pour lui."
+    "metafield_empty": "Champ personnalisé : choisissez un champ, ou ce produit n’a pas de valeur pour lui.",
+    "sort_by": "Trier par",
+    "price": "Prix",
+    "price_from": "De",
+    "price_to": "À",
+    "price_above": "Dès {{ amount }}",
+    "price_below": "Jusqu’à {{ amount }}",
+    "price_highest": "Le prix le plus élevé est {{ amount }}",
+    "apply": "Appliquer",
+    "clear": "Effacer"
   }
 }

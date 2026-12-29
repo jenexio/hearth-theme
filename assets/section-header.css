@@ -108,6 +108,16 @@ body[data-jx-no-scroll]{overflow:hidden}
     .hdr-row[data-layout="split"] .hdr-row__in{position:relative}
     .hdr-row[data-layout="split"] .hdr-group[data-end]:not([data-show]){position:absolute;inset-block:0;inset-inline-end:var(--r-px,24px);margin-block:auto;height:fit-content}
     .hdr-row[data-layout="split"] .nav:has(~ .hdr-group[data-end]:not([data-show])):not(:first-child){padding-inline-end:64px}
+    .hdr-row[data-layout="split"] .nav:has(~ .hdr-group[data-end]:not([data-show]) [data-search]):not(:first-child){padding-inline-end:112px}
+    /* What someone adds to that line stands beside its icons, never under them. One or two round buttons after
+       them (the search, the account…) take the very end: the logo stays in the middle. */
+    .hdr-row[data-layout="split"] .hdr-group[data-end]:not([data-show])~.icon-btn{position:absolute;inset-block:0;inset-inline-end:var(--r-px,24px);margin-block:auto}
+    .hdr-row[data-layout="split"] .hdr-row__in>:is(.hdr-group[data-end]:not([data-show]),.hdr-group~.icon-btn):has(~.icon-btn:not([hidden],[data-show="mobile"])){inset-inline-end:calc(var(--r-px,24px) + var(--ib-size,42px) + 4px)}
+    .hdr-row[data-layout="split"] .hdr-row__in>.hdr-group[data-end]:not([data-show]):has(~.icon-btn:not([hidden],[data-show="mobile"])~.icon-btn:not([hidden],[data-show="mobile"])){inset-inline-end:calc(var(--r-px,24px) + 2*var(--ib-size,42px) + 8px)}
+    .hdr-row[data-layout="split"] .nav:has(~.hdr-group[data-end]:not([data-show])~.icon-btn:not([hidden],[data-show="mobile"])):not(:first-child){padding-inline-end:112px}
+    /* Anything else (a search box, a button, the languages…): every item takes its own place in the line. */
+    .hdr-row.hdr-row[data-layout="split"] .hdr-row__in:is(:has(>:not(.nav,.logo,.hamb,.hdr-group,.icon-btn,[hidden],[data-show="mobile"],style,script,template,link)),:has(>.icon-btn:not(.hamb,[hidden],[data-show="mobile"])~.hdr-group[data-end]),:has(>.hdr-group[data-end]~.nav),:has(>.hdr-group~.icon-btn~.icon-btn~.icon-btn))>:is(.hdr-group[data-end],.icon-btn:not(.hamb)){position:relative;inset:auto;margin-block:0}
+    .hdr-row.hdr-row[data-layout="split"] .hdr-row__in:is(:has(>:not(.nav,.logo,.hamb,.hdr-group,.icon-btn,[hidden],[data-show="mobile"],style,script,template,link)),:has(>.icon-btn:not(.hamb,[hidden],[data-show="mobile"])~.hdr-group[data-end]),:has(>.hdr-group[data-end]~.nav),:has(>.hdr-group~.icon-btn~.icon-btn~.icon-btn))>.nav:not(:first-child){padding-inline-end:0}
 }
 /* « Utility links »: every link and button of the group drawn as a small text link. */
 .hdr-group[data-links] a,.hdr-group[data-links] button{
@@ -137,7 +147,7 @@ body[data-jx-no-scroll]{overflow:hidden}
 }
 .hdr .hamb{display:inline-flex}
 @media(min-width:1024px){.hdr .hamb{display:none}}
-.hdr-row[data-layout="split"] .hamb{grid-column:1}
+.hdr-row[data-layout="split"] :is(.hamb,.hdr-group:has(.hamb)){grid-column:1}
 
 /* ── logo (blocks/header-logo.liquid) ──────────────────────────────────── */
 .hdr .logo{display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;color:var(--l-color,inherit);font-weight:var(--l-weight,800);text-decoration:none}
@@ -156,6 +166,21 @@ body[data-jx-no-scroll]{overflow:hidden}
 @media(max-width:1024px){
     .hdr .logo img{height:var(--logo-h-m,var(--logo-h,36px))}
     .hdr .logo .name{font-size:var(--l-size-m,var(--l-size,16px))}
+}
+
+/* On a phone the bar holds its buttons and the shop's name: a long name goes on two lines, a wide logo gets
+   narrower, the buttons come a little closer: nothing leaves the screen. */
+@media(max-width:600px){
+    .hdr :is(.hdr-row__in,.hdr-group)>.logo{flex:0 1 auto;min-width:0}
+    .hdr .logo img{max-width:min(var(--logo-max,100%),100%)}
+    .hdr .logo .name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
+    .hdr .logo[data-stacked] .name{-webkit-line-clamp:3;text-align:center}
+    .hdr .hdr-group{flex:0 0 auto}
+    .hdr .hdr-group:has(>.logo){flex:0 1 auto;min-width:0}
+}
+@media(max-width:400px){
+    .hdr .hdr-group{gap:min(var(--g-gap,4px),2px)}
+    .hdr .icon-btn{width:min(var(--ib-size,42px),40px);height:min(var(--ib-size,42px),40px)}
 }
 
 /* ── menu (blocks/header-menu.liquid) ──────────────────────────────────── */
@@ -230,29 +255,28 @@ body[data-jx-no-scroll]{overflow:hidden}
 .hdr .sep{width:1px;height:var(--s-h,20px);background:var(--s-color,rgba(255,255,255,.12));margin-inline:6px;flex:0 0 auto}
 
 /* ── search (blocks/header-search.liquid; the drawer's box too) ────────── */
+/* The magnifier of phones and tablets, in a header that has a search box too: gone as soon as the box shows. */
+@media(min-width:761px){.hdr:has(.search[data-from="761"]) .icon-btn[data-search][data-show="mobile"]{display:none}}
+@media(min-width:900px){.hdr:has(.search[data-from="900"]) .icon-btn[data-search][data-show="mobile"]{display:none}}
 .hdr .search{position:relative;display:var(--sr-display,block);flex:var(--sr-flex,none);max-width:var(--sr-max,520px);width:var(--sr-width,auto);margin-inline:var(--sr-margin,0)}
 .hdr .search[data-from="900"]{display:none}
 @media(min-width:900px){.hdr .search[data-from="900"]{display:block}}
 @media(max-width:760px){.hdr .search[data-from="761"]{display:none}}
 .hdr .search input{width:100%;font-size:14px;outline:none;transition:border-color .2s,background .2s,box-shadow .2s}
 .hdr .search[data-tone="light"] input{
-    padding:13px 18px 13px 44px;border-radius:4px;
+    padding-block:13px;padding-inline:44px 18px;border-radius:4px;
     border:1px solid rgba(15,23,42,.1);background:rgba(15,23,42,.03);color:#0a0e1a;
 }
-.hdr[dir="rtl"] .search[data-tone="light"] input{padding:13px 44px 13px 18px}
 .hdr .search[data-tone="light"] input::placeholder{color:rgba(15,23,42,.45)}
 .hdr .search[data-tone="light"] input:focus{background:#fff;border-color:rgba(var(--primary-rgb,37,99,235),1);box-shadow:0 0 0 4px rgba(var(--primary-rgb,37,99,235),.12)}
 .hdr .search[data-tone="light"] i{position:absolute;inset-block-start:50%;inset-inline-start:18px;transform:translateY(-50%);color:rgba(15,23,42,.5);pointer-events:none;font-size:14px}
-.hdr[dir="rtl"] .search[data-tone="light"] i{inset-inline-start:auto;inset-inline-end:18px}
 .hdr .search[data-tone="dark"] input{
-    padding:14px 56px 14px 52px;border-radius:8px;
+    padding-block:14px;padding-inline:52px 56px;border-radius:8px;
     background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;
 }
-.hdr[dir="rtl"] .search[data-tone="dark"] input{padding:14px 52px 14px 56px}
 .hdr .search[data-tone="dark"] input::placeholder{color:rgba(255,255,255,.45)}
 .hdr .search[data-tone="dark"] input:focus{background:rgba(255,255,255,.1);border-color:rgba(var(--primary-rgb,37,99,235),1);box-shadow:0 0 0 4px rgba(var(--primary-rgb,37,99,235),.18)}
 .hdr .search[data-tone="dark"] .icn{position:absolute;inset-block-start:50%;inset-inline-start:18px;transform:translateY(-50%);color:rgba(255,255,255,.55);pointer-events:none;font-size:14px}
-.hdr[dir="rtl"] .search[data-tone="dark"] .icn{inset-inline-start:auto;inset-inline-end:18px}
 .hdr .search .submit{
     position:absolute;inset-block-start:6px;inset-inline-end:6px;
     width:38px;height:38px;border-radius:6px;
@@ -260,7 +284,6 @@ body[data-jx-no-scroll]{overflow:hidden}
     border:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:13px;
     transition:transform .2s,box-shadow .2s;box-shadow:0 8px 18px -6px rgba(var(--primary-rgb,37,99,235),.55);
 }
-.hdr[dir="rtl"] .search .submit{inset-inline-end:auto;inset-inline-start:6px}
 .hdr .search .submit:hover{transform:translateY(-1px);box-shadow:0 12px 24px -8px rgba(var(--primary-rgb,37,99,235),.7)}
 
 /* ── the call to action (blocks/header-button.liquid) ──────────────────── */

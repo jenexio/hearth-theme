@@ -351,6 +351,10 @@
     "digital_cart_note": "منتج رقمي — وصول فوري بعد الدفع، لا حاجة للشحن.",
     "remove": "إزالة",
     "free_shipping_left": "بقي [amount] للتوصيل المجاني",
+    "discount_code": "كود الخصم",
+    "discount_have": "لدي كود خصم",
+    "discount_apply": "تطبيق",
+    "discount_minimum": "هذا الكود يتطلب طلبا بقيمة لا تقل عن ",
     "free_shipping_reached": "التوصيل مجاني!",
     "search_title": "البحث",
     "results_for": "نتائج « [terms] »",
@@ -372,6 +376,15 @@
       "text": "<p>اكتب نصك هنا.</p>"
     },
     "text_empty": "نص فارغ: اكتبه أو اربطه بحقل مخصص.",
-    "metafield_empty": "حقل مخصص: اختر حقلًا، أو ليس لهذا المنتج قيمة له."
+    "metafield_empty": "حقل مخصص: اختر حقلًا، أو ليس لهذا المنتج قيمة له.",
+    "sort_by": "ترتيب حسب",
+    "price": "السعر",
+    "price_from": "من",
+    "price_to": "إلى",
+    "price_above": "ابتداءً من {{ amount }}",
+    "price_below": "حتى {{ amount }}",
+    "price_highest": "أعلى سعر هو {{ amount }}",
+    "apply": "تطبيق",
+    "clear": "مسح"
   }
 }

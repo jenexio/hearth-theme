@@ -26,7 +26,7 @@
     <div class="pdp"{{ section.jx_attributes }}>
         <div class="pdp__container">
 
-            <nav class="pdp__breadcrumb" aria-label="breadcrumb">
+            <nav class="pdp__breadcrumb" aria-label="{{ 'main.breadcrumb' | t }}">
                 <a href="{{ routes.root_url }}">{{ 'main.home' | t }}</a>
 {%- if product.collection %}
                     <span class="pdp__breadcrumb-sep">/</span>

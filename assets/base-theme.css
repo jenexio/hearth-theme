@@ -21,6 +21,8 @@
     --surface: #ffffff;
     /* the cart panel (snippets/jx-cart-panel.liquid) in the theme's colours */
     --jx-panel-bg: var(--surface); --jx-panel-color: var(--text, #111827); --jx-panel-btn: var(--primary); --jx-panel-on: var(--on-primary, #fff);
+    /* thin lines of the questions, columns, cards and announcement bar (a colour scheme gives its own) */
+    --lib-border: color-mix(in srgb, var(--text, #0f172a) 14%, transparent);
     --canvas:  #fafbfc;
 
      

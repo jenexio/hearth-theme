@@ -36,7 +36,7 @@
   "settings": [
     { "type": "select", "id": "look", "label": "t:slideshow.labels.look", "default": "strip",
       "options": [{ "value": "strip", "label": "t:slideshow.options.thumbs_strip" }, { "value": "rail", "label": "t:slideshow.options.thumbs_rail" }] },
-    { "type": "checkbox", "id": "numbers", "label": "t:slideshow.labels.numbers", "default": true }
+    { "type": "checkbox", "id": "numbers", "label": "t:slideshow.labels.numbers", "default": true, "visible_if": "{{ block.settings.look == 'strip' }}" }
   ]
 }
 {% endschema %}

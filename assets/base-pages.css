@@ -610,3 +610,59 @@
     aspect-ratio: 21 / 9;
 }
 .t-contact-map iframe { width: 100%; height: 100%; border: 0; }
+
+/* « Sort by » and the price range of a list (blocks/collection-sort.liquid) */
+.t-sortbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: 0; }
+.t-sortbar[data-align="between"] { justify-content: space-between; }
+.t-sortbar[data-align="center"] { justify-content: center; }
+.t-sortbar[data-align="end"] { justify-content: flex-end; }
+.t-sortbar__sort { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
+.t-sortbar[data-align="between"] .t-sortbar__sort { margin-inline-start: auto; }
+.t-sortbar__label { color: var(--ink-500); font-size: var(--fz-14); white-space: nowrap; }
+.t-sortbar__sort .t-select { width: auto; max-width: 100%; padding-inline-end: 38px; -webkit-appearance: none; appearance: none; }
+/* the list's arrow, like the price button's */
+.t-sortbar__sort::after {
+    content: ""; position: absolute; inset-inline-end: 16px; inset-block-start: 50%; width: 7px; height: 7px; margin-block-start: -6px;
+    border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .65; pointer-events: none;
+}
+.t-sortbar__price { position: relative; min-width: 0; }
+.t-sortbar__toggle {
+    display: inline-flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+    max-width: 100%; min-height: 44px; padding: 11px 14px;
+    border: 1px solid var(--ink-200); border-radius: var(--r-md);
+    background: var(--surface); color: var(--ink-800);
+    font: inherit; font-size: var(--fz-15); line-height: 1.4; cursor: pointer;
+}
+.t-sortbar__toggle:hover { border-color: var(--ink-300); }
+.t-sortbar__toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.t-sortbar__toggle > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t-sortbar__toggle > i { font-size: 11px; opacity: .65; transition: transform var(--dur-fast) var(--ease-out); }
+.t-sortbar__price[data-jx-open] .t-sortbar__toggle > i { transform: rotate(180deg); }
+.t-sortbar__price[data-active] .t-sortbar__toggle { border-color: var(--ink-800); font-weight: var(--fw-600); }
+.t-sortbar__panel {
+    display: none; position: absolute; z-index: 40; inset-block-start: calc(100% + 8px); inset-inline-start: 0;
+    width: min(320px, calc(100vw - 32px)); padding: var(--space-4);
+    background: var(--surface); color: var(--ink-800);
+    border: 1px solid var(--ink-100); border-radius: var(--r-lg); box-shadow: 0 18px 44px -14px rgba(15, 23, 42, .28);
+}
+.t-sortbar__price[data-jx-open] .t-sortbar__panel { display: block; }
+/* At the end of its line, the panel opens towards the page, not out of it. */
+@media (min-width: 561px) {
+    .t-sortbar[data-align="end"] .t-sortbar__panel { inset-inline: auto 0; }
+}
+.t-sortbar__fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.t-sortbar__fields label { min-width: 0; margin: 0; }
+.t-sortbar__fields label > span { display: block; margin-block-end: 6px; color: var(--ink-700); font-size: var(--fz-13); font-weight: var(--fw-600); }
+.t-sortbar__hint { margin: var(--space-3) 0; color: var(--ink-500); font-size: var(--fz-13); }
+.t-sortbar__acts { display: flex; align-items: center; gap: var(--space-4); }
+.t-sortbar__acts a { color: var(--ink-700); font-size: var(--fz-14); text-decoration: underline; text-underline-offset: 3px; }
+/* The list while its new products come (the platform's script): the old ones, faded. */
+[data-main][aria-busy="true"] { opacity: .55; pointer-events: none; transition: opacity var(--dur-fast) var(--ease-out); }
+@media (max-width: 560px) {
+    .t-sortbar { flex-wrap: nowrap; gap: var(--space-2); }
+    .t-sortbar > .t-sortbar__price, .t-sortbar > .t-sortbar__sort { flex: 1 1 0; min-width: 0; }
+    /* a range chosen (« 100 DH – 250 DH ») is read whole: the sort list gives it the room */
+    .t-sortbar > .t-sortbar__price[data-active] { flex: 0 1 auto; max-width: 72%; }
+    .t-sortbar__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .t-sortbar__toggle, .t-sortbar__sort .t-select { width: 100%; text-overflow: ellipsis; }
+}

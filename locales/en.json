@@ -347,6 +347,10 @@
     "digital_cart_note": "Digital product — instant access after payment, no shipping required.",
     "remove": "Remove",
     "free_shipping_left": "[amount] more for free delivery",
+    "discount_code": "Discount code",
+    "discount_have": "I have a discount code",
+    "discount_apply": "Apply",
+    "discount_minimum": "This code needs an order of at least ",
     "free_shipping_reached": "Free delivery!",
     "search_title": "Search",
     "results_for": "Results for “[terms]”",
@@ -366,6 +370,15 @@
       "text": "<p>Write your text here.</p>"
     },
     "text_empty": "Empty text: write it, or connect it to a custom field.",
-    "metafield_empty": "Custom field: choose a field, or this product has no value for it."
+    "metafield_empty": "Custom field: choose a field, or this product has no value for it.",
+    "sort_by": "Sort by",
+    "price": "Price",
+    "price_from": "From",
+    "price_to": "To",
+    "price_above": "From {{ amount }}",
+    "price_below": "Up to {{ amount }}",
+    "price_highest": "The highest price is {{ amount }}",
+    "apply": "Apply",
+    "clear": "Clear"
   }
 }
