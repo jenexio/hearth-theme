@@ -119,12 +119,18 @@
 
  
 .pc .pc-digital{
-    display:inline-flex;align-items:center;gap:6px;
+    display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 24px);
     padding:5px 11px;border-radius:4px;
-    font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
-    background:rgba(37,99,235,.12);color:#1d4ed8;border:1px solid rgba(37,99,235,.22);
-    position:absolute;inset-block-end:12px;inset-inline-start:12px;z-index:3;backdrop-filter:blur(4px);
+    font-size:11px;font-weight:700;letter-spacing:.02em;line-height:1.25;
+    background:#dbeafe;color:#1d4ed8;border:1px solid rgba(37,99,235,.22);
+    position:absolute;inset-block-end:12px;inset-inline-start:12px;z-index:3;
 }
+/* A small picture, or the sale at the bottom too: the icon alone, its words for screen readers. */
+.pc:is([data-layout="row"],[data-sale-corner="bottom_end"]) .pc-digital{width:28px;height:28px;padding:0;justify-content:center;gap:0;inset-block-end:8px;inset-inline-start:8px}
+.pc:is([data-layout="row"],[data-sale-corner="bottom_end"]) .pc-digital__words{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Both badges set at the bottom (Theme settings → badges): the label takes the top, across from them. */
+.pc:not([data-layout="tile"])[data-badges="bottom_end"] .pc-digital{inset-block:12px auto}
+.pc:not([data-layout="tile"])[data-badges="bottom_start"] .pc-digital{inset-block:12px auto;inset-inline:auto 12px}
 
  
 .pc .badge{

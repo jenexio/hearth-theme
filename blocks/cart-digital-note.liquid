@@ -9,7 +9,9 @@
 {%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '', button: '' %}{%- endcapture -%}
 {%- liquid
   assign text = block.settings.text
-  if text == blank
+  if text == blank and shop.instant_download == false
+    assign text = 'main.digital_cart_transfer' | t
+  elsif text == blank
     assign text = 'main.digital_cart_note' | t
   endif
 -%}

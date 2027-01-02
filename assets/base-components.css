@@ -394,3 +394,11 @@
 .jx-metafield__value a { color: var(--primary-ink, var(--primary)); text-decoration: underline; }
 .metafield-rating > span { color: #f5a623; letter-spacing: .05em; }
 .jx-block-empty { padding: var(--space-3, 12px); border: 1px dashed var(--ink-200, #d1d5db); border-radius: var(--r-sm); color: var(--ink-400); font-size: var(--fz-13); }
+
+/* ── A text the seller writes with an editor (class « rte ») ──
+   base-theme.css takes the marks off every list (menus, cards…); a written list has its dots or its numbers. */
+.rte ul { list-style: disc; }
+.rte ol { list-style: decimal; }
+.rte :is(ul, ol) { margin: .4em 0 .8em; padding-inline-start: 1.4em; }
+/* In a centred (or end) text the mark stays beside its words. */
+:is([data-align="center"], [data-align="end"], [data-align="right"]) .rte :is(ul, ol), .fq-intro.rte :is(ul, ol) { list-style-position: inside; padding-inline-start: 0; }

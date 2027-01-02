@@ -1,6 +1,7 @@
 {%- comment -%}
   The breadcrumb of a page (« Home / <this page> »): the shop and its categories, about, a custom
-  page. « label » is the page's own name, given by its section.
+  page, the blog. « label » is the page's own name, given by its section; « parent » and « parent_url »
+  the page above it, when there is one (an article: the blog).
 
   Look = the theme; its « Typography » and « Design » (and « Button ») settings: snippets/main-block-style.liquid.
 {%- endcomment -%}
@@ -12,6 +13,10 @@
 <nav class="t-breadcrumb" aria-label="{{ 'main.breadcrumb' | t }}"{{ block.jx_attributes }}>
                 <a href="{{ routes.root_url }}">{{ 'main.home' | t }}</a>
                 <span class="t-breadcrumb__sep">/</span>
+                {%- if parent != blank %}
+                <a href="{{ parent_url }}">{{ parent }}</a>
+                <span class="t-breadcrumb__sep">/</span>
+                {%- endif %}
                 <span class="t-breadcrumb__current">{{ label }}</span>
 </nav>
 {%- if css != blank %}</div>{% endif -%}

@@ -2,7 +2,7 @@
   A list of links. « Source »:
     menu        a menu of the store (Online store → Navigation); no menu chosen = the
                 main pages below (« Pages without a menu »)
-    pages       the main pages: « Pages without a menu »
+    pages       the main pages: « Pages without a menu », then « Track my order » (in a column)
     shop        Home, All products, then the first categories (« Number of categories »)
     categories  the store's visible categories, in the shop's own order (0 = all)
     account     the cart and the customer's account (signed in: account, orders…;
@@ -64,6 +64,14 @@
           assign entry = 'footer.contact' | t | append: '|' | append: routes.contact_url
           assign entries = entries | append: entry
       endcase
+      comment
+        « Track my order », in the column only (the bottom bar repeats its links); no address
+        when the store's plan has no such page.
+      endcomment
+      if b.layout != 'inline' and routes.track_order_url != blank
+        assign entry = 'footer.track_order' | t | prepend: ';;' | append: '|' | append: routes.track_order_url
+        assign entries = entries | append: entry
+      endif
     when 'shop', 'categories'
       if source == 'shop'
         assign entries = 'footer.home' | t | append: '|' | append: routes.root_url | append: ';;'

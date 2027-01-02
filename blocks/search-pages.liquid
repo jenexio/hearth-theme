@@ -1,5 +1,5 @@
 {%- comment -%}
-  The store's pages that match (their title, then a short extract of their text), once the visitor
+  The store's pages and blog articles that match (their title, then a short extract of their text), once the visitor
   searched; none: nothing.
 
   Look = the theme; its « Typography » and « Design » (and « Button ») settings: snippets/main-block-style.liquid.
@@ -8,7 +8,8 @@
   assign k = section.id | append: '-' | append: block.id
 -%}
 {%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '.t-search-page__name', button: '' %}{%- endcapture -%}
-{%- if search.performed and search.pages.size > 0 -%}
+{%- assign found = search.pages.size | plus: search.articles.size -%}
+{%- if search.performed and found > 0 -%}
 {{ 'section-main-search.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign heading = block.settings.heading
@@ -24,6 +25,14 @@
       <a href="{{ p.url }}" class="t-search-page">
         <span class="t-search-page__name"><i class="fa-regular fa-file-lines"></i> {{ p.title }}</span>
         {%- if block.settings.show_excerpt and p.excerpt != blank %}<span class="t-search-page__text">{{ p.excerpt }}</span>{% endif %}
+      </a>
+    </li>
+    {%- endfor %}
+    {%- for a in search.articles %}
+    <li>
+      <a href="{{ a.url }}" class="t-search-page">
+        <span class="t-search-page__name"><i class="fa-regular fa-newspaper"></i> {{ a.title }}</span>
+        {%- if block.settings.show_excerpt and a.excerpt_or_content != blank %}<span class="t-search-page__text">{{ a.excerpt_or_content }}</span>{% endif %}
       </a>
     </li>
     {%- endfor %}

@@ -79,7 +79,7 @@
 {%- elsif product.is_digital %}
                         <div data-jx-availability class="pdp__availability pdp__availability--in">
                             <span class="pdp__availability-dot"></span>
-                            {{ 'main.instant_download_after' | t }}
+                            {% if shop.instant_download == false %}{{ 'main.download_after_transfer' | t }}{% else %}{{ 'main.instant_download_after' | t }}{% endif %}
                         </div>
 {%- elsif product.type == 'dropshipping' %}
                         <div data-jx-availability class="pdp__availability pdp__availability--in">

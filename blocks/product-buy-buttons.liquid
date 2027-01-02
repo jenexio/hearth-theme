@@ -10,6 +10,11 @@
 {%- endcomment -%}
 {%- liquid
   assign k = section.id | append: '-' | append: block.id
+  # Paid by bank transfer only: the file follows the seller's confirmation, the buttons order it.
+  assign instant = true
+  if shop.instant_download == false
+    assign instant = false
+  endif
 -%}
 {%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '.pdp__cta', button: '.pdp__cta:not(.pdp__cta--secondary)' %}{%- endcapture -%}
 {%- if css != blank %}{{ css }}<div class="jx-piece" data-mb="{{ k }}" style="display:flex;flex-direction:column;gap:inherit">{% endif -%}
@@ -42,7 +47,7 @@
                                 {% unless product.in_stock %}disabled aria-disabled="true"{% endunless %}>
 {%- if product.in_stock == false %}
                                 <i class="ti-na"></i> {{ 'main.out_of_stock' | t }}
-{%- elsif product.is_digital %}
+{%- elsif product.is_digital and instant %}
                                 <i class="fa fa-cloud-download-alt"></i> {{ 'main.buy_and_download' | t }}
 {%- else %}
                                 <i class="ti-shopping-cart"></i> {{ 'main.add_to_cart' | t }}
@@ -51,8 +56,10 @@
 
                         <button type="button" class="pdp__cta pdp__cta--secondary" id="buy-now-btn" data-jx-buy-now
                                 {% unless product.in_stock %}disabled aria-disabled="true"{% endunless %}>
-{%- if product.is_digital %}
+{%- if product.is_digital and instant %}
                                 <i class="fa fa-bolt"></i> {{ 'main.get_instant_access' | t }}
+{%- elsif product.is_digital %}
+                                <i class="ti-bolt"></i> {{ 'main.order_now' | t }}
 {%- else %}
                                 <i class="ti-bolt"></i> {{ 'main.buy_now' | t }}
 {%- endif %}

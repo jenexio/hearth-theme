@@ -7,7 +7,7 @@
   assign k = section.id | append: '-' | append: block.id
 -%}
 {%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '.t-lead', button: '' %}{%- endcapture -%}
-{{ css }}<div class="t-lead" data-mb="{{ k }}" style="line-height:1.75"{{ block.jx_attributes }}>
+{{ css }}<div class="t-lead rte" data-mb="{{ k }}" style="line-height:1.75"{{ block.jx_attributes }}>
                 {% if block.settings.text != blank %}{{ block.settings.text }}{% else %}{{ shop.about }}{% endif %}
             </div>
 

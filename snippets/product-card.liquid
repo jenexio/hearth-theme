@@ -148,7 +148,11 @@
     {%- unless c.layout == 'tile' %}{{ badges }}{% endunless -%}
     {%- if c.image_link -%}<a href="{{ url }}" aria-label="{{ product.title }}">{{ picture }}</a>{%- else -%}{{ picture }}{%- endif -%}
     {%- if product.is_digital -%}
-      <span class="pc-digital" title="{{ 'cards.digital_title' | t }}"><i class="fa-solid fa-download" aria-hidden="true"></i> {{ 'cards.instant_download' | t }}</span>
+      {%- if shop.instant_download == false -%}
+      <span class="pc-digital" title="{{ 'cards.download_title' | t }}"><i class="fa-solid fa-download" aria-hidden="true"></i> <span class="pc-digital__words">{{ 'cards.download' | t }}</span></span>
+      {%- else -%}
+      <span class="pc-digital" title="{{ 'cards.digital_title' | t }}"><i class="fa-solid fa-download" aria-hidden="true"></i> <span class="pc-digital__words">{{ 'cards.instant_download' | t }}</span></span>
+      {%- endif -%}
     {%- endif -%}
     {%- if c.quick_view == 'overlay' -%}
       <div class="quick-view"><a href="{{ url }}"><i class="fa-solid fa-eye"></i> {{ c.quick_label }}</a></div>

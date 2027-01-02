@@ -7,7 +7,7 @@
   assign k = section.id | append: '-' | append: block.id
 -%}
 {%- capture css -%}{% render 'main-block-style', s: block.settings, key: k, text: '.t-cpage__body', button: '' %}{%- endcapture -%}
-{{ css }}<div class="t-cpage__body" data-mb="{{ k }}"{{ block.jx_attributes }}>{{ page.content }}</div>
+{{ css }}<div class="t-cpage__body rte" data-mb="{{ k }}"{{ block.jx_attributes }}>{{ page.content }}</div>
 
 {% schema %}
 {
